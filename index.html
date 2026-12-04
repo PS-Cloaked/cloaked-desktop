@@ -1,0 +1,1372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloaked Desktop · Onboarding</title>
+<!--
+  Christine Exploration — desktop onboarding prototype
+  Figma: Dashboard › R1 › "Cloaked desktop · Simplified" (node 960:29213)
+  Flow (Figma 1091:87376): Free scan → Scanning → Where you stand → Results → Paywall → Payment → Splash → Welcome
+        → What we're doing → (home.html) Start here → Welcome back → Home, the card settling into the left column
+  home.html + assets/{home,data-removal,logo,vault} are a copy of the manager's Desktop prototype (../index.html, 3 Dec);
+  the only change in the copy is a fade-in when it is opened from the splash.
+  Scanning motion (rolling digits, spinner → check rows) is ported from
+  Family/_Client/Concept R2/Onboarding/src/ob-v2.part.html.
+  Jump straight to a screen with #free #scan #results #paywall #payment #splash #intro.
+  home.html?from=onboarding#home replays the hand-off: Start here → Welcome back → inset card → banner → left column.
+-->
+<style>
+@font-face { font-family: 'Simula'; src: url('assets/fonts/Simula-Book.otf') format('opentype'); font-weight: 400; font-style: normal; font-display: block; }
+
+:root {
+  /* DS 4.5 tokens used by the Figma screens (light / dark surfaces) */
+  --global-text-primary: #141410;
+  --global-text-secondary: #84827e;
+  --global-text-primary-dark: #f3f1ed;
+  --global-background-bkgd_02: #ffffff;
+  --global-background-bkgd_01-dark: #141410;
+  --global-background-bkgd_02-dark: #1b1b18;
+  --button-primary: #0b0b0a;
+  --field-bg: #f3f1ed;
+  --divider: rgba(11, 11, 10, .15);
+  --divider-dark: rgba(255, 255, 255, .1);
+  --graph-background: rgba(255, 255, 255, .1);
+  --progress-track: #d9d9d9;
+  --cloaked-orange: #ff550c;
+  --status-fail-solid: #b83100;
+  --scan-mint: #aecbc0;
+
+  --serif: 'New York', ui-serif, 'Simula', Georgia, 'Times New Roman', serif;   /* same stack as the Desktop prototype */
+  --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  /* motion — no fast-start curves */
+  --ease-io: cubic-bezier(.42, 0, .58, 1);      /* easy ease */
+  --ease-soft: cubic-bezier(.33, 0, .2, 1);
+  --ease-land: cubic-bezier(.45, 0, .15, 1);    /* easy ease with a long, soft landing: rolls, counters, the marker */
+}
+
+/* Desktop type styles (DS: Desktop/Serif/H1 · Desktop/H2 · Desktop/H3 · Desktop/H4 · Desktop/H5 · Desktop/Body · Desktop/Body Small · Desktop/Label) */
+.t-serif-h1 { font-family: var(--serif); font-weight: 400; font-size: 48px; line-height: 1.1; letter-spacing: -.96px; }
+.t-h1 { font-size: 40px; line-height: 1.1; letter-spacing: -.4px; }
+.t-h2 { font-size: 32px; line-height: 1.15; letter-spacing: 0; }
+.t-h3 { font-size: 26px; line-height: 1.2; letter-spacing: 0; }
+.t-h4 { font-size: 22px; line-height: 1.3; letter-spacing: .11px; }
+.t-h5 { font-size: 16px; font-weight: 510; line-height: 1.4; letter-spacing: -.16px; }
+.t-body { font-size: 16px; line-height: 1.5; letter-spacing: -.16px; }
+.t-small { font-size: 14px; line-height: 1.5; letter-spacing: -.14px; }
+.t-label { font-size: 12px; line-height: 1.3; letter-spacing: .48px; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--global-background-bkgd_02); overflow: hidden; }
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+button, input { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; cursor: pointer; }
+
+/* 1512 × 982 canvas, scaled to fit the window */
+#stage {
+  position: absolute; left: 0; top: 0; width: var(--W, 1512px); height: var(--H, 982px);
+  transform-origin: 0 0; transform: scale(var(--s, 1));
+  background: var(--global-background-bkgd_02); overflow: hidden;
+  font-family: var(--sans); color: var(--global-text-primary);
+  transition: opacity .5s var(--ease-io);
+}
+#stage.leaving { opacity: 0; transition-duration: .35s; }
+
+/* ── Top bar ── */
+.topbar { position: absolute; left: 0; top: 0; width: 100%; height: 80px; padding: 0 32px; display: flex; align-items: center; background: var(--global-background-bkgd_02); z-index: 30; transition: opacity .5s var(--ease-io); }
+.topbar::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--divider); opacity: 0; transition: opacity .5s var(--ease-io); }
+.topbar.ruled::after { opacity: 1; }
+.topbar.gone { opacity: 0; pointer-events: none; }
+.topbar.half { width: calc(756px + var(--hx, 0px)); }   /* Free scan: the bar covers the left half; the dark panel runs to the top (Figma 955:44512) */
+.topbar .logo { display: block; width: 77.73px; height: 16.849px; cursor: pointer; }
+.topbar .logo img { display: block; width: 77.73px; height: 16.849px; }
+
+/* ── Fill layout: the Figma frame is 1512 × 982 split 50/50. Extra width goes to both halves (--hx each),
+   extra height is split above/below the content (--dy). Panels stretch; content stays centred in its half. ── */
+.half-l { position: absolute; left: 0; top: 0; width: calc(756px + var(--hx, 0px)); height: 982px; transform: translateY(var(--dy, 0px)); }
+.half-l.c { width: 756px; transform: translate(calc(var(--hx, 0px) / 2), var(--dy, 0px)); }
+.pin { position: absolute; left: calc(var(--hx, 0px) / 2); top: calc(var(--dy, 0px) + 80px); width: 756px; height: 902px; }   /* right panels run from the top; their content keeps its place 80px down */
+
+/* ── Screens ── */
+.scr { position: absolute; inset: 0; visibility: hidden; opacity: 0; }
+.scr.on { visibility: visible; opacity: 1; }
+.scr.off { visibility: hidden !important; opacity: 0 !important; transition: none !important; }   /* taken away under the plans: nothing can show through the hand-over to the form (Christine, 4 Dec) */
+
+.btn-primary { display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 240px; background: var(--button-primary); color: #fff; font-size: 16px; line-height: 1.5; letter-spacing: -.16px; transition: background .2s var(--ease-io), opacity .2s var(--ease-io); }
+.btn-primary:hover { background: #262624; }
+
+.serif-h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 48px; line-height: 1.1; letter-spacing: -.96px; color: var(--global-text-primary); }
+.body16 { margin: 0; font-size: 16px; line-height: 1.5; letter-spacing: -.16px; color: var(--global-text-secondary); }
+
+/* ═════════ 1 · Free scan ═════════ */
+#free { transition: opacity .3s var(--ease-io), visibility 0s linear .3s; }
+#free.on { transition: opacity .45s var(--ease-io), visibility 0s; }
+/* Free scan → Scanning, on the Welcome → Okay timing: Free scan's copy goes (fade .35s, rising 32 over .6s); Scanning's title and
+   line come in from 48 below once it has gone (.swap: fade .7s at .45s, rise 1s at .4s); the dark panels crossfade underneath over 1.2s */
+#free .half-l > * { transition: opacity .35s var(--ease-io), transform .6s var(--ease-io); }
+#free.leave .half-l > * { opacity: 0; transform: translateY(-32px); }
+#scan .bars { transition: opacity .7s var(--ease-io) .45s; }
+#scan.enter .bars { opacity: 0; transition: none; }
+#scan .bars { top: calc(88px - var(--dy, 0px)); }   /* under the logo's bar, 8 apart (Figma 1270:3171) */
+#free .h { position: absolute; left: 196px; top: 289px; width: 375px; text-align: center; }
+#free .sub { position: absolute; left: 231px; top: 426px; width: 305px; text-align: center; }
+.phone { position: absolute; left: 145px; top: 548px; width: 477px; height: 56px; border-radius: 240px; background: var(--field-bg); display: flex; align-items: center; padding: 0 24px; cursor: text; }
+.phone .flag { width: 24px; height: 12.7px; flex: none; display: block; }
+.phone .cc { margin-left: 6px; width: 24px; font-size: 16px; line-height: 1.5; letter-spacing: -.16px; color: var(--global-text-primary); }
+.phone input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; padding: 0; font-size: 16px; letter-spacing: -.16px; color: var(--global-text-primary); }
+.phone input::placeholder { color: var(--global-text-secondary); opacity: 1; }
+#free .go { position: absolute; left: 145px; top: 620px; width: 477px; }
+
+.xray { position: absolute; left: calc(756px + var(--hx, 0px)); top: 0; width: calc(756px + var(--hx, 0px)); height: var(--H, 982px); background: var(--global-background-bkgd_01-dark); overflow: hidden; }
+/* x-ray scan card (user-data-xray-scan v8.2) — its own Figma variables, scoped so they don't touch the page's light theme */
+.xcard { position: absolute; left: 54px; top: 133px; width: 649px; height: 627.5px; overflow: hidden;
+  --global-background-bkgd_01: #141410; --global-text-primary: #f3f1ed; --global-accent-brand: #ff550c;
+  --tray-stop-0: #911a00; --tray-stop-50: #ff8a00; --tray-stop-100: #ffebd4;
+  --tray-sphere-rim: #cd2c00; --tray-sphere-top: #e74100; --tray-sphere-body: #ff6c04; --tray-sphere-glow: #ffc033; }
+.xcard .xdev { position: absolute; left: 0; top: 0; width: 393px; height: 852px; transform-origin: 0 0; transform: scale(1.65140) translateY(-221px); }
+.xcard canvas { position: absolute; left: 0; top: 221px; width: 393px; height: 380px; }
+.xcard .xwin { position: absolute; left: 20px; width: 353px; height: 144px; border-top: .5px solid var(--global-text-primary); border-bottom: .5px solid var(--global-text-primary); overflow: hidden; }
+.xcard .label, .xcard .data { position: absolute; left: 0; font-family: "SF Pro Text", "SF Pro", var(--sans); font-size: 10px; line-height: 1.3; color: var(--global-text-primary); white-space: pre; }
+.xcard .label { top: 16.5px; }
+.xcard .data { top: 43.5px; }
+.xcard .data .hot { color: var(--global-accent-brand); }
+.xcard .xscr { opacity: .5; }
+
+/* ═════════ 2 · Scan → Where you stand → Results ═════════ */
+#scan { transition: opacity 1.2s var(--ease-io), visibility 0s linear 1.2s; }
+#scan.on { transition: opacity 1.2s var(--ease-io), visibility 0s; }
+
+.bars { position: absolute; left: 40px; top: 40px; width: calc(100% - 80px); height: 5px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+.bars i { position: relative; display: block; height: 5px; background: var(--progress-track); overflow: hidden; }
+.bars i::after { content: ''; position: absolute; inset: 0; background: var(--button-primary); opacity: 0; }   /* a step's bar is filled or it isn't: no motion */
+.bars i.on::after { opacity: 1; }
+
+/* one title motion for every swap in the flow (Scanning → Where you stand, Welcome → Okay → Start here):
+   out = fade .35s while rising 32; in = from 48 below, fading in .7s and rising 1s on the landing curve, once the old one has gone */
+.swap { position: absolute; transition: opacity .7s var(--ease-io) .45s, transform 1s var(--ease-land) .4s; }
+.swap.hide { transition: opacity .35s var(--ease-io), transform .6s var(--ease-io); }
+.swap.hide { opacity: 0; pointer-events: none; }
+.swap.hide.up { transform: translateY(-32px); }
+.swap.hide.down { transform: translateY(48px); }
+#scan .h-scan { left: 39px; top: 432px; width: 380px; }
+#scan .h-stand { left: 39px; top: 390px; width: 361px; }   /* Figma 1326:83230: title + Protect my data centred as one group (390 → 592) */
+#scan .sub { left: 39px; top: 562px; width: 420px; }
+#scan .notacc { left: 37px; top: 565px; margin: 0; font-size: 16px; line-height: 1.5; letter-spacing: -.16px; color: var(--global-text-secondary); cursor: pointer; }
+#scan .protect { left: 39px; top: 536px; width: 197px; }   /* 40 under the title (was pinned to the bottom, 841) */
+
+/* right panel */
+.panel { position: absolute; left: calc(756px + var(--hx, 0px)); top: 0; width: calc(756px + var(--hx, 0px)); height: var(--H, 982px); overflow: hidden; background: #000; }
+.glow { position: absolute; left: 0; top: 0; width: 756px; height: 1px; transform-origin: 0 0; transform: scale(var(--gx, 1), var(--gy, 1)); }
+.glow i { position: absolute; top: 0; display: block; border-radius: 50%; filter: blur(70px); will-change: transform; }
+.glow .g-mint { left: -182px; width: 1120px; height: 900px; background: var(--scan-mint); opacity: .7; transform: translate3d(0, 450px, 0); }
+.glow .g-orange { left: -162px; width: 1080px; height: 1030px; background: var(--cloaked-orange); transform: translate3d(0, 760px, 0); }
+
+/* Results glow — Christine's "Scan glow clip" loop (Figma 1091:68530, scan-glow-loop.html): two layers from the frame,
+   "3D Particles Effect 1" (normal) + "3D Particles Effect 2" (plus-lighter), each on a slow orbit / swing / breathe.
+   Every period divides 10s, so the loop is seamless. Layer images are padded 160px all round so motion never shows an edge.
+   Fills the panel (stretches with the fill layout); paused until the results reveal. */
+.fire { position: absolute; inset: 0; opacity: 0; overflow: hidden; background: #000; isolation: isolate; transition: opacity 1.4s var(--ease-io);
+  --glow-loop: 6s; --glow-half: calc(var(--glow-loop) / 2); --glow-quarter: calc(var(--glow-loop) / 4); --glow-ease: cubic-bezier(.37, 0, .63, 1); }
+.fire.on { opacity: 1; }
+.fire .layer, .fire .tx, .fire .ty, .fire .rs { position: absolute; inset: 0; }
+/* muted while the risk card settles; full colour once the score appears */
+.fire .layer { filter: saturate(.6) brightness(.85); transition: filter 1.4s var(--ease-io); }
+.fire.hot .layer { filter: none; }
+/* the score's colour mixed into the glow: strongest around the card, the glow's own reds and yellows further out */
+.fire .tint { position: absolute; inset: 0; mix-blend-mode: color; opacity: 0; transition: opacity 1.4s var(--ease-io);
+  background: radial-gradient(ellipse 75% 60% at 50% 35%, var(--cloaked-orange) 0%, transparent 80%); }
+.fire.hot .tint { opacity: .6; }
+/* a soft black centre that breathes, so the glow frames the cards: sometimes generous, sometimes only at the edges */
+.fire .hole { position: absolute; left: 9%; top: 10%; width: 82%; height: 78%; border-radius: 50%; background: #000; filter: blur(80px);
+  will-change: transform; animation: hole var(--glow-half) var(--glow-ease) 0s infinite alternate both; }
+.fire:not(.on) .hole { animation-play-state: paused; }
+@keyframes hole { 0% { transform: translate(-3%, 2%) scale(.82); } 50% { transform: translate(2%, -2%) scale(1.02); } 100% { transform: translate(0, 1%) scale(1.2); } }
+.fire .tx, .fire .ty, .fire .rs { will-change: transform; }
+.fire img { position: absolute; left: -21.136%; top: -17.738%; width: 142.272%; height: 135.477%; max-width: none; display: block; user-select: none; pointer-events: none; }
+.fire .l2 { mix-blend-mode: screen; mix-blend-mode: plus-lighter; }
+.fire .l1 .tx { animation: l1-x var(--glow-half) var(--glow-ease) 0s infinite alternate both; }
+.fire .l1 .ty { animation: l1-y var(--glow-half) var(--glow-ease) calc(var(--glow-loop) / -4) infinite alternate both; }
+.fire .l1 .rs { transform-origin: 38% 32%; animation: l1-r var(--glow-half) var(--glow-ease) calc(var(--glow-loop) / -8) infinite alternate both, l1-s var(--glow-quarter) var(--glow-ease) 0s infinite alternate both; }
+.fire .l2 .tx { animation: l2-x var(--glow-half) var(--glow-ease) calc(var(--glow-loop) / -10) infinite alternate both; }
+.fire .l2 .ty { animation: l2-y var(--glow-half) var(--glow-ease) calc(var(--glow-loop) * -0.35) infinite alternate both; }
+.fire .l2 .rs { transform-origin: 62% 72%; animation: l2-r var(--glow-half) var(--glow-ease) calc(var(--glow-loop) / -20) infinite alternate both, l2-s var(--glow-quarter) var(--glow-ease) calc(var(--glow-loop) / -8) infinite alternate both; }
+.fire .l2 img { animation: l2-o var(--glow-quarter) var(--glow-ease) 0s infinite alternate both; }
+.fire:not(.on) .tx, .fire:not(.on) .ty, .fire:not(.on) .rs, .fire:not(.on) .l2 img { animation-play-state: paused; }
+@keyframes l1-x { from { transform: translateX(-7%); } to { transform: translateX(7%); } }
+@keyframes l1-y { from { transform: translateY(-6%); } to { transform: translateY(6%); } }
+@keyframes l1-r { from { rotate: -6deg; } to { rotate: 6deg; } }
+@keyframes l1-s { from { scale: 1; } to { scale: 1.1; } }
+@keyframes l2-x { from { transform: translateX(7%); } to { transform: translateX(-7%); } }
+@keyframes l2-y { from { transform: translateY(-6%); } to { transform: translateY(6%); } }
+@keyframes l2-r { from { rotate: 7deg; } to { rotate: -7deg; } }
+@keyframes l2-s { from { scale: 1.1; } to { scale: 1; } }
+@keyframes l2-o { from { opacity: .7; } to { opacity: 1; } }
+
+/* rolling digits (the number_going_up reference): each digit sits in a one-line window; when it changes, the old one slides up out
+   of the top, fading, and the new one comes in from below, dim until it lands — one digit after the other from the left, on an
+   easy ease with a soft landing. Clean: no digits in between, no blur. A leading column opens as its first digit arrives. */
+.roll { display: inline-flex; align-items: flex-start; vertical-align: top; font-variant-numeric: lining-nums tabular-nums; }   /* equal-width digits: the number and its % never shift sideways */
+.roll .rc { position: relative; display: block; height: 1em; overflow: hidden; }
+.roll .rs { display: block; will-change: transform; }
+.roll .rs span { display: block; height: 1em; line-height: 1em; text-align: center; white-space: nowrap; }
+
+/* percent — Family R2 mobile SC-2 timing (4s): ten rolls, one every 0.4s (0 · 7 · 16 · 24 · 33 · 45 · 56 · 67 · 78 · 89 · 100) */
+.pct { position: absolute; left: 55px; top: 356px; font-family: var(--serif); font-size: 200px; line-height: 1; letter-spacing: -2px; color: #fff; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; transition: opacity .5s var(--ease-io); }
+
+/* spinner → check rows — Family R2 behaviour, Desktop styling */
+.steps { position: absolute; left: 55px; top: 626px; width: 609px; transition: opacity .5s var(--ease-io); }
+.steps::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: rgba(255, 255, 255, .2); }
+.st { position: relative; height: 56px; }
+.st::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: rgba(255, 255, 255, .2); }
+.st .mk { position: absolute; left: 0; top: 8px; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: transparent; transition: background .15s linear; }
+.st .mk .ring { position: absolute; inset: 0; width: 40px; height: 40px; transform: rotate(-90deg); transition: opacity .15s linear; }
+.st .mk .ring circle { fill: none; stroke-width: 2; }
+.st .mk .trk { stroke: rgba(255, 255, 255, .2); }
+.st .mk .arc { stroke: #fff; stroke-linecap: butt; }
+.st .mk img { position: relative; width: 24px; height: 24px; opacity: 0; transition: opacity .15s linear; }
+.st.done .mk { background: #fff; }
+.st.done .mk .ring { opacity: 0; }
+.st.done .mk img { opacity: 1; }
+.st .link { position: absolute; left: 19px; top: 48px; width: 2px; height: 16px; z-index: 1; }
+.st .link i { display: block; width: 100%; height: 100%; background: #fff; transform: scaleY(0); transform-origin: top; }
+.st:last-child .link { display: none; }
+.st b { position: absolute; left: 59px; top: 13.7px; font-weight: 400; font-size: 22px; line-height: 1.3; letter-spacing: .11px; color: #fff; opacity: .45; transition: opacity .15s linear; white-space: nowrap; }
+.st.now b, .st.done b { opacity: 1; }
+
+#scan.out .pct, #scan.out .steps { opacity: 0; }
+
+/* results: risk card + identity cards (scrolls once revealed) */
+.results { position: absolute; inset: 0; overflow: hidden; scrollbar-width: none; }
+.results::-webkit-scrollbar { display: none; }
+.results.scroll { overflow-y: auto; }
+.results .pad { position: relative; left: calc(var(--hx, 0px) / 2); top: calc(var(--dy, 0px) + 80px); width: 756px; height: 1191px; }
+
+.risk { position: absolute; left: 124px; top: 110px; width: 505px; border-radius: 20px; background: var(--global-background-bkgd_02-dark); border: 1px solid var(--divider-dark); color: var(--global-text-primary-dark);
+  opacity: 0; transform: translateY(16px); transition: opacity .9s var(--ease-soft), transform .9s var(--ease-soft); }
+.risk.in { opacity: 1; transform: none; }
+.risk .hd { padding: 14.4px 16px; font-weight: 510; font-size: 16px; line-height: 1.4; letter-spacing: -.16px; }
+.risk .score { padding: 0 16px 20px; }
+.risk .score p { margin: -6px 0 -7px; font-size: 48px; line-height: 1; color: var(--cloaked-orange); font-variant-numeric: tabular-nums;
+  opacity: 0; transform: translateY(12px); transition: opacity .5s var(--ease-io), transform .8s var(--ease-land); }   /* trimmed to the figures, as before */
+.risk.num .score p { opacity: 1; transform: none; }   /* the slider goes first; the score appears once the marker has landed (no count) */
+.risk .meter { position: relative; margin: 0 16px; padding: 2px 0 16px; }
+.risk .track { position: relative; width: 99.69%; height: 12px; border-radius: 100px; background: var(--graph-background); }
+.risk .fill { position: absolute; left: .31%; top: 2px; width: 0; height: 12px; border-radius: 100px; overflow: hidden; transition: width 1.6s var(--ease-land); }
+.risk .fill i { position: absolute; left: 0; top: 0; width: 471.528px; height: 12px; border-radius: 100px; background: linear-gradient(270deg, rgb(211, 0, 0) 0%, rgb(213, 192, 7) 50.99%, rgb(13, 158, 11) 118.24%); }
+.risk.lvl .fill { width: 99.69%; }
+/* slider button (Figma 955:44691 / 955:44692), enlarged so it reads as a full circle: the 12px dot filled the 12px bar's
+   height, so only its sides showed and it looked stretched. Now a 20 × 20 ring with a 16 × 16 dot standing 2px proud of the bar.
+   It lands with its centre at 77% of the meter (was 81.7%), where the bar is orange rather than red */
+.risk .mark { position: absolute; left: 0; top: -2px; width: 20px; height: 20px; border-radius: 50%; background: var(--global-background-bkgd_02-dark); transform: translateX(-2px); transition: transform 1.6s var(--ease-land); }
+.risk .mark i { position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--cloaked-orange); }
+.risk.lvl .mark { transform: translateX(352.7px); }
+.risk .callout { margin-top: 13px; width: 99.69%; height: 63px; border-radius: 8px; padding: 8px 16px; display: flex; align-items: center; background: var(--global-background-bkgd_01-dark); font-size: 14px; line-height: 1.5; letter-spacing: -.14px; }
+
+.rise { opacity: 0; transform: translateY(16px); transition: opacity .8s var(--ease-io), transform 1s var(--ease-land); }
+.rise.in { opacity: 1; transform: none; }
+
+.info { position: absolute; left: 121px; top: 337px; width: 515px; display: flex; flex-direction: column; gap: 8px; padding-bottom: 120px; }
+.ic { position: relative; height: 98px; border-radius: 12px; background: var(--global-background-bkgd_02-dark); border: 1px solid var(--divider-dark); color: var(--global-text-primary-dark); }
+.ic .tx { position: absolute; left: 15px; top: 20.7px; display: flex; flex-direction: column; gap: 4px; }
+.ic .lb { font-size: 16px; line-height: 1.5; letter-spacing: -.16px; }
+.ic .vl { font-size: 22px; line-height: 1.3; letter-spacing: .11px; white-space: nowrap; }
+.ic .tag { position: absolute; right: 15px; top: 20.7px; font-size: 16px; line-height: 1.5; letter-spacing: -.16px; color: var(--cloaked-orange); }
+
+/* ═════════ 3 · Paywall ═════════ */
+.sheet { position: absolute; left: 0; top: 80px; width: 100%; height: calc(var(--H, 982px) - 80px); background: var(--global-background-bkgd_02); visibility: hidden; }
+#paywall { opacity: 1; transform: translateY(calc(100% + 80px)); transition: transform .85s var(--ease-soft), opacity .55s var(--ease-io), visibility 0s linear .85s; z-index: 10; }
+#paywall.on { visibility: visible; transform: translateY(0); transition: transform .85s var(--ease-soft), opacity .55s var(--ease-io), visibility 0s; }
+#paywall::before { content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 80px; background: var(--global-background-bkgd_02); }   /* the plans' own top band, under the logo's bar */
+#paywall.on.behind { transform: translateX(-48px); opacity: 0; }
+
+.bill { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; border-radius: 40px; background: var(--field-bg); }
+.bill .knob { position: absolute; top: 4px; left: 0; height: 32px; border-radius: 300px; background: #fff; transition: transform .45s var(--ease-io), width .45s var(--ease-io); }
+.bill button { position: relative; height: 32px; padding: 0 24px; border-radius: 300px; font-size: 16px; line-height: 1.5; letter-spacing: -.16px; color: var(--global-text-primary); white-space: nowrap; }
+.bill button.sel { font-weight: 510; }
+
+.plans { position: absolute; left: 20px; top: 88px; width: calc(100% - 40px); display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.plan { height: 751px; border: 1px solid var(--divider); border-radius: 12px; padding: 32px 20px; display: flex; flex-direction: column; align-items: center; gap: 24px; background: var(--global-background-bkgd_02); }
+.plan .head { width: 100%; height: 142px; display: flex; flex-direction: column; justify-content: space-between; }
+.plan .t { display: flex; flex-direction: column; gap: 8px; }
+.plan .t b { font-weight: 400; font-size: 26px; line-height: 1.2; }
+.plan .t small { font-size: 16px; line-height: 1.5; letter-spacing: -.16px; color: var(--global-text-secondary); }
+.plan .p { display: flex; flex-direction: column; gap: 8px; transition: opacity .25s var(--ease-io); }
+.plan .p.fade { opacity: 0; }
+.plan .p b { font-weight: 400; font-size: 40px; line-height: 1.1; letter-spacing: -.4px; text-box: trim-both cap alphabetic; }
+.plan .p small { font-size: 16px; line-height: 1.5; letter-spacing: -.16px; color: var(--global-text-secondary); }
+.plan .p small em { font-style: normal; color: var(--cloaked-orange); }
+.mo .plan .p small em { display: none; }
+.plan .btn-primary { width: 100%; flex: none; }
+.plan hr { flex: none; width: calc(100% + 40px); margin: 0 -20px; border: 0; height: 1px; background: var(--divider); }
+.plan .feat { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.plan .feat h3 { margin: 0; height: 32px; display: flex; align-items: center; font-weight: 400; font-size: 22px; line-height: 1.3; letter-spacing: .11px; }
+.plan ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.plan ul.long { height: 372px; justify-content: center; }
+.plan li { display: flex; align-items: center; gap: 12px; padding: 12px 0; font-size: 16px; line-height: 1.5; letter-spacing: -.16px; }
+.plan li + li { border-top: 1px solid var(--divider); }
+.plan li .ck { flex: none; width: 16px; height: 16px; padding: 2px; border-radius: 40px; background: var(--global-text-primary); }
+.plan li .ck img { display: block; width: 12px; height: 12px; }
+.plan li span { flex: 1; }
+.plan li.soon { align-items: flex-start; }
+.plan li.soon .ck { opacity: .5; margin-top: 2px; }
+.plan li .tag { flex: none; padding: 4px 12px; border-radius: 4px; background: var(--field-bg); font-size: 14px; line-height: 1.5; letter-spacing: -.14px; }
+
+/* ═════════ 4 · Payment ═════════ */
+#payment { transform: translateX(48px); opacity: 0; transition: transform .45s var(--ease-io), opacity .3s var(--ease-io), visibility 0s linear .45s; z-index: 11; }
+#payment.on { visibility: visible; transform: none; opacity: 1; transition: transform .6s var(--ease-soft) .26s, opacity .45s var(--ease-io) .26s, visibility 0s; }   /* after the plans have gone */
+#paywall.on.behind { transition: transform .45s var(--ease-io), opacity .3s var(--ease-io), visibility 0s; }
+
+.pay-bar { position: absolute; left: calc(50% - 383px); top: 0; width: 766px; height: 66px; padding: 0 20px; display: flex; align-items: center; }
+.pay-back { display: flex; align-items: center; gap: 4px; font-size: 14px; line-height: 1.5; letter-spacing: -.14px; color: var(--global-text-primary); margin-left: -4px; }
+.pay-back img { width: 16px; height: 16px; }
+.pay-form { position: absolute; left: calc(50% - 383px); top: 69px; width: 766px; padding: 40px 20px; display: flex; flex-direction: column; gap: 16px; }
+.pay-head { display: flex; justify-content: space-between; align-items: flex-start; }
+.pay-head b { display: block; font-weight: 400; font-size: 40px; line-height: 1.1; letter-spacing: -.4px; }
+.pay-head small { display: block; font-size: 16px; line-height: 1.5; letter-spacing: -.16px; color: var(--global-text-secondary); }
+.apple { display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 240px; background: var(--button-primary); }
+.apple img { width: 51px; height: 22px; display: block; }
+.or { display: flex; align-items: center; gap: 12px; height: 24px; font-size: 12px; line-height: 1.3; letter-spacing: .48px; text-transform: uppercase; color: var(--global-text-secondary); }
+.or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--divider); }
+.fields { display: flex; flex-direction: column; gap: 24px; }
+.row2 { display: flex; gap: 8px; }
+.fld { display: flex; flex-direction: column; gap: 8px; }
+.fld label { padding-left: 24px; font-size: 14px; line-height: 1.5; letter-spacing: -.14px; color: var(--global-text-primary); }
+.fld input { height: 56px; border: 0; outline: 0; border-radius: 240px; background: var(--field-bg); padding: 0 24px; font-size: 16px; letter-spacing: -.16px; color: var(--global-text-primary); }
+.fld input::placeholder { color: var(--global-text-secondary); opacity: 1; }
+.pay-go { margin-top: 8px; }
+.pay-note { margin: 0; font-size: 14px; line-height: 1.5; letter-spacing: -.14px; color: var(--global-text-secondary); }
+
+/* ═════════ 5 · Splash ═════════ */
+#splash { z-index: 40; background: var(--global-background-bkgd_02); transition: opacity 1.2s var(--ease-io), visibility 0s linear 1.2s; }
+#splash.on { transition: opacity 1.2s var(--ease-io), visibility 0s; }
+#splash video { position: absolute; left: calc(50% - 113.5px); top: calc(50% - 113.5px); width: 227px; height: 227px; mix-blend-mode: multiply; filter: brightness(1.03); transition: opacity .5s var(--ease-io); }
+#splash.fade video { opacity: 0; }
+
+/* ═════════ 6 · After the splash: Welcome → What we're doing → Start here (Figma 1091:68633) ═════════
+   Frames 1091:58540 / 58311 / 58770 / 59010. Smart-animate pairs re-created as one stage:
+   the orange dome rises over white, settles to full orange, shrinks to the top over a mint haze, then the page goes dark. */
+#intro { z-index: 41; background-color: #fff; overflow: hidden; transition: opacity 1.2s var(--ease-io), visibility 0s linear 1.2s, background-color 1.2s var(--ease-io); }
+#intro.on { transition: opacity 1.2s var(--ease-io), visibility 0s, background-color 1.2s var(--ease-io); }
+#intro.s2 { background-color: var(--cloaked-orange); }   /* Figma's frosted layer keeps the corners orange; a CSS blur alone would let white through */
+#intro.dark { background-color: #000; }
+#intro .ib-frost { position: absolute; inset: 0; background: rgba(255, 255, 255, .04); opacity: 0; transition: opacity 1s var(--ease-io); }
+#intro .ib { position: absolute; left: 0; top: var(--dy, 0px); width: 100%; height: 982px; }
+#intro .ib-orange, #intro .ib-orange2, #intro .ib-mint { position: absolute; display: block; border-radius: 50%; transform-origin: 50% 0; will-change: transform, opacity; }
+#intro .ib-orange { left: calc(50% - 1330px); top: 0; width: 2700px; height: 1600px; background: var(--cloaked-orange); filter: blur(100px);
+  transform: translateY(1180px); transition: transform 2s cubic-bezier(.4, 0, .3, 1), opacity 1s var(--ease-io); }
+/* Welcome: the dome rises in one move from below the page to over it — no hold half way (it used to stop at 453 for 0.7s) */
+#intro.s1 .ib-orange, #intro.s2 .ib-orange { transform: translateY(-337px); }
+.ib-orange2 { left: calc(50% - 1330px); top: -300px; width: 2700px; height: 1070px; background: var(--cloaked-orange); filter: blur(100px);
+  opacity: 0; transform: translateY(300px); transition: transform 1.2s var(--ease-io), opacity 1.2s var(--ease-io); }
+/* What we're doing: the full dome hands over to a shorter one at the top (crossfade, so the blur stays round) */
+#intro.s3 .ib-orange { transform: translateY(-337px); opacity: 0; transition-duration: 1.2s; }
+#intro.s3 .ib-orange2 { opacity: 1; transform: none; }
+#intro .ib-mint { left: calc(50% - 853px); top: 300px; width: 1705px; height: 760px; background: var(--scan-mint); filter: blur(100px);
+  opacity: 0; transition: opacity 1.1s var(--ease-io), transform 1.1s var(--ease-io); }
+#intro.s3 .ib-mint { opacity: .4; }
+
+#intro .ih { position: absolute; left: 20px; margin: 0; font-family: var(--serif); font-weight: 400; font-size: 48px; line-height: 1.1; letter-spacing: -.96px; white-space: nowrap;
+  opacity: 0; transition: opacity .7s var(--ease-io), transform 1s var(--ease-land); }
+#intro .ih-welcome { top: 438px; color: var(--global-text-primary); transform: translateY(48px); }
+#intro.s1 .ih-welcome, #intro.s2 .ih-welcome { opacity: 1; transform: none; }
+#intro.s3 .ih-welcome, #intro.s4 .ih-welcome { opacity: 0; transform: translateY(-32px); transition: opacity .35s var(--ease-io), transform .6s var(--ease-io); }
+#intro .ih-okay { top: 438px; color: var(--global-text-primary); transform: translateY(48px); }   /* same top as Welcome and Start here */
+#intro.s3 .ih-okay { opacity: 1; transform: none; transition: opacity .7s var(--ease-io) .45s, transform 1s var(--ease-land) .4s; }
+#intro.s4 .ih-okay { opacity: 0; transform: translateY(-32px); transition: opacity .35s var(--ease-io), transform .6s var(--ease-io); }   /* Start here comes in on Home the same way */
+
+#intro .ibtn { position: absolute; left: 20px; width: 229px; height: 56px; border-radius: 240px; background: #3b3b3b; color: #fff; font-size: 16px; line-height: 1.5; letter-spacing: -.16px;
+  display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transform: translateY(10px);
+  transition: opacity .6s var(--ease-io), transform .8s var(--ease-soft), background .2s var(--ease-io); }
+#intro .ibtn:hover { background: #4a4a4a; }
+#intro .ib-continue { top: 636px; }   /* 39 under the three lines */
+#intro.s3 .ib-continue { opacity: 1; transform: none; pointer-events: auto; transition-delay: .8s, .8s, 0s; }
+
+/* What we're doing card (1091:58958) */
+#intro .wwd { position: absolute; left: calc(50% + 75px); top: 305px; width: 604px; height: 371px; border-radius: 20px; background: #fbfbfb; overflow: hidden; color: #1a1810; font-family: var(--sans);
+  opacity: 0; transform: translateY(16px); transition: opacity .8s var(--ease-io), transform .9s var(--ease-soft); }
+#intro.s3 .wwd { opacity: 1; transform: none; transition-delay: .45s; }
+#intro.s4 .wwd { opacity: 0; transform: translateY(-24px); transition: opacity .45s var(--ease-io), transform .8s var(--ease-io); }
+#intro .wwd .hd { position: absolute; left: 15px; top: 20px; font-size: 16px; line-height: 1.5; letter-spacing: -.16px; color: #000; }
+#intro .wwd .ln { position: absolute; left: 0; top: 64px; width: 505px; height: 1px; background: rgba(11, 11, 10, .1); }
+#intro .wwd .rows { position: absolute; left: -1px; top: 66px; width: 393px; }
+#intro .wwd .r { position: relative; height: 72px; opacity: 0; transform: translateY(6px); transition: opacity .5s var(--ease-io), transform .6s var(--ease-soft); }
+#intro.s3 .wwd .r { opacity: 1; transform: none; }
+#intro .wwd .ic { position: absolute; left: 16px; top: 16px; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+#intro .wwd .ic.on { background: var(--cloaked-orange); color: #fff; }
+#intro .wwd .ic.off { background: #edece5; color: #141410; }
+#intro .wwd .ic svg.i { width: 16.5px; height: 16.5px; }
+#intro .wwd .ic svg.ring { position: absolute; inset: 0; width: 40px; height: 40px; transform: rotate(-90deg); }
+#intro .wwd .ic svg.ring circle { fill: none; stroke-width: 3; }
+#intro .wwd .ic .arc { stroke: var(--cloaked-orange); stroke-dasharray: 119.38; stroke-dashoffset: 119.38; transition: stroke-dashoffset 1.6s var(--ease-io); }
+#intro.s3 .wwd .ic .arc { stroke-dashoffset: 32; transition-delay: 1.1s; }
+#intro .wwd .t { position: absolute; left: 72px; top: 0; height: 72px; display: flex; flex-direction: column; justify-content: center; gap: 0; }
+#intro .wwd .t b { font-weight: 400; font-size: 16px; line-height: 1.5; letter-spacing: -.16px; white-space: nowrap; }
+#intro .wwd .t small { font-size: 12px; line-height: 1.3; letter-spacing: .48px; opacity: .5; }
+
+  opacity: 0; transform: translateY(20px); transition: opacity .9s var(--ease-io), transform 1s var(--ease-soft); }
+#intro .wwd .r:nth-child(1) { transition-delay: .6s; }
+#intro .wwd .r:nth-child(2) { transition-delay: .7s; }
+#intro .wwd .r:nth-child(3) { transition-delay: .8s; }
+#intro .wwd .r:nth-child(4) { transition-delay: .9s; }
+#intro.s4 .ib-continue { opacity: 0; transform: translateY(-10px); pointer-events: none; transition-delay: 0s; }
+/* Christine Exploration · results glow in the Figma 1326:83230 colours (4 Dec): the same movement as the old fire glow — two layers,
+   each on its own slow orbit / swing / breathe (6s loop) — but painted as Christine's gradient: orange below, the mint taking the
+   orange's hue above (hsl(20 24% 74%), Figma's HUE blend), on black. Muted while the card settles, full colour as the score lands. */
+.fire { display: none; }
+.calm { position: absolute; inset: 0; overflow: hidden; background: #000; opacity: 0; pointer-events: none;
+  filter: saturate(.55) brightness(.8); transition: opacity 1.4s var(--ease-io), filter 1.4s var(--ease-io);
+  --glow-loop: 6s; --glow-half: calc(var(--glow-loop) / 2); --glow-quarter: calc(var(--glow-loop) / 4); --glow-ease: cubic-bezier(.37, 0, .63, 1); }
+.fire.on + .calm { opacity: 1; }
+.fire.on.hot + .calm { filter: none; }
+.calm .layer, .calm .tx, .calm .ty, .calm .rs { position: absolute; inset: 0; }
+.calm .tx, .calm .ty, .calm .rs { will-change: transform; }
+.calm i { position: absolute; inset: -20%; display: block; }
+.calm .o { background: radial-gradient(ellipse 880px 884px at 50% calc(14.29% + 193px), var(--cloaked-orange) 0%, var(--cloaked-orange) 79%, transparent 122%); }
+.calm .m { background: radial-gradient(ellipse 560px 660px at 50% calc(14.29% - 198px), hsl(20 24% 74%) 0%, hsl(20 24% 74%) 63%, transparent 119%); }
+.calm .l1 .tx { animation: l1-x var(--glow-half) var(--glow-ease) 0s infinite alternate both; }
+.calm .l1 .ty { animation: l1-y var(--glow-half) var(--glow-ease) calc(var(--glow-loop) / -4) infinite alternate both; }
+.calm .l1 .rs { transform-origin: 50% 70%; animation: l1-r var(--glow-half) var(--glow-ease) calc(var(--glow-loop) / -8) infinite alternate both, l1-s var(--glow-quarter) var(--glow-ease) 0s infinite alternate both; }
+.calm .l2 .tx { animation: l2-x var(--glow-half) var(--glow-ease) calc(var(--glow-loop) / -10) infinite alternate both; }
+.calm .l2 .ty { animation: l2-y var(--glow-half) var(--glow-ease) calc(var(--glow-loop) * -0.35) infinite alternate both; }
+.calm .l2 .rs { transform-origin: 50% 0%; animation: l2-r var(--glow-half) var(--glow-ease) calc(var(--glow-loop) / -20) infinite alternate both, l2-s var(--glow-quarter) var(--glow-ease) calc(var(--glow-loop) / -8) infinite alternate both; }
+.fire:not(.on) + .calm .tx, .fire:not(.on) + .calm .ty, .fire:not(.on) + .calm .rs { animation-play-state: paused; }
+
+/* Christine Exploration · onboarding titles and the scan, as Figma Future (4 Dec) */
+#free .h { left: 145px; top: 260px; width: 477px; }
+#free .sub { left: 145px; top: 390px; width: 477px; }
+.phone { top: 594px; }
+#free .go { top: 666px; }
+#scan .sub, #scan .notacc { display: none; }   /* Scanning and Results carry the title only */
+.pct { letter-spacing: 0; }
+.steps { top: 605px; width: 644px; }
+.st { height: 72px; }
+.st .mk { top: 16px; }
+.st .link { top: 56px; height: 32px; }
+.st b { left: 64px; top: 24px; font-size: 20px; line-height: 1.2; letter-spacing: 0; }
+/* centred on any screen height: Welcome alone, Okay + Continue as one group, the What we're doing card on the same middle */
+#intro .ih-welcome { top: calc(50% - 52px); }
+#intro .ih-okay { top: calc(50% - 127px); }
+#intro .ib-continue { top: calc(50% + 72px); }
+#intro .wwd { top: calc(50% - 186px); }
+
+/* Christine, 4 Dec · leaving is quick, so the next screen never shares the screen with the last one:
+   copy and buttons go in .18s (still rising 32 over .35s); the plans and the form hand over in .15s */
+#free .half-l > * { transition: opacity .18s var(--ease-io), transform .35s var(--ease-io); }
+.swap.hide { transition: opacity .18s var(--ease-io), transform .35s var(--ease-io); }
+#intro.s3 .ih-welcome, #intro.s4 .ih-welcome, #intro.s4 .ih-okay { transition: opacity .18s var(--ease-io), transform .35s var(--ease-io); }
+#intro .ibtn { transition: opacity .18s var(--ease-io), transform .35s var(--ease-io), background .2s var(--ease-io); }
+#intro.s3 .ib-continue { transition: opacity .6s var(--ease-io) .8s, transform .8s var(--ease-soft) .8s, background .2s var(--ease-io); }
+#intro.s4 .ib-continue { transition: opacity .18s var(--ease-io), transform .35s var(--ease-io), background .2s var(--ease-io); }
+#paywall.on.behind { transition: transform .3s var(--ease-io), opacity .15s var(--ease-io), visibility 0s; }
+#payment { transition: transform .3s var(--ease-io), opacity .15s var(--ease-io), visibility 0s linear .3s; }
+#payment.on { transition: transform .6s var(--ease-soft) .15s, opacity .45s var(--ease-io) .15s, visibility 0s; }
+#payment.on.fade, #paywall.on.fade { opacity: 0; transition: opacity .15s var(--ease-io); }
+
+/* Okay → a full white screen → Start here (Christine, 4 Dec): the copy and the card go (.18s), then white comes up over
+   the orange in .6s — a straight crossfade, so the orange only gets lighter on the way — and Home opens from the same white */
+#intro.s4 .wwd { opacity: 0; transform: translateY(-24px); transition: opacity .18s var(--ease-io), transform .35s var(--ease-io); }
+#intro.s5 .ib-frost { background: #fff; opacity: 1; transition: opacity .45s var(--ease-io); }
+</style>
+<link rel="prefetch" href="home.html?from=onboarding">   <!-- Christine Exploration: Home is ready before Continue -->
+</head>
+<body>
+<div id="stage">
+
+  <header class="topbar half" id="topbar">
+    <a class="logo" id="logo" title="Restart onboarding"><img src="assets/onboarding/logo-wordmark.svg" alt="cloaked"></a>
+  </header>
+
+  <!-- ═════════ 1 · Free scan ═════════ -->
+  <section class="scr on" id="free">
+   <div class="half-l c">
+    <h1 class="serif-h1 h">Start with a free<br>security scan</h1>
+    <p class="body16 sub">Scan 120+ brokers selling your info, for free.<br>Continuous protection starts here</p>
+    <label class="phone">
+      <img class="flag" src="assets/onboarding/flag-us.svg" alt="">
+      <span class="cc">+1</span>
+      <input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="Enter phone number">
+    </label>
+    <button class="btn-primary go" id="goScan">Continue</button>
+   </div>
+
+    <div class="xray" aria-hidden="true">
+     <div class="pin">
+      <div class="xcard">
+        <div class="xdev">
+          <canvas></canvas>
+          <div class="xwin"><div class="label">Password</div><div class="data"></div></div>
+        </div>
+      </div>
+     </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 2 · Scanning → Where you stand → Results ═════════ -->
+  <section class="scr" id="scan">
+   <div class="half-l">
+    <div class="bars"><i></i><i></i></div>
+    <h1 class="serif-h1 swap h-scan">Scanning your<br>data exposure</h1>
+    <h1 class="serif-h1 swap h-stand hide down">Here is where<br>you stand</h1>
+    <p class="body16 swap sub">Scan 120+ brokers selling your info, for free. Continuous protection starts here</p>
+    <p class="swap notacc hide down">Information is not accurate?</p>
+    <button class="btn-primary swap protect hide down" id="goPaywall">Protect my data</button>
+   </div>
+
+    <div class="panel">
+      <div class="glow" id="glow"><i class="g-mint"></i><i class="g-orange"></i></div>
+      <div class="fire" id="fire" aria-hidden="true">
+        <div class="layer l1"><div class="tx"><div class="ty"><div class="rs"><img alt="" draggable="false" src="assets/onboarding/scan-glow-l1.webp"></div></div></div></div>
+        <div class="layer l2"><div class="tx"><div class="ty"><div class="rs"><img alt="" draggable="false" src="assets/onboarding/scan-glow-l2.webp"></div></div></div></div>
+        <div class="tint"></div>
+        <div class="hole"></div>
+      </div>
+      <div class="calm" aria-hidden="true">
+        <div class="layer l1"><div class="tx"><div class="ty"><div class="rs"><i class="o"></i></div></div></div></div>
+        <div class="layer l2"><div class="tx"><div class="ty"><div class="rs"><i class="m"></i></div></div></div></div>
+      </div>
+
+      <div class="pin">
+        <div class="pct" id="pct"><span class="roll" id="pctRoll"></span>%</div>
+        <div class="steps" id="steps"></div>
+      </div>
+
+      <div class="results" id="results">
+        <div class="pad">
+          <div class="risk" id="risk">
+            <div class="hd">Digital risk</div>
+            <div class="score"><p id="score"><span class="roll" id="scoreRoll"></span>/100</p></div>
+            <div class="meter">
+              <div class="track"></div>
+              <div class="fill"><i></i></div>
+              <div class="mark"><i></i></div>
+              <div class="callout rise">You’re in good company — this is where most people start.</div>
+            </div>
+          </div>
+          <div class="info" id="info"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 3 · Paywall · Choose your plan ═════════ -->
+  <section class="sheet scr" id="paywall">
+    <div class="bill" id="bill">
+      <span class="knob"></span>
+      <button data-bill="monthly">Monthly</button>
+      <button data-bill="annual" class="sel">Annual -15%</button>
+    </div>
+    <div class="plans" id="plans"></div>
+  </section>
+
+  <!-- ═════════ 4 · Payment ═════════ -->
+  <section class="sheet scr" id="payment">
+    <div class="pay-bar"><button class="pay-back" id="payBack"><img src="assets/onboarding/chevron-left.svg" alt="">Choose your plan</button></div>
+    <div class="pay-form">
+      <div class="pay-head">
+        <div><b id="payName">Individual Plan</b><small id="payMem">Just you</small></div>
+        <b id="payPrice">$96</b>
+      </div>
+      <button class="apple" id="applePay" aria-label="Pay with Apple Pay"><img src="assets/onboarding/apple-pay.svg" alt=""></button>
+      <div class="or">Or</div>
+      <div class="fields">
+        <div class="fld"><label for="cc">Card number</label><input id="cc" inputmode="numeric" placeholder="1234 1234 1234 1234"></div>
+        <div class="row2">
+          <div class="fld" style="width:360px"><label for="exp">Expiration date</label><input id="exp" placeholder="MM/YY"></div>
+          <div class="fld" style="width:358px"><label for="cvc">Security code</label><input id="cvc" placeholder="CVC"></div>
+        </div>
+        <div class="fld"><label for="ctry">Country</label><input id="ctry" value="United States"></div>
+        <div class="fld"><label for="zip">ZIP code</label><input id="zip" inputmode="numeric" placeholder="12345"></div>
+      </div>
+      <button class="btn-primary pay-go" id="payGo">Pay</button>
+      <p class="pay-note">Payments are processed securely by Stripe. Cancel anytime.</p>
+    </div>
+  </section>
+
+  <!-- ═════════ 5 · Splash ═════════ -->
+  <section class="scr" id="splash">
+    <video id="cloth" src="assets/onboarding/cloaked-logo-animation.mp4" muted playsinline preload="auto"></video>
+  </section>
+
+  <!-- ═════════ 6 · Welcome → What we're doing → Start here (Figma 1091:68633) ═════════ -->
+  <section class="scr" id="intro">
+    <div class="ib">
+      <i class="ib-mint"></i>
+      <i class="ib-orange"></i>
+      <i class="ib-orange2"></i>
+    </div>
+    <div class="ib-frost"></div>
+    <div class="ib">
+      <h1 class="ih ih-welcome">Welcome to<br>Cloaked Margaret</h1>
+      <h1 class="ih ih-okay">Okay, so your data is out there.<br>But don’t worry.<br>We’re cleaning it up right now.</h1>
+
+      <div class="wwd">
+        <div class="hd">What we’re doing</div>
+        <div class="ln"></div>
+        <div class="rows">
+          <div class="r"><span class="ic on"><svg class="i" viewBox="0 0 24 24"><path d="M4.75 19.25H8.5V20.75H3.25V15.5H4.75V19.25ZM20.75 20.75H15.5V19.25H19.25V15.5H20.75V20.75ZM21 12.5H3V11H21V12.5ZM8.5 4.75H4.75V8.5H3.25V3.25H8.5V4.75ZM20.75 8.5H19.25V4.75H15.5V3.25H20.75V8.5Z" fill="currentColor"/></svg></span>
+            <span class="t"><b>Scan Complete</b><small>33 Sites</small></span></div>
+          <div class="r"><span class="ic on"><svg class="i" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M20.9639 3.82544L15.1572 21.8254L13.8044 21.9888L9.25244 14.592L1.85645 10.0408L2.01978 8.68799L20.0198 2.88135L20.9639 3.82544ZM4.02808 9.61523L10.0457 13.3184L13.332 10.0327L14.3926 11.094L10.9678 14.5173L14.2292 19.8164L19.0859 4.75854L4.02808 9.61523Z" fill="currentColor"/></svg></span>
+            <span class="t"><b>Removal Request Sent</b></span></div>
+          <div class="r"><span class="ic off"><svg class="ring" viewBox="0 0 40 40"><circle class="arc" cx="20" cy="20" r="19"/></svg><svg class="i" viewBox="0 0 24 24"><path d="M12.75 12.0425L16.0635 13.5688L15.4365 14.9312L11.25 13.0034V8.25H12.75V12.0425Z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2.25C17.3848 2.25 21.75 6.61522 21.75 12C21.75 17.3848 17.3848 21.75 12 21.75C6.61522 21.75 2.25 17.3848 2.25 12C2.25 6.61522 6.61522 2.25 12 2.25ZM12 3.75C7.44365 3.75 3.75 7.44365 3.75 12C3.75 16.5563 7.44365 20.25 12 20.25C16.5563 20.25 20.25 16.5563 20.25 12C20.25 7.44365 16.5563 3.75 12 3.75Z" fill="currentColor"/></svg></span>
+            <span class="t"><b>Waiting for 7-14 days</b></span></div>
+          <div class="r"><span class="ic off"><svg class="i" viewBox="0 0 24 24"><path d="M11.937 16.2869C11.3692 16.9971 10.3138 17.0652 9.65918 16.4341L5.47925 12.4036L6.52075 11.324L10.7 15.3545C10.7186 15.3725 10.7489 15.3704 10.7651 15.3501L17.4141 7.03125L18.5859 7.96729L11.937 16.2869Z" fill="currentColor"/></svg></span>
+            <span class="t"><b>Removals confirmed</b></span></div>
+        </div>
+      </div>
+      <button class="ibtn ib-continue" id="ibContinue">Continue</button>
+
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  /* where the onboarding hands off — the Desktop prototype's home (copied here as home.html, fades in on arrival) */
+  var HOME_URL = new URLSearchParams(location.search).get('home') || 'home.html?from=onboarding#home';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var stage = $('#stage'), topbar = $('#topbar');
+
+  /* ── fit the 1512 × 982 canvas to the window ── */
+  /* the canvas never scrolls: a #hash that names an element (e.g. #results) or a focused field would otherwise nudge it */
+  stage.addEventListener('scroll', function () { if (stage.scrollTop || stage.scrollLeft) { stage.scrollTop = 0; stage.scrollLeft = 0; } });
+  function fit() {
+    var s = Math.min(innerWidth / 1512, innerHeight / 982), W = innerWidth / s, H = innerHeight / s, st = stage.style;
+    st.setProperty('--s', s); st.setProperty('--W', W + 'px'); st.setProperty('--H', H + 'px');
+    st.setProperty('--hx', (W - 1512) / 2 + 'px'); st.setProperty('--dy', (H - 982) / 2 + 'px');
+    st.setProperty('--gx', (W / 2) / 756); st.setProperty('--gy', H / 982);
+  }
+  addEventListener('resize', fit); fit();
+
+  /* ── rolling digits ── */
+  function bez(p1x, p1y, p2x, p2y) {
+    return function (x) {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      var t = x;
+      for (var j = 0; j < 8; j++) {
+        var cx = 3 * p1x * t * (1 - t) * (1 - t) + 3 * p2x * t * t * (1 - t) + t * t * t - x;
+        var dx = 3 * p1x * (1 - t) * (1 - 3 * t) + 3 * p2x * t * (2 - 3 * t) + 3 * t * t;
+        if (Math.abs(cx) < 1e-5 || !dx) break; t -= cx / dx;
+      }
+      return 3 * p1y * t * (1 - t) * (1 - t) + 3 * p2y * t * t * (1 - t) + t * t * t;
+    };
+  }
+  var LAND = bez(.45, 0, .15, 1);
+  function Roller(el, n, rh) {   /* rh: the window's height in em */
+    var cols = [];
+    for (var k = n - 1; k >= 0; k--) {
+      var c = document.createElement('span'), st = document.createElement('span');
+      c.className = 'rc'; st.className = 'rs'; c.appendChild(st); el.appendChild(c);
+      cols.push({ k: k, c: c, st: st, a: '', b: '' });
+    }
+    var cur = 0, raf = 0, DW = null;
+    function measure() {
+      var fs = parseFloat(getComputedStyle(el).fontSize) || 1, t = document.createElement('span'), w = {};
+      t.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap'; el.appendChild(t);
+      var mx = 0; '0123456789'.split('').forEach(function (d) { t.textContent = d; mx = Math.max(mx, t.offsetWidth / fs); });
+      el.removeChild(t); '0123456789'.split('').forEach(function (d) { w[d] = mx; }); w[''] = 0; DW = w;   /* one width for every digit; only a new place (7 → 16, 89 → 100) widens */
+    }
+    function glyph(v, k) { var p = Math.pow(10, k); return k > 0 && v < p ? '' : String(Math.floor(v / p) % 10); }
+    function cell(d) { return '<span>' + (d === '' ? '&nbsp;' : d) + '</span>'; }
+    return {
+      set: function (v) {
+        cancelAnimationFrame(raf); measure(); cur = v;
+        cols.forEach(function (o) { var d = glyph(v, o.k); o.st.innerHTML = cell(d); o.st.style.transform = ''; o.c.style.width = DW[d] + 'em'; });
+      },
+      /* each digit that changes slides up once — old out of the top, new in from below, no digits in between. They all set off
+         together as one move; a digit further right travels a little longer (lag), so they land one after the other, left to
+         right, like the reference. The leaving digit fades out, the arriving one is dim until it lands */
+      to: function (v, ms, lag) {
+        cancelAnimationFrame(raf); measure();
+        var moving = cols.map(function (o) {
+          var a = glyph(cur, o.k), b = glyph(v, o.k);
+          if (a === b) { o.st.innerHTML = cell(b); o.st.style.transform = ''; o.c.style.width = DW[b] + 'em'; return null; }
+          o.st.innerHTML = cell(a) + cell(b); o.a = a; o.b = b; o.done = false; return o;
+        }).filter(Boolean);
+        moving.forEach(function (o, i) { o.dur = (ms || 650) + i * (lag || 0); });
+        cur = v;
+        var t0 = performance.now();
+        (function f(now) {
+          var all = true;
+          moving.forEach(function (o) {
+            if (o.done) return;
+            var x = Math.max(0, Math.min(1, (now - t0) / o.dur)), e = LAND(x), cs = o.st.children;
+            o.st.style.transform = 'translateY(' + (-e * rh).toFixed(4) + 'em)';
+            o.c.style.width = (DW[o.a] + (DW[o.b] - DW[o.a]) * e).toFixed(4) + 'em';
+            cs[0].style.opacity = Math.pow(1 - e, 1.6).toFixed(3);        /* the old digit fades out as it leaves */
+            cs[1].style.opacity = (0.35 + 0.65 * e).toFixed(3);            /* the new one is dim until it lands */
+            if (x >= 1) { o.done = true; o.st.innerHTML = cell(o.b); o.st.style.transform = ''; } else all = false;
+          });
+          if (!all) raf = requestAnimationFrame(f);
+        })(t0);
+      }
+    };
+  }
+
+  /* ── timers that a restart can cancel ── */
+  var timers = [];
+  function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+  /* ════════ 1 · Free scan ════════ */
+  var phone = $('#phone');
+  phone.addEventListener('input', function () {
+    var d = phone.value.replace(/\D/g, '').slice(0, 10), o = d;
+    if (d.length > 6) o = '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6);
+    else if (d.length > 3) o = '(' + d.slice(0, 3) + ') ' + d.slice(3);
+    phone.value = o;
+  });
+  phone.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('#goScan').click(); } });
+
+  /* ── x-ray scan card — ported from Activity/R2/Data-visualization/Christine/user-data-xray-scan/
+        user-data-xray-scan_v8.2-card.html (geometry, X-ray shading and text decode unchanged).
+        Changes for this page: only the scanner region of the card is shown (device y 221–601, the crop the
+        Figma video uses), canvases cover just that region, no chat chrome / title / playback controls,
+        and it only runs while the Free scan screen is visible. ── */
+  var XRAY = (function () {
+    const root = document.querySelector('.xcard');
+    const DEG = Math.PI / 180;
+    const roundRect = (x0, y0, x1, y1, r, seg = 6) => {
+      const pts = [];
+      for (const [cx, cy, a0] of [[x1 - r, y0 + r, -90], [x1 - r, y1 - r, 0], [x0 + r, y1 - r, 90], [x0 + r, y0 + r, 180]])
+        for (let k = 0; k <= seg; k++) { const a = (a0 + 90 * k / seg) * DEG; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+      return pts;
+    };
+    const arc = (cx, cy, r, a0, a1, seg) => {
+      const pts = [];
+      for (let k = 0; k <= seg; k++) { const a = (a0 + (a1 - a0) * k / seg) * DEG; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+      return pts;
+    };
+    const area = (p) => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) / 2;
+    const orient = (p, ccw) => ((area(p) > 0) === ccw ? p : p.slice().reverse());
+    const keyhole = (() => {
+      const cy = -6, r = 11, ty = cy - Math.sqrt(r * r - 16);
+      const a0 = Math.atan2(ty - cy, 4) / DEG, a1 = Math.atan2(ty - cy, -4) / DEG + 360;
+      return [[-6, -36], [6, -36], ...arc(0, cy, r, a0, a1, 18)];
+    })();
+    const shackle = [[-40, 24], ...arc(0, 50, 40, 180, 0, 16), [40, 24], [27, 24], ...arc(0, 50, 27, 0, 180, 14), [-27, 24]];
+
+    const ICONS = [
+      { key: 'password', name: 'Password', parts: [{ outer: shackle, d: 16 }, { outer: roundRect(-60, -62, 60, 34, 12), holes: [keyhole], d: 34 }],
+        lines: [['REC.MH611.PW'], ['PW. ••••••92'], ['SRC. 3 LEAKS'], ['SITES. 8'], ['ST. ', ['Exposed', 'hot']]] },
+      { key: 'email', name: 'Email', parts: [{ outer: roundRect(-70, -47, 70, 47, 5), d: 20, decals: [[[-66.5, 45.5], [0, -3.5], [66.5, 45.5]]] }],
+        lines: [['REC.MH611.EM'], ['margaret611'], ['@gmail.com'], ['SITES. 12'], ['ST. ', ['Exposed', 'hot']]] },
+      { key: 'phone', name: 'Phone', parts: [{ outer: roundRect(-49, -84, 49, 84, 14.5), d: 16, decals: [[...roundRect(-18.3, 57.7, 18.3, 70.6, 6.45, 6), null]] }],
+        lines: [['REC.MH611.PH'], ['718.555.0142'], ['SRC. BROKERS'], ['SITES. 9'], ['ST. ', ['Exposed', 'hot']]] },
+      { key: 'address', name: 'Address',
+        parts: [{ outer: [[30, 16.0273], [30, 29], [10, 29], [10, 16.0273], [20, 9]].map(([x, y]) => [(x - 20) * 7, (19 - y) * 7]),
+          holes: [[[14, 19], [14, 24], [19, 24], [19, 19]].map(([x, y]) => [(x - 20) * 7, (19 - y) * 7])], d: 36 }],
+        lines: [['REC.MH611.AD'], ['39 GREENPOINT'], ['BROOKLYN NY'], ['SITES. 21'], ['ST. ', ['Exposed', 'hot']]] },
+      { key: 'bank', name: 'Bank account',
+        parts: [{ outer: [[-76, -80], [76, -80], [76, -64], [66, -64], [66, 22], [76, 22], [76, 34], [0, 76], [-76, 34], [-76, 22], [-66, 22], [-66, -64], [-76, -64]].map(([x, y]) => [x * 0.92, y * 0.92]),
+          holes: [[[-48, -64], [-28, -64], [-28, 22], [-48, 22]], [[-10, -64], [10, -64], [10, 22], [-10, 22]], [[28, -64], [48, -64], [48, 22], [28, 22]]].map((h) => h.map(([x, y]) => [x * 0.92, y * 0.92])), d: 28 }],
+        lines: [['REC.MH611.BK'], ['ACCT. ••7318'], ['RTN. ••0021'], ['SITES. 6'], ['ST. ', ['Exposed', 'hot']]] },
+    ];
+    const ICON_SCALE = 1.31 * 0.75;
+    for (const icon of ICONS) {
+      let y0 = Infinity, y1 = -Infinity;
+      for (const p of icon.parts) for (const [, y] of p.outer) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      const dy = -(y0 + y1) / 2, K = ICON_SCALE;
+      const shift = (pts) => pts.map((v) => (v ? [v[0] * K, (v[1] + dy) * K] : v));
+      icon.parts = icon.parts.map((p) => {
+        const contours = [orient(shift(p.outer), true), ...(p.holes || []).map((h) => orient(shift(h), false))].map((v) => {
+          const n = v.length, dir = [], nrm = [], sharp = [];
+          for (let i = 0; i < n; i++) {
+            const a = v[i], b = v[(i + 1) % n], dx = b[0] - a[0], dyy = b[1] - a[1], L = Math.hypot(dx, dyy) || 1;
+            dir.push([dx / L, dyy / L]); nrm.push([dyy / L, -dx / L]);
+          }
+          for (let i = 0; i < n; i++) { const d0 = dir[(i - 1 + n) % n], d1 = dir[i]; sharp.push(d0[0] * d1[0] + d0[1] * d1[1] < Math.cos(30 * DEG)); }
+          return { v, nrm, sharp };
+        });
+        const decals = (p.decals || []).map((d) => { const closed = d[d.length - 1] === null; const pts = shift(closed ? d.slice(0, -1) : d); return { pts, closed }; });
+        return { contours, d: p.d * K, z0: 0, decals };
+      });
+    }
+
+    /* timeline */
+    const D = 3.2, SEGS = 10, LOOP = D * SEGS;
+    const CX = 196.5, CY = 411, WIN_H = 144, C_TOP = 293, C_BOT = 529;
+    const OY = 221, CH = 380, ZOOM = 649 / 393;     // crop: device y 221–601, shown at the Figma video width (649)
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    const lerp = (a, b, p) => a + (b - a) * p;
+    const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+    function frameAt(t) {
+      t = ((t % LOOP) + LOOP) % LOOP;
+      const seg = Math.min(SEGS - 1, Math.floor(t / D));
+      const tau = t - seg * D, p = tau / D, u = 2 * p - 1;
+      const idx = seg % ICONS.length, down = seg % 2 === 0;
+      const theta = 90 * (0.55 * u + 0.45 * u * u * u);
+      const q = easeInOut(clamp((tau - 0.2) / (D - 0.55)));
+      const c = down ? lerp(C_TOP, C_BOT, q) : lerp(C_BOT, C_TOP, q);
+      const alpha = clamp((90 - Math.abs(theta)) / 9);
+      return { t, seg, tau, idx, theta: theta * DEG, alpha, c };
+    }
+
+    /* canvas */
+    const css = getComputedStyle(root);
+    const col = (n) => css.getPropertyValue(n).trim();
+    const BG = col('--global-background-bkgd_01'), INK = col('--global-text-primary');
+    const LINE_ART = { cap: BG, side: BG, line: INK };
+    const hex = (h) => { h = h.replace('#', ''); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); };
+    const mix = (a, b, p) => a.map((v, i) => Math.round(v + (b[i] - v) * p));
+    const TRAY = ['--tray-stop-0', '--tray-sphere-rim', '--tray-sphere-top', '--tray-sphere-body', '--tray-stop-50', '--tray-sphere-glow', '--tray-stop-100'].map((n) => hex(col(n)));
+    const DETAIL = col('--tray-stop-0');
+    const canvas = root.querySelector('canvas'), ctx = canvas.getContext('2d');
+    const off = document.createElement('canvas'), g = off.getContext('2d');
+    const dens = document.createElement('canvas'), dg = dens.getContext('2d', { willReadFrequently: true });
+    const soft = document.createElement('canvas'), sg = soft.getContext('2d', { willReadFrequently: true });
+    let R = 2;
+    function sizeCanvas() {
+      const s = parseFloat(getComputedStyle(stage).getPropertyValue('--s')) || 1;
+      const r = Math.min(3, Math.max(2, Math.ceil((window.devicePixelRatio || 1) * s * ZOOM)));
+      if (r === R && canvas.width === 393 * r) return;
+      R = r; for (const c of [canvas, off, dens, soft]) { c.width = 393 * R; c.height = CH * R; }
+    }
+    const NS = 128;
+    const NOISE = (() => {
+      const out = new Float32Array(NS * NS);
+      let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const octs = [[4, 0.5], [8, 0.3], [16, 0.2]].map(([per, amp]) => ({ per, amp, lat: Array.from({ length: per * per }, rnd) }));
+      const sm = (x) => x * x * (3 - 2 * x);
+      for (let y = 0; y < NS; y++) for (let x = 0; x < NS; x++) {
+        let v = 0;
+        for (const o of octs) {
+          const fx = x / NS * o.per, fy = y / NS * o.per, ix = Math.floor(fx), iy = Math.floor(fy), tx = sm(fx - ix), ty = sm(fy - iy);
+          const L = (i, j) => o.lat[((j % o.per) * o.per) + (i % o.per)];
+          v += o.amp * lerp(lerp(L(ix, iy), L(ix + 1, iy), tx), lerp(L(ix, iy + 1), L(ix + 1, iy + 1), tx), ty);
+        }
+        out[y * NS + x] = sm(clamp((v - 0.25) / 0.5));
+      }
+      return out;
+    })();
+    const LUT = (() => {
+      const [dark, rim, top, body, orange, glow, cream] = TRAY;
+      const stops = [[0, dark, 0], [0.1, dark, 0.7], [0.22, rim, 0.95], [0.36, top, 1], [0.52, body, 1], [0.7, orange, 1], [0.88, glow, 1], [1, cream, 1]];
+      const out = new Uint8ClampedArray(256 * 4);
+      for (let i = 0; i < 256; i++) {
+        const v = i / 255; let k = 0;
+        while (k < stops.length - 2 && v > stops[k + 1][0]) k++;
+        const [v0, c0, a0] = stops[k], [v1, c1, a1] = stops[k + 1], p = clamp((v - v0) / (v1 - v0));
+        const c = mix(c0, c1, p);
+        out.set([c[0], c[1], c[2], Math.round(255 * lerp(a0, a1, p))], i * 4);
+      }
+      return out;
+    })();
+    const projector = (th) => { const c = Math.cos(th), s = Math.sin(th); return { c, s, P: (x, y, z) => [CX + x * c + z * s, CY - y] }; };
+    const pathPoly = (k, pts) => { k.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) k.lineTo(pts[i][0], pts[i][1]); k.closePath(); };
+    function drawSolid(k, icon, th, look) {
+      const { c, s, P } = projector(th);
+      const lines = !!look.line;
+      k.lineJoin = 'round'; k.lineCap = 'round'; k.lineWidth = lines ? 1 : 0.6;
+      for (const pt of icon.parts) {
+        const zf = pt.z0 + pt.d / 2, zb = pt.z0 - pt.d / 2, quads = [];
+        for (const C of pt.contours) {
+          const n = C.v.length, front = C.nrm.map(([nx]) => -nx * s > 1e-6);
+          for (let i = 0; i < n; i++) {
+            if (!front[i]) continue;
+            const a = C.v[i], b = C.v[(i + 1) % n];
+            quads.push({ a, b, depth: -((a[0] + b[0]) / 2) * s + pt.z0 * c, ea: C.sharp[i] || !front[(i - 1 + n) % n], eb: C.sharp[(i + 1) % n] || !front[(i + 1) % n] });
+          }
+        }
+        quads.sort((x, y) => x.depth - y.depth);
+        k.fillStyle = look.side; k.strokeStyle = lines ? look.line : look.side;
+        for (const q of quads) {
+          const p1 = P(q.a[0], q.a[1], zf), p2 = P(q.b[0], q.b[1], zf), p3 = P(q.b[0], q.b[1], zb), p4 = P(q.a[0], q.a[1], zb);
+          k.beginPath(); pathPoly(k, [p1, p2, p3, p4]); k.fill();
+          if (!lines) { k.stroke(); continue; }
+          k.beginPath();
+          k.moveTo(p1[0], p1[1]); k.lineTo(p2[0], p2[1]);
+          k.moveTo(p4[0], p4[1]); k.lineTo(p3[0], p3[1]);
+          if (q.ea) { k.moveTo(p1[0], p1[1]); k.lineTo(p4[0], p4[1]); }
+          if (q.eb) { k.moveTo(p2[0], p2[1]); k.lineTo(p3[0], p3[1]); }
+          k.stroke();
+        }
+        const zc = c >= 0 ? zf : zb;
+        k.fillStyle = look.cap; k.strokeStyle = lines ? look.line : look.cap;
+        k.beginPath();
+        for (const C of pt.contours) pathPoly(k, C.v.map((v) => P(v[0], v[1], zc)));
+        k.fill('evenodd'); k.stroke();
+        if (!lines) { k.strokeStyle = look.side; k.lineWidth = 1.25; }
+        for (const dcl of pt.decals) {
+          k.beginPath();
+          const pts = dcl.pts.map((v) => P(v[0], v[1], zc));
+          k.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) k.lineTo(pts[i][0], pts[i][1]);
+          if (dcl.closed) k.closePath();
+          k.stroke();
+        }
+      }
+    }
+    function drawDensity(k, icon, th) {
+      const { c, P } = projector(th);
+      k.globalCompositeOperation = 'lighter';
+      for (const pt of icon.parts) {
+        const zf = pt.z0 + pt.d / 2, zb = pt.z0 - pt.d / 2;
+        k.fillStyle = 'rgba(255,255,255,0.19)';
+        for (const z of [zb, zf]) { k.beginPath(); for (const C of pt.contours) pathPoly(k, C.v.map((v) => P(v[0], v[1], z))); k.fill('evenodd'); }
+        for (const C of pt.contours) {
+          const n = C.v.length;
+          for (let i = 0; i < n; i++) {
+            const a = C.v[i], b = C.v[(i + 1) % n], graze = 1 - Math.abs(C.nrm[i][0] * c);
+            k.beginPath(); pathPoly(k, [P(a[0], a[1], zf), P(b[0], b[1], zf), P(b[0], b[1], zb), P(a[0], a[1], zb)]);
+            k.fillStyle = `rgba(255,255,255,${(0.14 + 0.12 * graze).toFixed(3)})`; k.fill();
+          }
+        }
+      }
+      k.globalCompositeOperation = 'source-over';
+    }
+    let outBuf = null;
+    function drawXray(icon, f, wt) {
+      const x0 = Math.floor((CX - 130) * R), x1 = Math.ceil((CX + 130) * R);
+      const y0 = Math.max(0, Math.floor((Math.max(CY - 118, wt) - OY) * R)), y1 = Math.min(CH * R, Math.ceil((Math.min(CY + 118, wt + WIN_H) - OY) * R));
+      if (y1 <= y0) return null;
+      const w = x1 - x0, h = y1 - y0;
+      dg.setTransform(1, 0, 0, 1, 0, 0); dg.clearRect(x0, y0, w, h);
+      dg.setTransform(R, 0, 0, R, 0, -OY * R);
+      drawDensity(dg, icon, f.theta);
+      const src = dg.getImageData(x0, y0, w, h).data;
+      sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(x0, y0, w, h);
+      sg.filter = `blur(${10.5 * R}px)`;
+      sg.drawImage(dens, x0, y0, w, h, x0, y0, w, h);
+      sg.filter = 'none';
+      const blr = sg.getImageData(x0, y0, w, h).data;
+      if (!outBuf || outBuf.width !== w || outBuf.height !== h) outBuf = g.createImageData(w, h);
+      const out = outBuf.data;
+      const ox = f.theta * 38, oy = f.t * 9, inv = 1 / R;
+      for (let y = 0; y < h; y++) {
+        const dy = (y0 + y) * inv + OY;                               // device y
+        const ny = ((((dy * 0.22 + oy) | 0) % NS) + NS) % NS * NS;
+        const yn = clamp((dy - (CY - 82.5)) / 165);
+        const lightY = 0.82 + 1.25 * Math.pow(yn, 2.4);
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4, a = src[i + 3];
+          if (a === 0) { out[i + 3] = 0; continue; }
+          const r = Math.min(1.2, blr[i + 3] / a);
+          const n = NOISE[ny + (((((x0 + x) * inv * 1.1 + ox) | 0) % NS) + NS) % NS];
+          const xn = ((x0 + x) * inv - (CX - 69)) / 138;
+          const L = Math.min(255, (a * (0.22 + r) * lightY * (1.08 - 0.16 * xn) * (0.84 + 0.32 * n)) | 0) * 4;
+          out[i] = LUT[L]; out[i + 1] = LUT[L + 1]; out[i + 2] = LUT[L + 2]; out[i + 3] = LUT[L + 3];
+        }
+      }
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, off.width, off.height);
+      g.putImageData(outBuf, x0, y0);
+      return true;
+    }
+    function drawDetails(k, icon, th, color) {
+      const { c, P } = projector(th);
+      k.strokeStyle = color; k.lineWidth = 1.25; k.lineJoin = 'round'; k.lineCap = 'round';
+      for (const pt of icon.parts) {
+        const zc = c >= 0 ? pt.z0 + pt.d / 2 : pt.z0 - pt.d / 2;
+        for (const dcl of pt.decals) {
+          k.beginPath();
+          const pts = dcl.pts.map((v) => P(v[0], v[1], zc));
+          k.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) k.lineTo(pts[i][0], pts[i][1]);
+          if (dcl.closed) k.closePath();
+          k.stroke();
+        }
+      }
+    }
+    function paint(f) {
+      const icon = ICONS[f.idx], wt = f.c - WIN_H / 2;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(R, 0, 0, R, 0, -OY * R);
+      if (f.alpha <= 0) return;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, 0, 393, 852); ctx.rect(0, wt, 393, WIN_H);
+      ctx.clip('evenodd');
+      ctx.globalAlpha = f.alpha;
+      drawSolid(ctx, icon, f.theta, LINE_ART);
+      ctx.restore();
+      if (!drawXray(icon, f, wt)) return;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, wt + 0.5, 393, WIN_H - 1); ctx.clip();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.filter = `blur(${5 * R}px)`;
+      ctx.globalAlpha = 0.4 * f.alpha;
+      ctx.drawImage(off, 0, 0);
+      ctx.filter = `blur(${0.6 * R}px)`;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = f.alpha;
+      ctx.drawImage(off, 0, 0);
+      ctx.filter = 'none';
+      ctx.setTransform(R, 0, 0, R, 0, -OY * R);
+      drawDetails(ctx, icon, f.theta, DETAIL);
+      ctx.restore();
+    }
+
+    /* text: the band's label + user data decode as it passes */
+    const GLYPHS = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%*/·•';
+    const hash = (a, b, c) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0); };
+    const glyph = (a, b, c) => GLYPHS[hash(a, b, c) % GLYPHS.length];
+    const esc = (ch) => (ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '&' ? '&amp;' : ch);
+    const LABEL_IN = 0.24, LINE_START = 0.34, LINE_GAP = 0.36, CPS = 34, TAIL = 3;
+    const flat = (line) => line.flatMap((seg) => { const [txt, cls] = Array.isArray(seg) ? seg : [seg, '']; return [...txt].map((ch) => [ch, cls]); });
+    ICONS.forEach((ic) => { ic.flat = ic.lines.map(flat); });
+    const labelEl = root.querySelector('.label'), dataEl = root.querySelector('.data'), win = root.querySelector('.xwin');
+    let lastLabel = '', lastData = '';
+    function writeText(f) {
+      const icon = ICONS[f.idx], tick = Math.floor(f.t * 22);
+      let label = icon.name;
+      if (f.tau < LABEL_IN) label = [...icon.name].map((ch, i) => (ch === ' ' ? ' ' : glyph(f.seg, i, tick))).join('');
+      const rows = icon.flat.map((chars, li) => {
+        const n = Math.floor((f.tau - (LINE_START + li * LINE_GAP)) * CPS);
+        if (n <= 0) return '';
+        let out = '', cur = null;
+        const open = (cls) => { if (cls !== cur) { if (cur !== null) out += '</span>'; out += `<span class="${cls}">`; cur = cls; } };
+        chars.forEach(([ch, cls], i) => {
+          if (i < n) { open(cls || 'v'); out += esc(ch); }
+          else if (i < n + TAIL) { open('xscr'); out += ch === ' ' ? ' ' : glyph(f.seg * 7 + li, i, tick); }
+        });
+        return out + (cur !== null ? '</span>' : '');
+      }).join('\n');
+      if (label !== lastLabel) { labelEl.textContent = label; lastLabel = label; }
+      if (rows !== lastData) { dataEl.innerHTML = rows; lastData = rows; }
+    }
+
+    function render(t) { const f = frameAt(t); win.style.top = f.c - WIN_H / 2 + 'px'; paint(f); writeText(f); }
+    let t = 0, last = 0, raf = 0, running = false;
+    function tick(now) {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      t = (t + dt) % LOOP; render(t);
+      if (running) raf = requestAnimationFrame(tick);
+    }
+    return {
+      start: function (from) { if (from != null) t = from; sizeCanvas(); if (running) return; running = true; last = performance.now(); render(t); raf = requestAnimationFrame(tick); },
+      stop: function () { running = false; cancelAnimationFrame(raf); },
+      resize: function () { sizeCanvas(); if (!running) render(t); },
+      render: render
+    };
+  })();
+
+  addEventListener('resize', function () { XRAY.resize(); });
+
+  /* ════════ 2 · Scanning — Family R2 mobile SC-2 (receiver/app.html, built from Christine's reference video) ════════
+     Linear 0→100% over 4s. Rows split the 4s evenly (3 rows here, 4 on mobile). Inactive = faint ring + dim text;
+     active = full text + a ring that draws round over the row's time; done = solid disc + check, then the
+     connector draws down to the next ring over 280ms. At 100%, hold 0.6s, then the reveal starts. */
+  var STEPS = ['Analyzing your digital footprint', 'Checking data broker databases', 'Calculating your health score'];
+  var SC_TOTAL = 4000, SC_ROW = SC_TOTAL / STEPS.length, SC_LINK = 280, SC_HOLD = 600, SC_C = 2 * Math.PI * 19;
+  var PCT = [0, 7, 16, 24, 33, 45, 56, 67, 78, 89, 100], PCT_ROLL = 320, PCT_LAG = 70, lastPct = -1, pctRoll = null;
+  /* Christine Exploration · Figma 1270:3171: the number's cap top sits at 420 (New York 200, no tracking). Measured from the font
+     actually in use, so it lands there whichever serif the machine has. (The number's box starts 80 below the panel top.) */
+  (function placePct() {
+    var el = $('#pct'); if (!el) return;
+    function place() {
+      var cs = getComputedStyle(el), fs = parseFloat(cs.fontSize) || 200, c = document.createElement('canvas').getContext('2d');
+      c.font = '400 ' + fs + 'px ' + cs.fontFamily; var m = c.measureText('H');   /* lining figures stand at cap height */
+      if (!m.fontBoundingBoxAscent || !m.actualBoundingBoxAscent) return;
+      var capTop = (fs - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + (m.fontBoundingBoxAscent - m.actualBoundingBoxAscent);
+      el.style.top = (420 - 80 - capTop).toFixed(1) + 'px';
+    }
+    place(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+  })();   /* a step every 0.4s; its digits set off together and land left to right */
+  function scanPaint(ms) {
+    var i = Math.min(PCT.length - 1, Math.floor(Math.min(ms, SC_TOTAL) / (SC_TOTAL / (PCT.length - 1)) + 1e-6));
+    if (i !== lastPct) { if (lastPct < 0 || ms > SC_TOTAL + 1) pctRoll.set(PCT[i]); else pctRoll.to(PCT[i], PCT_ROLL, PCT_LAG); lastPct = i; }
+    var rows = stepsEl.children;
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i], st = i * SC_ROW, en = st + SC_ROW, done = ms >= en, now = ms >= st && !done;
+      r.classList.toggle('done', done); r.classList.toggle('now', now);
+      r.querySelector('.arc').setAttribute('stroke-dashoffset', (SC_C * (1 - Math.max(0, Math.min(1, (ms - st) / SC_ROW)))).toFixed(2));
+      var lk = r.querySelector('.link i');
+      if (lk) lk.style.transform = 'scaleY(' + Math.max(0, Math.min(1, (ms - en) / SC_LINK)).toFixed(3) + ')';
+    }
+  }
+
+  var scan = $('#scan'), pctEl = $('#pct'), stepsEl = $('#steps'), glow = $('#glow'), fire = $('#fire');
+  var risk = $('#risk'), results = $('#results'), info = $('#info'), bars = $$('.bars i'), scoreEl = $('#score');
+  pctRoll = Roller($('#pctRoll'), 3, 1); var scoreRoll = Roller($('#scoreRoll'), 2, 1);
+  /* decode the big images that appear mid-transition now, so they can't stall a move later */
+  $$('#fire img').forEach(function (im) { if (im.decode) im.decode().catch(function () {}); });
+  var INFO = [
+    ['Your Name', 'Margaret Hollis', 'Dark web'],
+    ['SSN', '***-**- 4382', '8 sites'],
+    ['Phone Number', '123-456-7890', 'Dark web'],
+    ['Email', 'Margaret611@gmail.com', '8 breaches'],
+    ['Address', '37 Greenpoint ave', '10 Sites'],
+    ['Birthday', '09/22/1980', '10 Sites'],
+    ['Family & Friends', 'Lisa Hollis', '10 Sites']
+  ];
+  info.innerHTML = INFO.map(function (r) { return '<div class="ic rise"><div class="tx"><span class="lb">' + r[0] + '</span><span class="vl">' + r[1] + '</span></div><span class="tag">' + r[2] + '</span></div>'; }).join('');
+
+  /* the scan glow rises with the percent, then keeps rising through the reveal */
+  /* mint rim + orange dome. While scanning the dome swells with the percent;
+     after 100% the whole glow keeps rising: Out −150 · Results in −450 · Risk level −800 · Results −1037 */
+  var gMint = $('.g-mint', glow), gOrange = $('.g-orange', glow);
+  var SHIFT = { full: 0, out: -150, resIn: -450, risk: -800, res: -1037 };
+  function glowAt(p, shift, ms, ease) {
+    var mint = 450 - 600 * Math.pow(p, 1.6) + shift, orange = 100 + 660 * (1 - Math.pow(p, 1.15)) + shift;
+    var tr = ms ? 'transform ' + ms + 'ms ' + (ease || 'var(--ease-io)') : 'none';
+    gMint.style.transition = gOrange.style.transition = tr;
+    gMint.style.transform = 'translate3d(0,' + mint + 'px,0)';
+    gOrange.style.transform = 'translate3d(0,' + orange + 'px,0)';
+  }
+  function glowTo(shift, ms, ease) { glowAt(1, shift, ms, ease); }
+  function swap(a, b) { a.classList.add('hide', 'up'); a.classList.remove('down'); b.classList.remove('hide', 'down', 'up'); }
+
+  var raf = 0;
+  function resetScan() {
+    cancelAnimationFrame(raf);
+    scan.classList.remove('out');
+    bars.forEach(function (b, i) { b.classList.toggle('on', i === 0); });
+    $('.h-scan').classList.remove('hide', 'up', 'down');
+    $('.h-stand').classList.add('hide', 'down');
+    $('#scan .sub').classList.remove('hide', 'up', 'down');
+    $('#scan .notacc').classList.add('hide', 'down');
+    $('#goPaywall').classList.add('hide', 'down');
+    stepsEl.innerHTML = STEPS.map(function (t) {
+      return '<div class="st"><span class="link"><i></i></span><span class="mk">' +
+        '<svg class="ring" viewBox="0 0 40 40"><circle class="trk" cx="20" cy="20" r="19"/>' +
+        '<circle class="arc" cx="20" cy="20" r="19" stroke-dasharray="' + SC_C.toFixed(2) + '" stroke-dashoffset="' + SC_C.toFixed(2) + '"/></svg>' +
+        '<img src="assets/onboarding/step-check.svg" alt=""></span><b>' + t + '</b></div>';
+    }).join('');
+    lastPct = -1; scanPaint(0);
+    glowAt(0, 0, 0);
+    fire.classList.remove('on');
+    risk.classList.remove('in', 'lvl', 'num'); scoreRoll.set(51); fire.classList.remove('hot');
+    $$('.rise', scan).forEach(function (e) { e.classList.remove('in'); e.style.transitionDelay = ''; });
+    results.classList.remove('scroll'); results.scrollTop = 0;
+  }
+
+  /* after 100% the glow doesn't stop: it carries on up at the speed it had while scanning (~190px/s) and eases out as the
+     results finish (one Hermite curve to SHIFT.res over GLOW_AWAY) — it used to step −150 · −450 · −800 · −1037 with holds */
+  var GLOW_AWAY = 4800, GLOW_V0 = 0.19;   /* px per ms at 100% */
+  function herm(x, m0, m1) { var x2 = x * x, x3 = x2 * x; return (x3 - 2 * x2 + x) * m0 + (-2 * x3 + 3 * x2) + (x3 - x2) * m1; }
+  function runScan() {
+    resetScan();
+    var t0 = performance.now(), finished = false, M0 = GLOW_V0 * GLOW_AWAY / -SHIFT.res;
+    function frame(now) {
+      var ms = now - t0;
+      if (ms <= SC_TOTAL + SC_LINK + 100) scanPaint(ms);
+      var p = Math.min(1, ms / SC_TOTAL), x = Math.max(0, Math.min(1, (ms - SC_TOTAL) / GLOW_AWAY));
+      glowAt(p, SHIFT.res * herm(x, M0, 0), 0);
+      if (ms >= SC_TOTAL && !finished) { finished = true; whereYouStand(); }
+      if (x >= 1) return;
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  /* 100% → hold 0.6s (SC-2) → Out 0.5s → Results in 0.9s → (0.15s) Risk level 1.6s → (0.2s) Results 0.9s */
+  function whereYouStand() {
+    swap($('.h-scan'), $('.h-stand'));
+    $('#goPaywall').classList.remove('hide', 'down');            /* Protect my data comes in with its title, as one group (Christine, 4 Dec) */
+    $('#scan .sub').classList.add('hide', 'up');
+    bars[1].classList.add('on');
+    later(function () {
+      scan.classList.add('out');
+      later(resultsIn, 500);
+    }, SC_HOLD);
+  }
+  function resultsIn() {
+    risk.classList.add('in');
+    fire.classList.add('on');                                    /* the glow comes in muted behind the card */
+    $('#scan .notacc').classList.remove('hide', 'down');
+    later(riskLevel, 900 + 150);
+  }
+  function riskLevel() {
+    risk.classList.add('lvl');                                   /* the bar fills and the marker travels first (1.6s) */
+    later(function () { risk.classList.add('num'); fire.classList.add('hot'); }, 1250);   /* as it lands: the score, and the glow takes its colour */
+    later(showResults, 1600 + 300);
+  }
+  function showResults() {
+    var items = [$('.callout', risk)].concat($$('.ic', info));
+    items.forEach(function (e, i) { e.style.transitionDelay = (i * 80) + 'ms'; e.classList.add('in'); });
+    later(function () { results.classList.add('scroll'); }, 900);
+  }
+
+  /* ════════ 3 · Paywall ════════ */
+  var PLANS = [
+    { id: 'individual', name: 'Individual', plan: 'Individual Plan', mem: 'Just you', a: '$96', m: '$14.99', sa: '$8/mo each ', sm: 'per month', soon: false },
+    { id: 'couple', name: 'Couple', plan: 'Couple Plan', mem: '2 members', a: '$164', m: '$20', sa: '$6.83/mo each ', sm: '$10.00/mo each', soon: true },
+    { id: 'family', name: 'Family', plan: 'Family Plan', mem: '~4 members', sub: '3-4 members', a: '$240', m: '$30', sa: '$5.00/mo each ', sm: '$7.50/mo each', soon: true }
+  ];
+  var FEAT = ['Monthly data removal', 'Unlimited phone and email aliases', 'Full-featured password manager', '$1M in identity theft insurance (US only)', 'Unlimited devices'];
+  var SOON = ['Enroll family in data removal', 'Family dashboard with insights', 'Breach alerts for family data'];
+  var CK = '<span class="ck"><img src="assets/onboarding/check-small.svg" alt=""></span>';
+  var billing = 'annual';
+  $('#plans').innerHTML = PLANS.map(function (p) {
+    return '<div class="plan" data-plan="' + p.id + '">' +
+      '<div class="head"><div class="t"><b>' + p.name + '</b>' + (p.sub ? '<small>' + p.sub + '</small>' : '') + '</div>' +
+      '<div class="p"><b>' + p.a + '</b><small><span>' + p.sa + '</span><em>save 25%</em></small></div></div>' +
+      '<button class="btn-primary" data-select="' + p.id + '">Select</button><hr>' +
+      '<div class="feat"><h3>Features</h3><ul' + (p.soon ? ' class="long"' : '') + '>' +
+        FEAT.map(function (f) { return '<li>' + CK + '<span>' + f + '</span></li>'; }).join('') +
+        (p.soon ? SOON.map(function (f) { return '<li class="soon">' + CK + '<span>' + f + '</span><span class="tag">Coming soon</span></li>'; }).join('') : '') +
+      '</ul></div></div>';
+  }).join('');
+
+  var bill = $('#bill'), knob = $('.knob', bill);
+  function placeKnob(btn, animate) {
+    if (!animate) knob.style.transition = 'none';
+    knob.style.width = btn.offsetWidth + 'px';
+    knob.style.transform = 'translateX(' + btn.offsetLeft + 'px)';
+    if (!animate) { void knob.offsetWidth; knob.style.transition = ''; }
+  }
+  function setBilling(mode, animate) {
+    billing = mode;
+    var btn = $('[data-bill="' + mode + '"]', bill);
+    $$('button', bill).forEach(function (b) { b.classList.toggle('sel', b === btn); });
+    placeKnob(btn, animate);
+    $$('.plan .p').forEach(function (el) { el.classList.add('fade'); });
+    later(function () {
+      $('#paywall').classList.toggle('mo', mode === 'monthly');
+      PLANS.forEach(function (p) {
+        var el = $('.plan[data-plan="' + p.id + '"] .p');
+        $('b', el).textContent = mode === 'monthly' ? p.m : p.a;
+        $('small span', el).textContent = mode === 'monthly' ? p.sm : p.sa;
+        el.classList.remove('fade');
+      });
+    }, animate ? 220 : 0);
+  }
+  $$('button', bill).forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.bill !== billing) setBilling(b.dataset.bill, true); }); });
+
+  /* ════════ 4 · Payment ════════ */
+  $('#plans').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-select]'); if (!b) return;
+    var p = PLANS.filter(function (x) { return x.id === b.dataset.select; })[0];
+    $('#payName').textContent = p.plan; $('#payMem').textContent = p.mem;
+    $('#payPrice').textContent = billing === 'monthly' ? p.m : p.a;
+    go('payment');
+  });
+  $('#payBack').addEventListener('click', function () {
+    var pw = $('#paywall'); pw.style.transitionDelay = '.15s, .15s, 0s'; go('paywall');   /* the plans come back after the form has gone */
+    setTimeout(function () { pw.style.transitionDelay = ''; }, 900);
+  });
+
+  /* ════════ 6 · Welcome → What we're doing (Figma 1091:87376) ════════
+     Welcome: the dome rises over white to full orange in one 2s move, a short beat, then
+     What we're doing (copy swaps, card + Continue). Continue → the page goes dark and hands over to Home,
+     which opens on Start here (the sphere), then Welcome back, and settles the card into the left column. */
+  var intro = $('#intro');
+  function runIntro(from) {
+    intro.classList.remove('s1', 's2', 's3', 's4', 's5', 'dark');
+    void intro.offsetWidth;
+    later(function () { intro.classList.add('s1'); }, 80);
+    later(function () { intro.classList.add('s2'); }, 80 + 1450);                 /* the page turns orange under the dome as it covers it */
+    later(function () { intro.classList.add('dark', 's3'); }, 80 + 2000 + 250);   /* Welcome holds ~2.3s (was 4.6s) */
+  }
+  /* Okay → Start here: only the copy leaves (.35s, rising 32); the orange stays on screen and Home opens on the same orange,
+     which then settles to dark over 2s while Start here comes in — no fade to black between the pages */
+  $('#ibContinue').addEventListener('click', function () {   /* copy out (.18s) → everything clears to white (.6s) → a beat of white → Home */
+    intro.classList.add('s4'); setTimeout(function () { intro.classList.add('s5'); }, 150); setTimeout(toHome, 150 + 450 + 50);   /* white for a beat, not a pause */
+  });
+  function toHome() { location.href = HOME_URL; }
+
+  /* ════════ navigation ════════ */
+  var cur = 'free';
+  function go(to, instant) {
+    clearTimers();
+    if (to === 'free' || to === 'scan' || to === 'results') $$('.scr.off').forEach(function (s) { s.classList.remove('off'); });   /* back in play */
+    if (to !== 'free') setTimeout(function () { if (!$('#free').classList.contains('on')) XRAY.stop(); }, 500);
+    var free = $('#free'), pw = $('#paywall'), pay = $('#payment'), splash = $('#splash');
+    if (instant) $$('.scr').forEach(function (s) { s.style.transition = 'none'; });
+
+    if (to === 'free') {
+      cancelAnimationFrame(raf);
+      $$('.scr').forEach(function (s) { s.classList.remove('on', 'behind', 'fade'); });
+      free.classList.remove('leave'); free.classList.add('on'); topbar.classList.remove('ruled', 'gone'); topbar.classList.add('half');
+      phone.value = ''; XRAY.start(0.8);
+    }
+    if (to === 'scan' || to === 'results') {
+      /* Free scan stays put under the scan screen while it fades in (fading both let the white page show through) */
+      $$('.scr').forEach(function (s) { if (s !== scan && !(s === free && !instant)) s.classList.remove('on', 'behind'); });
+      if (!instant) {
+        scan.classList.add('enter'); void scan.offsetWidth; scan.classList.remove('enter');   /* its copy waits for Free scan's to go */
+        setTimeout(function () { if (scan.classList.contains('on')) free.classList.remove('on'); }, 1300);   /* 'leave' stays until Free scan is shown again */
+      }
+      scan.classList.add('on'); topbar.classList.remove('ruled', 'gone'); topbar.classList.add('half');   /* the logo stays (Figma 1270:3171) */
+      /* the bar keeps its half width while it fades: going full width at once laid a white strip over the dark panel */
+      if (to === 'scan') {
+        resetScan(); later(runScan, instant ? 0 : 450);
+        if (!instant) {                                          /* Scanning's title and line come in like every title */
+          var ins = [$('.h-scan'), $('#scan .sub')];
+          ins.forEach(function (el) { el.style.transition = 'none'; el.classList.add('hide', 'down'); });
+          void scan.offsetWidth;
+          ins.forEach(function (el) { el.style.transition = ''; el.classList.remove('hide', 'down'); });
+        }
+      }
+      else jumpToResults();
+    }
+    if (to === 'paywall') {
+      var rising = cur !== 'payment' && !instant;
+      if (rising) scan.classList.add('on');
+      pay.classList.remove('on'); pw.classList.add('on'); pw.classList.remove('behind');
+      /* Christine, 4 Dec: the logo's bar is already up (since Free scan), so it stays; the plans rise under it with their own
+         top band (#paywall::before) and the bar opens to full width with its rule once they're in */
+      topbar.classList.remove('gone');
+      if (rising) later(function () { topbar.classList.remove('half'); topbar.classList.add('ruled'); }, 850);
+      else { topbar.classList.remove('half'); topbar.classList.add('ruled'); }
+      setBilling(billing, false);
+      later(function () { scan.classList.remove('on'); fire.classList.remove('on'); free.classList.remove('on'); scan.classList.add('off'); free.classList.add('off'); }, instant ? 0 : 900);
+    }
+    if (to === 'payment') {
+      /* the results and Free scan may still sit under the plans (they're cleared .9s after the plans rise, and a plan picked
+         sooner cancelled that): take them away at once, so nothing shows between the plans going and the form coming */
+      [scan, free].forEach(function (s) { s.classList.add('off'); s.classList.remove('on', 'behind'); });   /* gone at once, in every browser (no fade to wait on) */
+      fire.classList.remove('on');
+      pw.classList.add('on', 'behind'); pay.classList.add('on');
+      topbar.classList.add('ruled'); topbar.classList.remove('gone', 'half');
+      if (instant) { scan.classList.remove('on'); free.classList.remove('on'); }
+    }
+    if (to === 'splash') {
+      topbar.classList.add('gone');
+      if (!instant) { pay.classList.add('fade'); pw.classList.add('fade'); }   /* the form clears in .15s before the splash comes up */
+      splash.classList.remove('fade'); splash.classList.add('on');
+      var v = $('#cloth'); v.currentTime = 0;
+      later(function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); }, instant ? 0 : 350);
+      later(function () { pw.classList.remove('on', 'behind'); pay.classList.remove('on'); scan.classList.remove('on'); free.classList.remove('on'); }, 1300);
+      var done = false;
+      function home() {
+        if (done) return; done = true;
+        splash.classList.add('fade');
+        later(function () { go('intro'); }, 450);
+      }
+      v.onended = home;
+      later(home, 5600);
+    }
+    if (to === 'intro') {
+      topbar.classList.add('gone');
+      intro.classList.add('on');
+      runIntro();
+      later(function () { [splash, pw, pay, scan, free].forEach(function (s) { s.classList.remove('on', 'behind', 'fade'); }); }, instant ? 0 : 1300);
+    }
+    if (instant) { void stage.offsetWidth; $$('.scr').forEach(function (s) { s.style.transition = ''; }); }
+    cur = to === 'results' ? 'scan' : to;
+  }
+
+  function jumpToResults() {
+    resetScan();
+    scanPaint(SC_TOTAL + SC_LINK); scan.classList.add('out');
+    bars.forEach(function (b) { b.classList.add('on'); });
+    $('.h-scan').classList.add('hide', 'up'); $('.h-stand').classList.remove('hide', 'down');
+    $('#scan .sub').classList.add('hide', 'up');
+    $('#scan .notacc').classList.remove('hide', 'down'); $('#goPaywall').classList.remove('hide', 'down');
+    risk.classList.add('in', 'lvl', 'num'); scoreRoll.set(51);
+    glowTo(SHIFT.res, 0); fire.classList.add('on', 'hot');
+    $$('.rise', scan).forEach(function (e) { e.classList.add('in'); });
+    results.classList.add('scroll');
+  }
+
+  $('#goScan').addEventListener('click', function () { $('#free').classList.add('leave'); go('scan'); });
+  $('#goPaywall').addEventListener('click', function () { go('paywall'); });
+  $('#applePay').addEventListener('click', function () { go('splash'); });
+  $('#payGo').addEventListener('click', function () { go('splash'); });
+  $('#logo').addEventListener('click', function () { go('free'); });
+
+  /* deep links for review: index.html#paywall etc. */
+  var start = (location.hash || '').slice(1);
+  if (['scan', 'results', 'paywall', 'payment', 'splash', 'intro'].indexOf(start) > -1) {
+    $('#free').classList.remove('on');
+    if (start === 'payment') { go('paywall', true); }
+    go(start, true);
+  } else XRAY.start(0.8);
+  stage.scrollTop = 0;
+})();
+</script>
+</body>
+</html>
