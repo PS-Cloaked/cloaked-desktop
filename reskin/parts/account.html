@@ -1,0 +1,110 @@
+<style>
+/* ── Account (Figma 926:33705 "Proto · Account") ──
+   Sidebar collapsed (81) · "Settings nav" 926:33719 (300 wide, sticky) · "Settings content" 597:14506
+   (743 wide, 139 right of the nav, 80 below the bar). Frame fill global/background/bkgd_02. */
+.pg[data-pg="account"] { background: var(--bkgd-02); color: var(--text-1); }
+.pg[data-pg="account"] .set { display: flex; align-items: flex-start; min-height: 100%; }
+
+/* Settings nav */
+.pg[data-pg="account"] .sn { position: sticky; top: 0; flex: none; width: 300px; height: calc(100vh - var(--bar-h)); min-height: 392px; border-right: 1px solid var(--divider); display: flex; flex-direction: column; }
+.pg[data-pg="account"] .sn-it { flex: none; width: 100%; height: 56px; display: flex; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--divider); white-space: nowrap; text-align: left;
+  font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; color: var(--text-2); transition: background .2s var(--ease-out), color .2s var(--ease-out); }   /* Desktop/Body */
+.pg[data-pg="account"] .sn-it.on { border-bottom-color: transparent; background: var(--bkgd-01); color: var(--text-1); font-weight: 510; line-height: 1.4; cursor: default; }   /* Desktop/H5 */
+.pg[data-pg="account"] button.sn-it:hover { background: color-mix(in srgb, var(--bkgd-01) 50%, var(--bkgd-02)); color: var(--text-1); }
+
+/* Settings content */
+.pg[data-pg="account"] .sc-wrap { flex: 1; min-width: 0; padding: 80px 24px 0 139px; }
+.pg[data-pg="account"] .sc { max-width: 743px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 48px 20px 64px 10px; }
+.pg[data-pg="account"] .sc-h1 { font-size: 40px; line-height: 1.1; letter-spacing: -0.4px; font-weight: 400; white-space: nowrap; }   /* Desktop/H1 */
+.pg[data-pg="account"] .sc-lead { font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; color: var(--text-2); }
+.pg[data-pg="account"] .sc-user { width: 100%; display: flex; align-items: center; gap: 16px; padding: 24px 0; border-bottom: 1px solid var(--divider); }
+.pg[data-pg="account"] .sc-user img { width: 48px; height: 48px; flex: none; border-radius: 36px; }
+.pg[data-pg="account"] .sc-user .tx { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
+.pg[data-pg="account"] .sc-label { font-size: 12px; line-height: 1.3; letter-spacing: 0.48px; text-transform: uppercase; color: var(--text-2); }   /* Desktop/Label */
+.pg[data-pg="account"] .sc-user .val { font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; }
+.pg[data-pg="account"] .sc-row { width: 100%; display: flex; align-items: center; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--divider); text-align: left; }
+.pg[data-pg="account"] .sc-row .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pg[data-pg="account"] .sc-row .t { font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; color: var(--text-1); }
+.pg[data-pg="account"] .sc-row .s { font-size: 14px; line-height: 1.5; letter-spacing: -0.14px; color: var(--text-2); }   /* Desktop/Body Small */
+.pg[data-pg="account"] .sc-row img { width: 16px; height: 16px; flex: none; transition: transform .2s var(--ease-out); }
+.pg[data-pg="account"] .sc-row:hover img { transform: translateX(3px); }
+</style>
+
+<section class="pg" data-pg="account" aria-label="Account settings">
+  <div class="set">
+    <nav class="sn" aria-label="Settings">
+      <div class="sn-it on" aria-current="page">Account</div>
+      <button class="sn-it" type="button">Personal information</button>
+      <button class="sn-it" type="button">Forwarding</button>
+      <button class="sn-it" type="button">Data Removal &amp; Identity Monitoring</button>
+      <button class="sn-it" type="button" data-sn="subscription">Subscription</button>
+      <button class="sn-it" type="button">Recovery key</button>
+      <button class="sn-it" type="button">Email</button>
+    </nav>
+    <div class="sc-wrap">
+      <div class="sc">
+        <h1 class="sc-h1">Account</h1>
+        <p class="sc-lead">Manage your account settings.</p>
+        <div class="sc-user">
+          <img src="assets/reskin/account/cloaked-mark.svg" alt="">
+          <div class="tx"><span class="sc-label">Username</span><span class="val">+13477070288</span></div>
+        </div>
+        <button class="sc-row" type="button"><span class="tx"><span class="t">Change password</span></span><img src="assets/reskin/account/arrow-right.svg" alt=""></button>
+        <button class="sc-row" type="button"><span class="tx"><span class="t">Account recovery</span></span><img src="assets/reskin/account/arrow-right.svg" alt=""></button>
+        <button class="sc-row" type="button"><span class="tx"><span class="t">Passkeys</span><span class="s">No passkeys</span></span><img src="assets/reskin/account/arrow-right.svg" alt=""></button>
+        <button class="sc-row" type="button"><span class="tx"><span class="t">Two-factor authentication</span><span class="s">Not enabled</span></span><img src="assets/reskin/account/arrow-right.svg" alt=""></button>
+        <button class="sc-row" type="button"><span class="tx"><span class="t">Export my data</span></span><img src="assets/reskin/account/arrow-right.svg" alt=""></button>
+        <button class="sc-row" type="button"><span class="tx"><span class="t">Reset account</span></span><img src="assets/reskin/account/arrow-right.svg" alt=""></button>
+        <button class="sc-row" type="button"><span class="tx"><span class="t">Manage account</span></span><img src="assets/reskin/account/arrow-right.svg" alt=""></button>
+        <button class="sc-row" type="button"><span class="tx"><span class="t">Change avatar</span></span><img src="assets/reskin/account/arrow-right.svg" alt=""></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  /* Settings session, shared by account / subscription / paywall:
+     entering settings collapses the sidebar (Figma shows it collapsed there). Leaving by Back to the page we came
+     from restores what it was; leaving through the sidebar keeps it collapsed (Figma's targets are the "· Collapsed" frames).
+     Cloaked Pay + Paywall cover the sidebar, so they keep the session open. */
+  var S = RS.settings || (RS.settings = (function () {
+    var KEEP ={ account: 1, subscription: 1, paywall: 1, pay: 1 };
+    var st = { active: false, saved: false, back: false };
+    /* the browser bar's Back (Figma BACK) — flagged before the shell's own handler runs */
+    document.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('#bbBack')) { st.back = true; setTimeout(function () { st.back = false; }, 0); }
+    }, true);
+    return {
+      enter: function () {
+        if (!st.active) { st.active = true; st.saved = RS.collapsed(); }
+        RS.collapse(true);
+      },
+      leave: function () {
+        Promise.resolve().then(function () {
+          var to = RS.page();
+          if (!st.active || KEEP[to]) return;
+          if (st.back) RS.collapse(st.saved);
+          st.active = false;
+        });
+      },
+      /* settings nav: DISSOLVE .25s cubic-bezier(.65,0,.35,1) (Figma 926:33728) */
+      swap: function (from, to) {
+        var a = document.querySelector('.pg[data-pg="' + from + '"]'), b = document.querySelector('.pg[data-pg="' + to + '"]');
+        var tr = 'opacity .25s cubic-bezier(.65,0,.35,1), visibility 0s ';
+        if (a) a.style.transition = tr + '.25s';
+        if (b) b.style.transition = tr + '0s';
+        RS.go(to);
+        setTimeout(function () { if (a) a.style.transition = ''; if (b) b.style.transition = ''; }, 300);
+      }
+    };
+  })());
+
+  var me = document.querySelector('.pg[data-pg="account"]'); if (!me) return;
+  me.querySelectorAll('[data-sn]').forEach(function (b) {
+    b.addEventListener('click', function () { S.swap('account', b.dataset.sn); });
+  });
+  RS.hooks['account'] = { enter: function () { S.enter(); }, leave: function () { S.leave(); } };
+  RS.code['account'] = ['AC-R', 'Figma 926:33705'];
+})();
+</script>

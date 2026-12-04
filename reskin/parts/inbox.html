@@ -1,0 +1,266 @@
+<style>
+/* ── Inbox (Figma 926:33196 list · 1086:30032 collapsed · 1153:143815 / 1153:144173 a message open) ──
+   Content frame 926:34837 scrolls vertically (Figma overflow VERTICAL), so the page scrolls as one.
+   One box per band, max 1140 wide and centred (= the 1140 content frame when expanded). The collapsed frame
+   (content 1086:30036, 1431 wide) puts the list in a 1100 column at x 186 and insets the header by 20 more —
+   replicated with html.sb-c paddings that animate with the sidebar (.4s ease-in-out). */
+.pg[data-pg="inbox"] {
+  --input-container: var(--bkgd-01);     /* input-field/container */
+  --selection-active: var(--black);      /* selection/pagenation-active */
+  --in-hover: color-mix(in srgb, var(--bkgd-01) 55%, transparent);
+  background: var(--bkgd-02);
+  color: var(--text-1);
+}
+.pg[data-pg="inbox"] .in { min-height: 100%; display: flex; flex-direction: column; }
+.pg[data-pg="inbox"] .in-box { width: 100%; max-width: 1140px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px;
+  transition: padding .4s var(--ease-io), margin .4s var(--ease-io); }
+html.sb-c .pg[data-pg="inbox"] .in-box { padding-left: 40px; padding-right: 0; }
+
+/* type (Figma text styles) */
+.pg[data-pg="inbox"] .t-bsm { font-size: 14px; line-height: 1.5; letter-spacing: -0.14px; }   /* Desktop/Body Small */
+.pg[data-pg="inbox"] .t-2 { color: var(--text-2); }
+
+/* ── Header (1153:148320): padding 40/20, title Desktop/H2 + search 602 × 48 ── */
+.pg[data-pg="inbox"] .in-hd { flex: none; height: 128px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+html.sb-c .pg[data-pg="inbox"] .in-hd { padding-left: 60px; padding-right: 20px; }
+.pg[data-pg="inbox"] .in-ttl { font-size: 32px; line-height: 1.15; letter-spacing: 0; font-weight: 400; white-space: nowrap; }
+.pg[data-pg="inbox"] .in-search { position: relative; flex: 0 1 602px; min-width: 240px; height: 48px; border-radius: 240px; background: var(--input-container); display: block; cursor: text;
+  transition: box-shadow .2s var(--ease-io); }
+.pg[data-pg="inbox"] .in-search img { position: absolute; left: 12px; top: 12px; width: 24px; height: 24px; pointer-events: none; }
+.pg[data-pg="inbox"] .in-search input { width: 100%; height: 100%; border: 0; outline: 0; background: none; padding: 0 24px 0 56px; font: inherit; font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; color: var(--text-1); }
+.pg[data-pg="inbox"] .in-search input::placeholder { color: var(--text-2); opacity: 1; }
+.pg[data-pg="inbox"] .in-search:hover, .pg[data-pg="inbox"] .in-search:focus-within { box-shadow: inset 0 0 0 1px var(--divider); }
+
+/* ── Views: list ⇄ message, DISSOLVE (Figma .25s ease-out row → message) ── */
+.pg[data-pg="inbox"] .in-views { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; }
+.pg[data-pg="inbox"] .in-v { flex: 1 0 auto; display: flex; flex-direction: column; opacity: 1; transition: opacity .25s var(--ease-out); }
+.pg[data-pg="inbox"] .in-v[hidden] { display: none; }
+.pg[data-pg="inbox"] .in-v.fade { opacity: 0; }
+.pg[data-pg="inbox"] .in-v.out { position: absolute; inset: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+.pg[data-pg="inbox"] .in-v.now { transition: none; }
+
+/* ── Tabs + paging (926:33517): 64 tall, bottom divider, tabs bottom-aligned ── */
+.pg[data-pg="inbox"] .in-tabbox { padding-left: 0; padding-right: 0; }
+html.sb-c .pg[data-pg="inbox"] .in-tabbox { padding-left: 40px; padding-right: 0; margin-top: 16px; }
+.pg[data-pg="inbox"] .in-tabs { height: 64px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid var(--divider);
+  transition: padding .4s var(--ease-io); }
+html.sb-c .pg[data-pg="inbox"] .in-tabs { padding: 0; }
+.pg[data-pg="inbox"] .in-tablist { display: flex; align-items: flex-end; }
+.pg[data-pg="inbox"] .in-tab { display: flex; align-items: flex-start; height: 53px; padding: 16px 20px 0; border-bottom: 1px solid transparent; font-size: 16px; line-height: 1.3; letter-spacing: -0.16px; color: var(--text-2); white-space: nowrap;
+  transition: color .2s var(--ease-io), border-color .2s var(--ease-io); }
+.pg[data-pg="inbox"] .in-tab:hover { color: var(--text-1); }
+.pg[data-pg="inbox"] .in-tab.on { color: var(--text-1); border-bottom-color: var(--selection-active); cursor: default; }
+.pg[data-pg="inbox"] .in-paging { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; flex: none; }
+.pg[data-pg="inbox"] .in-dd { height: 37px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 16px; border-radius: 300px; background: var(--bkgd-01); white-space: nowrap;
+  transition: filter .2s var(--ease-io); }
+.pg[data-pg="inbox"] .in-dd:hover { filter: brightness(.96); }
+.pg[data-pg="inbox"] .in-dd img, .pg[data-pg="inbox"] .in-chev img { width: 16px; height: 16px; }
+.pg[data-pg="inbox"] .in-chev { width: 16px; height: 16px; display: grid; place-items: center; transition: opacity .2s var(--ease-io); }
+.pg[data-pg="inbox"] .in-chev:hover { opacity: .55; }
+.pg[data-pg="inbox"] .in-count { white-space: nowrap; }
+
+/* ── Message rows (926:33574 …): py 14, gap 16, bottom divider · avatar 40 · name 200 · type icon 16 · subject fills · date 120 ── */
+.pg[data-pg="inbox"] .in-row { width: 100%; display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--divider); text-align: left; transition: background .2s var(--ease-io); }
+.pg[data-pg="inbox"] button.in-row:hover { background: var(--in-hover); }
+.pg[data-pg="inbox"] .in-row .av { width: 40px; height: 40px; flex: none; border-radius: 20px; }
+.pg[data-pg="inbox"] .in-row .nm { width: 200px; flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg[data-pg="inbox"] .in-row .ty { width: 16px; height: 16px; flex: none; }
+.pg[data-pg="inbox"] .in-row .sj { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg[data-pg="inbox"] .in-row .dt { width: 120px; flex: none; text-align: right; color: var(--text-2); white-space: nowrap; }
+.pg[data-pg="inbox"] .in-end { height: 89px; flex: none; }   /* 926:33231, the empty last band of Panel · Main */
+
+/* ── Message view (1153:144088): padding 24/20/48, gap 24 ── */
+.pg[data-pg="inbox"] .in-mv { flex: none; display: flex; flex-direction: column; gap: 24px; padding-top: 24px; padding-bottom: 48px; }
+.pg[data-pg="inbox"] .in-subj { font-size: 22px; line-height: 1.3; letter-spacing: 0.11px; font-weight: 400; }   /* Desktop/H4 */
+.pg[data-pg="inbox"] .in-meta { display: flex; align-items: center; gap: 12px; padding: 16px 0; border-top: 1px solid var(--divider); border-bottom: 1px solid var(--divider); }
+.pg[data-pg="inbox"] .in-ava { width: 40px; height: 40px; flex: none; border-radius: 20px; background: var(--identity-blue-01); display: grid; place-items: center;
+  font-size: 16px; font-weight: 510; line-height: 1.4; letter-spacing: -0.16px; }   /* Desktop/H5 */
+.pg[data-pg="inbox"] .in-from { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.pg[data-pg="inbox"] .in-from .who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.pg[data-pg="inbox"] .in-to { display: flex; align-items: center; gap: 8px; transition: opacity .2s var(--ease-io); }
+.pg[data-pg="inbox"] .in-to:hover { opacity: .7; }
+.pg[data-pg="inbox"] .in-to img { width: 16px; height: 16px; }
+.pg[data-pg="inbox"] .in-when { white-space: nowrap; flex: none; }
+.pg[data-pg="inbox"] .in-acts { display: flex; gap: 8px; flex: none; }
+.pg[data-pg="inbox"] .in-acts button { width: 24px; height: 24px; transition: opacity .2s var(--ease-io); }
+.pg[data-pg="inbox"] .in-acts button:hover { opacity: .55; }
+.pg[data-pg="inbox"] .in-acts img { width: 24px; height: 24px; }
+
+/* SMS thread (1153:144336): gap 20, date label + bubbles (520 wide incoming, hug outgoing) */
+.pg[data-pg="inbox"] .in-thread { display: flex; flex-direction: column; gap: 20px; min-height: 380px; }
+.pg[data-pg="inbox"] .in-date { text-align: center; font-size: 12px; line-height: 1.3; letter-spacing: 0.48px; text-transform: uppercase; color: var(--text-2); }   /* Desktop/Label */
+.pg[data-pg="inbox"] .in-bub { padding: 12px 16px; border-radius: 12px; }
+.pg[data-pg="inbox"] .in-bub.inc { width: 520px; max-width: 100%; align-self: flex-start; background: var(--input-container); }
+.pg[data-pg="inbox"] .in-bub.outg { width: fit-content; max-width: 520px; align-self: flex-end; background: var(--btn-primary); color: var(--btn-primary-text); }
+
+/* Composer (1153:144121): sticks to the bottom; top divider full width; pt 16 · pb 24 · gap 12 */
+.pg[data-pg="inbox"] .in-cmp { position: sticky; bottom: 0; z-index: 1; margin-top: auto; flex: none; background: var(--bkgd-02); border-top: 1px solid var(--divider); }
+.pg[data-pg="inbox"] .in-cmp .in-box { display: flex; align-items: center; gap: 12px; padding-top: 16px; padding-bottom: 24px; }
+.pg[data-pg="inbox"] .in-field { flex: 1 1 0; min-width: 0; height: 56px; border: 0; outline: 0; border-radius: 240px; background: var(--input-container); padding: 0 24px;
+  font: inherit; font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; color: var(--text-1); transition: box-shadow .2s var(--ease-io); }
+.pg[data-pg="inbox"] .in-field::placeholder { color: var(--text-2); opacity: 1; }
+.pg[data-pg="inbox"] .in-field:hover, .pg[data-pg="inbox"] .in-field:focus { box-shadow: inset 0 0 0 1px var(--divider); }
+.pg[data-pg="inbox"] .in-send { width: 40px; height: 40px; flex: none; border-radius: 56px; background: var(--btn-primary); display: grid; place-items: center; transition: opacity .2s var(--ease-io); }
+.pg[data-pg="inbox"] .in-send:hover { opacity: .85; }
+.pg[data-pg="inbox"] .in-send img { width: 24px; height: 24px; }
+</style>
+
+<section class="pg" data-pg="inbox" aria-label="Inbox">
+  <div class="in">
+    <!-- Header (1153:148320) -->
+    <header class="in-box in-hd">
+      <h1 class="in-ttl">Inbox</h1>
+      <label class="in-search"><img src="assets/reskin/inbox/search.svg" alt=""><input type="text" placeholder="Search all items" aria-label="Search all items"></label>
+    </header>
+
+    <div class="in-views">
+      <!-- ── List (926:33202) ── -->
+      <div class="in-v" data-v="list">
+        <div class="in-box in-tabbox">
+          <div class="in-tabs">
+            <div class="in-tablist" role="tablist">
+              <button class="in-tab on" role="tab" aria-selected="true">All 27</button>
+              <button class="in-tab" role="tab" aria-selected="false">Emails 0</button>
+              <button class="in-tab" role="tab" aria-selected="false">Texts 0</button>
+              <button class="in-tab" role="tab" aria-selected="false">Calls 2</button>
+              <button class="in-tab" role="tab" aria-selected="false">Requests 9</button>
+              <button class="in-tab" role="tab" aria-selected="false">Starred 0</button>
+            </div>
+            <div class="in-paging">
+              <button class="in-dd t-bsm">Show 20<img src="assets/reskin/inbox/chevron-down.svg" alt=""></button>
+              <button class="in-chev" aria-label="Previous page"><img src="assets/reskin/inbox/chevron-left.svg" alt=""></button>
+              <span class="in-count t-bsm t-2">1–20 of 26</span>
+              <button class="in-chev" aria-label="Next page"><img src="assets/reskin/inbox/chevron-right.svg" alt=""></button>
+            </div>
+          </div>
+        </div>
+        <div class="in-box in-rows">
+          <button class="in-row" data-go="inbox" data-state='{"msg":"sms-0143"}'><img class="av" src="assets/reskin/inbox/alias-email.svg" alt=""><span class="nm">Test Login</span><img class="ty" src="assets/reskin/inbox/sms.svg" alt="Text"><span class="sj">Crunch Inwood NY: Pump(kin) Spice Up Your Workout! Join …</span><span class="dt t-bsm">November 16</span></button>
+          <button class="in-row" data-go="inbox" data-state='{"msg":"google-security"}'><img class="av" src="assets/reskin/inbox/google.svg" alt=""><span class="nm">Google</span><img class="ty" src="assets/reskin/inbox/email.svg" alt="Email"><span class="sj">Security alert for bulb.bowl.lobby@gmail.com</span><span class="dt t-bsm">October 13</span></button>
+          <button class="in-row" data-go="inbox" data-state='{"msg":"google-security"}'><img class="av" src="assets/reskin/inbox/google.svg" alt=""><span class="nm">Google</span><img class="ty" src="assets/reskin/inbox/email.svg" alt="Email"><span class="sj">Someone added you as their recovery email</span><span class="dt t-bsm">October 13</span></button>
+          <button class="in-row" data-go="inbox" data-state='{"msg":"sms-0143"}'><img class="av" src="assets/reskin/inbox/cloaked.svg" alt=""><span class="nm">My Cloaked ID</span><img class="ty" src="assets/reskin/inbox/sms.svg" alt="Text"><span class="sj">G-323249 is your Google verification code.</span><span class="dt t-bsm">October 13</span></button>
+          <div class="in-row"><img class="av" src="assets/reskin/inbox/cloaked.svg" alt=""><span class="nm">My Cloaked ID</span><img class="ty" src="assets/reskin/inbox/call.svg" alt="Call"><span class="sj">Washington State</span><span class="dt t-bsm">September 25</span></div>
+          <button class="in-row" data-go="inbox" data-state='{"msg":"sms-0143"}'><img class="av" src="assets/reskin/inbox/cloaked.svg" alt=""><span class="nm">My Cloaked ID</span><img class="ty" src="assets/reskin/inbox/sms.svg" alt="Text"><span class="sj">Your Weee! order is delivered. Please click here http://syw.bz…</span><span class="dt t-bsm">September 12</span></button>
+          <button class="in-row" data-go="inbox" data-state='{"msg":"sms-0143"}'><img class="av" src="assets/reskin/inbox/cloaked.svg" alt=""><span class="nm">My Cloaked ID</span><img class="ty" src="assets/reskin/inbox/sms.svg" alt="Text"><span class="sj">Your mobile phone charger has been returned successfully! …</span><span class="dt t-bsm">September 4</span></button>
+          <button class="in-row" data-go="inbox" data-state='{"msg":"sms-0143"}'><img class="av" src="assets/reskin/inbox/cloaked.svg" alt=""><span class="nm">My Cloaked ID</span><img class="ty" src="assets/reskin/inbox/sms.svg" alt="Text"><span class="sj">Your byChronos verification code is: 003432. Don't share thi…</span><span class="dt t-bsm">August 28</span></button>
+          <div class="in-row"><img class="av" src="assets/reskin/inbox/cloaked.svg" alt=""><span class="nm">My Cloaked ID</span><img class="ty" src="assets/reskin/inbox/call.svg" alt="Call"><span class="sj">Florida</span><span class="dt t-bsm">August 11</span></div>
+          <button class="in-row" data-go="inbox" data-state='{"msg":"sms-0143"}'><img class="av" src="assets/reskin/inbox/cloaked.svg" alt=""><span class="nm">My Cloaked ID</span><img class="ty" src="assets/reskin/inbox/sms.svg" alt="Text"><span class="sj">Authorize a login. Use code: 776-330. Never share it. Revolut …</span><span class="dt t-bsm">August 3</span></button>
+          <div class="in-row"><img class="av" src="assets/reskin/inbox/alias-email.svg" alt=""><span class="nm">Aura</span><img class="ty" src="assets/reskin/inbox/call.svg" alt="Call"><span class="sj">New York, NY</span><span class="dt t-bsm">July 30</span></div>
+          <div class="in-row"><img class="av" src="assets/reskin/inbox/cloaked.svg" alt=""><span class="nm">My Cloaked ID</span><img class="ty" src="assets/reskin/inbox/call.svg" alt="Call"><span class="sj">New York, NY</span><span class="dt t-bsm">July 30</span></div>
+          <div class="in-row"><img class="av" src="assets/reskin/inbox/alias-email.svg" alt=""><span class="nm">Cloaked, inc.</span><img class="ty" src="assets/reskin/inbox/email.svg" alt="Email"><span class="sj">$9.99 payment to Cloaked, inc. was unsuccessful again</span><span class="dt t-bsm">May 15</span></div>
+          <div class="in-end"></div>
+        </div>
+      </div>
+
+      <!-- ── Message open · email (1153:143815 · content 1153:143867) ── -->
+      <div class="in-v" data-v="google-security" hidden>
+        <article class="in-box in-mv">
+          <h2 class="in-subj">Security alert for bulb.bowl.lobby@gmail.com</h2>
+          <div class="in-meta">
+            <span class="in-ava" aria-hidden="true">G</span>
+            <div class="in-from">
+              <span class="who">Google · no-reply@accounts.google.com</span>
+              <button class="in-to t-bsm t-2">To me<img src="assets/reskin/inbox/chevron-down-secondary.svg" alt=""></button>
+            </div>
+            <span class="in-when t-bsm t-2">October 13 (12hours ago)</span>
+            <div class="in-acts">
+              <button aria-label="Forward"><img src="assets/reskin/inbox/forward.svg" alt=""></button>
+              <button aria-label="More"><img src="assets/reskin/inbox/more.svg" alt=""></button>
+            </div>
+          </div>
+          <p>A new sign-in was detected on your Google Account from a Mac device.</p>
+          <p>If this was you, you don’t need to do anything. If not, we’ll help you secure your account.</p>
+          <p>You received this email to let you know about important changes to your Google Account and services.</p>
+        </article>
+        <div class="in-cmp">
+          <div class="in-box">
+            <input class="in-field" type="text" placeholder="Write a reply" aria-label="Write a reply">
+            <button class="in-send" aria-label="Send"><img src="assets/reskin/inbox/send.svg" alt=""></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Message open · text thread (1153:144173 · content 1153:144225) ── -->
+      <div class="in-v" data-v="sms-0143" hidden>
+        <article class="in-box in-mv">
+          <h2 class="in-subj">+1 (212) 555-0143</h2>
+          <div class="in-meta">
+            <span class="in-ava" aria-hidden="true">G</span>
+            <div class="in-from"><span class="who">My Cloaked ID</span></div>
+          </div>
+          <div class="in-thread">
+            <div class="in-date">Sunday, November 16 · 9:41 AM</div>
+            <div class="in-bub inc">Crunch Inwood NY: Pump(kin) Spice Up Your Workout! Join now for $0 enrollment through 11/30. Reply STOP to opt out.</div>
+            <div class="in-bub outg">STOP</div>
+            <div class="in-bub inc">You have been unsubscribed and will no longer receive messages from this number.</div>
+          </div>
+        </article>
+        <div class="in-cmp">
+          <div class="in-box">
+            <input class="in-field" type="text" placeholder="Write a reply" aria-label="Write a reply">
+            <button class="in-send" aria-label="Send"><img src="assets/reskin/inbox/send.svg" alt=""></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  /* Inbox: list ⇄ message inside one page.
+     RS.go('inbox')                       → the list (926:33196)
+     RS.go('inbox', {msg:'google-security'}) → "Security alert…" email (1153:143815)  — Google rows
+     RS.go('inbox', {msg:'sms-0143'})        → +1 (212) 555-0143 text thread (1153:144173) — Test Login + My Cloaked ID text rows
+     Figma: row → message DISSOLVE .25s ease-out; sidebar Inbox → list DISSOLVE .2s; browser Back → back to the list. */
+  var pg = document.querySelector('.pg[data-pg="inbox"]'); if (!pg || !window.RS) return;
+  var FRAMES = { list: '926:33196', 'google-security': '1153:143815', 'sms-0143': '1153:144173' };
+  var ALIAS = { '1153:143815': 'google-security', '1153:144173': 'sms-0143', google: 'google-security', email: 'google-security', sms: 'sms-0143', text: 'sms-0143' };
+  var views = {}; pg.querySelectorAll('.in-v').forEach(function (v) { views[v.dataset.v] = v; });
+  var cur = 'list', active = false, fromList = false, backing = false;
+  RS.code['inbox'] = ['IN-R', 'Figma ' + FRAMES.list];
+
+  function resolve(id) { if (id == null || id === '') return 'list'; id = String(id); id = ALIAS[id] || id; return views[id] ? id : 'list'; }
+
+  function show(id, dur) {
+    var next = views[id], prev = views[cur];
+    cur = id;
+    Object.keys(views).forEach(function (k) {
+      var v = views[k]; if (v === next || (dur && v === prev)) return;
+      clearTimeout(v._t); v.classList.remove('out', 'fade', 'now'); v.hidden = true;
+    });
+    clearTimeout(next._t); next.classList.remove('out');
+    if (!dur || prev === next) { next.classList.add('now'); next.classList.remove('fade'); next.hidden = false; void next.offsetWidth; next.classList.remove('now'); return; }
+    next.style.transitionDuration = prev.style.transitionDuration = dur + 's';
+    next.classList.add('now', 'fade'); next.hidden = false; void next.offsetWidth;
+    next.classList.remove('now', 'fade');
+    prev.classList.add('out');
+    prev._t = setTimeout(function () { prev.hidden = true; prev.classList.remove('out'); prev.style.transitionDuration = ''; }, dur * 1000 + 30);
+    next._t = setTimeout(function () { next.style.transitionDuration = ''; }, dur * 1000 + 30);
+  }
+
+  RS.hooks['inbox'] = {
+    enter: function (st) {
+      var id = resolve(st && st.msg), inPage = active;
+      active = true;
+      if (!inPage) fromList = false;
+      else if (id !== 'list' && cur === 'list') fromList = true;
+      if (id === 'list') fromList = false;
+      show(id, inPage ? (id !== 'list' || backing ? 0.25 : 0.2) : 0);
+      backing = false;
+      RS.code['inbox'] = ['IN-R', 'Figma ' + FRAMES[id]];
+    },
+    leave: function () { active = false; }
+  };
+
+  /* Browser-bar Back (Figma BACK): a message opened from the list goes back to the list, not to the previous page. */
+  var bb = document.getElementById('bbBack');
+  document.addEventListener('click', function (e) {
+    if (!bb || !bb.contains(e.target)) return;
+    if (RS.page() === 'inbox' && cur !== 'list' && fromList) {
+      e.stopPropagation(); e.preventDefault();
+      backing = true; RS.go('inbox', {});
+    }
+  }, true);
+})();
+</script>

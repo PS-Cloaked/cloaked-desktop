@@ -1,0 +1,330 @@
+<style>
+/* ── All identities (Figma 926:32662 list · 1043:44928 grid · 1086:29278 / 1086:29709 collapsed · 1145:40927 panel open) ──
+   Content frame 926:35265 "Panel · Main": 1140 wide, centred in the main area (collapsed: 1431 wide → 146 side margins).
+   List ↔ grid: SMART_ANIMATE .4s cubic-bezier(.65,0,.35,1), scroll reset. Identity panel: SMART_ANIMATE in .45s / out .4s ease-in-out. */
+.pg[data-pg="identities"] {
+  --divider-2: rgba(11,11,10,.05);           /* divider/divider-2 */
+  --selection-off: #E0DDD6;                  /* selection/selection-off-container */
+  --selection-active: var(--black);          /* selection/pagenation-active */
+  --identity-black-02: #141410;              /* identity/cloaked-black-02 */
+  --input-container: var(--bkgd-01);         /* input-field/container */
+  --topnav-container: rgba(255,255,255,.15); /* button/top-nav-(ios)/container */
+  --scrim: var(--text-1);                    /* Scrim 1145:41107 fill, layer opacity 40% */
+  --id-hover: color-mix(in srgb, var(--bkgd-01) 55%, transparent);
+  --id-ease-view: cubic-bezier(.65,0,.35,1);
+  background: var(--bkgd-02);
+  color: var(--text-1);
+}
+.pg[data-pg="identities"] .idp { max-width: 1140px; margin: 0 auto; }
+
+/* Header (1153:146023): padding 40/20, title Desktop/H2 + search field */
+.pg[data-pg="identities"] .id-hd { height: 128px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 40px 20px; }
+.pg[data-pg="identities"] .id-hd h1 { width: 229px; flex: none; font-size: 32px; line-height: 1.15; letter-spacing: 0; font-weight: 400; white-space: nowrap; }
+.pg[data-pg="identities"] .id-sr { position: relative; flex: 0 1 602px; min-width: 240px; height: 48px; border-radius: 240px; background: var(--input-container); transition: flex-basis .4s var(--ease-io); }
+html.sb-c .pg[data-pg="identities"] .id-sr { flex-basis: 352px; }
+.pg[data-pg="identities"] .id-sr img { position: absolute; left: 12px; top: 12px; width: 24px; height: 24px; pointer-events: none; }
+.pg[data-pg="identities"] .id-sr input { -webkit-appearance: none; appearance: none; width: 100%; height: 100%; border: 0; outline: 0; background: none; padding: 0 20px 0 56px; border-radius: inherit; font: inherit; font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; color: var(--text-1); }
+.pg[data-pg="identities"] .id-sr input::placeholder { color: var(--text-2); opacity: 1; }
+.pg[data-pg="identities"] .id-sr:focus-within { box-shadow: inset 0 0 0 1px var(--divider); }
+
+/* Tabs + tools (926:32684): 16 below the header, pr 20 */
+.pg[data-pg="identities"] .id-tb { margin-top: 16px; height: 53px; display: flex; align-items: center; justify-content: space-between; padding-right: 20px; }
+.pg[data-pg="identities"] .id-tabs { display: flex; }
+.pg[data-pg="identities"] .id-tab { height: 53px; display: flex; align-items: center; padding: 0 20px; font-size: 16px; line-height: 1.3; letter-spacing: -0.16px; color: var(--text-2); white-space: nowrap; transition: color .2s var(--ease-io); }
+.pg[data-pg="identities"] .id-tab:hover { color: var(--text-1); }
+.pg[data-pg="identities"] .id-tab.on { color: var(--text-1); box-shadow: inset 0 -1px 0 var(--selection-active); }
+.pg[data-pg="identities"] .id-tools { display: flex; align-items: center; gap: 16px; }
+.pg[data-pg="identities"] .id-dd { display: flex; gap: 4px; font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; white-space: nowrap; transition: opacity .2s var(--ease-io); }
+.pg[data-pg="identities"] .id-dd span { color: var(--text-2); }
+.pg[data-pg="identities"] .id-dd:hover { opacity: .7; }
+/* view toggle (1153:146218): grid icon · list icon, 24 each, gap 16 */
+.pg[data-pg="identities"] .id-vt { display: flex; gap: 16px; }
+.pg[data-pg="identities"] .vt { position: relative; width: 24px; height: 24px; color: var(--text-1); transition: opacity .4s var(--id-ease-view); }
+.pg[data-pg="identities"] .vt i { position: absolute; border: 1.5px solid currentColor; background: currentColor; transition: background-color .4s var(--id-ease-view), border-color .4s var(--id-ease-view); }
+.pg[data-pg="identities"] .vt-g i { width: 8px; height: 8px; }
+.pg[data-pg="identities"] .vt-g i:nth-child(1) { left: 3px; top: 3px; } .pg[data-pg="identities"] .vt-g i:nth-child(2) { left: 3px; top: 13px; }
+.pg[data-pg="identities"] .vt-g i:nth-child(3) { left: 13px; top: 3px; } .pg[data-pg="identities"] .vt-g i:nth-child(4) { left: 13px; top: 13px; }
+.pg[data-pg="identities"] .vt-l i { left: 3px; width: 18px; height: 8px; }
+.pg[data-pg="identities"] .vt-l i:nth-child(1) { top: 3px; } .pg[data-pg="identities"] .vt-l i:nth-child(2) { top: 13px; }
+/* inactive icon: list view → grid icon outlined text-2 @50% · grid view → list icon outlined text-1 @25% */
+.pg[data-pg="identities"][data-view="list"] .vt-g { color: var(--text-2); opacity: .5; }
+.pg[data-pg="identities"][data-view="grid"] .vt-l { opacity: .25; }
+.pg[data-pg="identities"][data-view="list"] .vt-g i, .pg[data-pg="identities"][data-view="grid"] .vt-l i { background-color: transparent; }
+.pg[data-pg="identities"][data-view="list"] .vt-g:hover { opacity: .9; }
+.pg[data-pg="identities"][data-view="grid"] .vt-l:hover { opacity: .6; }
+.pg[data-pg="identities"][data-view="list"] .vt-l, .pg[data-pg="identities"][data-view="grid"] .vt-g { cursor: default; }
+
+/* the two views cross-fade (Figma SMART_ANIMATE between frames, .4s) */
+.pg[data-pg="identities"] .id-vw { position: relative; }
+.pg[data-pg="identities"] .id-v { opacity: 1; visibility: inherit; transition: opacity .4s var(--id-ease-view), visibility 0s; }
+.pg[data-pg="identities"] .id-v.off { position: absolute; left: 0; right: 0; top: 0; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .4s var(--id-ease-view), visibility 0s .4s; }
+.pg[data-pg="identities"] .id-vw.now .id-v { transition: none; }
+
+/* shared: text styles, avatars, selection checkbox */
+.pg[data-pg="identities"] .t-b { font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; }          /* Desktop/Body */
+.pg[data-pg="identities"] .t-s { font-size: 14px; line-height: 1.5; letter-spacing: -0.14px; }          /* Desktop/Body Small */
+.pg[data-pg="identities"] .ell { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg[data-pg="identities"] .av { position: relative; flex: none; width: 40px; height: 40px; display: grid; place-items: center; overflow: hidden; }
+.pg[data-pg="identities"] .av > img { width: 100%; height: 100%; }
+.pg[data-pg="identities"] .av.al { border-radius: 50%; background: var(--identity-black-02); }
+.pg[data-pg="identities"] .av.al > img { width: 80%; height: 80%; }                                      /* 32 in 40 · 44.8 in 56 */
+.pg[data-pg="identities"] .av.google { border-radius: 300px; }
+.pg[data-pg="identities"] .cb { width: 24px; height: 24px; flex: none; border-radius: 60px; background: var(--selection-off); }
+.pg[data-pg="identities"] .sel { display: flex; align-items: center; gap: 20px; }
+.pg[data-pg="identities"] .sel .t-b { width: 176px; }
+
+/* ── List view: column header (994:31082) + List (926:32716, padding 8/20/48) ── */
+.pg[data-pg="identities"] .cols { display: grid; grid-template-columns: minmax(0,686fr) minmax(0,686fr) minmax(0,686fr) minmax(0,313fr) minmax(0,313fr) minmax(0,316fr); column-gap: 20px; }
+.pg[data-pg="identities"] .l-ch { height: 32px; align-items: center; padding: 0 20px; background: var(--divider-2); font-size: 12px; line-height: 1.3; letter-spacing: 0.48px; text-transform: uppercase; color: var(--text-2); white-space: nowrap; }
+.pg[data-pg="identities"] .l-ls { padding: 8px 20px 48px; }
+.pg[data-pg="identities"] .l-sel { height: 57px; border-bottom: 1px solid var(--divider); }
+.pg[data-pg="identities"] .l-grp { height: 90px; padding-top: 48px; border-bottom: 1px solid var(--divider); font-size: 22px; line-height: 1.3; letter-spacing: 0.11px; white-space: nowrap; }  /* Desktop/H4 */
+.pg[data-pg="identities"] .row { height: 73px; align-items: center; border-bottom: 1px solid var(--divider); cursor: pointer; transition: background .2s var(--ease-io); }
+.pg[data-pg="identities"] .row:hover { background: var(--id-hover); }
+.pg[data-pg="identities"] .row:focus-visible { outline: 2px solid var(--text-1); outline-offset: -2px; }
+.pg[data-pg="identities"] .r-nm { display: flex; align-items: center; gap: 20px; min-width: 0; }
+.pg[data-pg="identities"] .c-v { color: var(--text-1); }
+.pg[data-pg="identities"] .c-e { color: var(--text-2); }
+.pg[data-pg="identities"] .r-act { display: flex; justify-content: flex-end; }
+.pg[data-pg="identities"] .r-more { width: 24px; height: 24px; border-radius: 50%; transition: background .2s var(--ease-io); }
+.pg[data-pg="identities"] .r-more:hover { background: var(--bkgd-01); }
+
+/* ── Grid view: select row (1043:44961) + Grid (1043:45281): tiles 6 per row, 152 tall, gap 20 ── */
+.pg[data-pg="identities"] .id-grid { border-top: 1px solid var(--divider); }
+.pg[data-pg="identities"] .g-sel { padding: 16px 20px; transition: padding .4s var(--ease-io); }
+.pg[data-pg="identities"] .g-body { padding: 0 20px; transition: padding .4s var(--ease-io); }
+html.sb-c .pg[data-pg="identities"] .g-sel { padding: 32px 20px; }    /* 1086:29742: 88 tall when collapsed */
+html.sb-c .pg[data-pg="identities"] .g-body { padding-top: 8px; }
+.pg[data-pg="identities"] .tiles { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 20px; padding: 8px 0 12px; }
+.pg[data-pg="identities"] .g-grp { height: 89px; padding-top: 48px; font-size: 22px; line-height: 1.3; letter-spacing: 0.11px; white-space: nowrap; }
+.pg[data-pg="identities"] .tile { height: 152px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 19px 9px 15px; border: 1px solid var(--divider); border-radius: 16px; background: var(--bkgd-02); overflow: hidden; cursor: pointer; text-align: center; transition: background .2s var(--ease-io), border-color .2s var(--ease-io); }
+.pg[data-pg="identities"] .tile:hover { background: var(--id-hover); border-color: rgba(11,11,10,.3); }
+.pg[data-pg="identities"] .tile:focus-visible { outline: 2px solid var(--text-1); outline-offset: 2px; }
+.pg[data-pg="identities"] .tile .av { width: 56px; height: 56px; margin-bottom: 10px; }   /* + "Space" 4 + gap 6 */
+.pg[data-pg="identities"] .tile .t-s { width: 100%; }
+.pg[data-pg="identities"] .tile .t-l { width: 100%; font-size: 12px; line-height: 1.4; letter-spacing: 0; color: var(--text-2); }  /* Desktop/Legal */
+
+/* ── Scrim (1145:41107) + Identity panel (1153:142234): 517 wide from the right, over the sidebar ── */
+.pg[data-pg="identities"] .id-scrim { position: fixed; left: 0; right: 0; top: var(--bar-h); bottom: 0; z-index: 40; background: var(--scrim); opacity: 0; visibility: hidden; transition: opacity .4s var(--ease-io), visibility 0s .4s; }
+.pg[data-pg="identities"] .id-pn { position: fixed; top: var(--bar-h); right: 0; bottom: 0; z-index: 41; width: 517px; display: flex; flex-direction: column; background: var(--bkgd-01); border-left: 1px solid var(--divider); transform: translateX(100%); visibility: hidden; transition: transform .4s var(--ease-io), visibility 0s .4s; }
+.pg[data-pg="identities"].pn-on .id-scrim { opacity: .4; visibility: inherit; transition: opacity .45s var(--ease-io), visibility 0s; }
+.pg[data-pg="identities"].pn-on .id-pn { transform: none; visibility: inherit; transition: transform .45s var(--ease-io), visibility 0s; }
+.pg[data-pg="identities"].pn-now .id-scrim, .pg[data-pg="identities"].pn-now .id-pn { transition: none; }
+.pg[data-pg="identities"] .pn-hd { flex: none; height: 88px; display: flex; align-items: center; justify-content: space-between; padding: 24px 20px; background: var(--bkgd-02); }
+.pg[data-pg="identities"] .pn-acts { display: flex; align-items: center; gap: 16px; }
+.pg[data-pg="identities"] .pn-ib { position: relative; width: 40px; height: 40px; flex: none; border-radius: 300px; background: var(--topnav-container); box-shadow: 0 0 8px rgba(0,0,0,.08); transition: background .2s var(--ease-io); }
+.pg[data-pg="identities"] .pn-ib:hover { background: var(--bkgd-01); }
+.pg[data-pg="identities"] .pn-ib img { position: absolute; left: 8px; top: 8px; width: 24px; height: 24px; }
+.pg[data-pg="identities"] .pn-ib img.l7 { left: 7px; }
+.pg[data-pg="identities"] .pn-chip { height: 32px; display: flex; align-items: center; padding: 0 16px; border: 1px solid var(--divider); border-radius: 100px; font-size: 14px; line-height: 1.2; letter-spacing: -0.28px; white-space: nowrap; transition: background .2s var(--ease-io); }
+.pg[data-pg="identities"] .pn-chip:hover { background: var(--bkgd-01); }
+.pg[data-pg="identities"] .pn-bd { flex: 1 1 0; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; }
+.pg[data-pg="identities"] .pn-card { flex: none; background: var(--bkgd-02); }
+.pg[data-pg="identities"] .pn-id { display: flex; align-items: center; gap: 16px; padding: 32px 20px 16px; }
+.pg[data-pg="identities"] .pn-nm { flex: 1; min-width: 0; font-size: 26px; line-height: 1.2; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* Desktop/H3 */
+.pg[data-pg="identities"] .pn-nm.ph { color: var(--text-2); }
+.pg[data-pg="identities"] .pn-f { min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 24px 20px; border-bottom: 1px solid var(--divider); }
+.pg[data-pg="identities"] .pn-f .lb { width: 120px; flex: none; }
+.pg[data-pg="identities"] .pn-f .lk { width: 16px; height: 16px; flex: none; }
+.pg[data-pg="identities"] .pn-f .vl { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pg[data-pg="identities"] .pn-f .vl.ph { color: var(--text-2); }
+.pg[data-pg="identities"] .pn-more { flex: none; padding: 4px; border-radius: 24px; transition: background .2s var(--ease-io); }
+.pg[data-pg="identities"] .pn-more:hover { background: var(--bkgd-01); }
+.pg[data-pg="identities"] .pn-more img { width: 24px; height: 24px; }
+.pg[data-pg="identities"] .pn-sh { height: 73px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid var(--divider); }
+.pg[data-pg="identities"] .pn-sh .tt { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.pg[data-pg="identities"] .pn-sh .tt img { width: 16px; height: 16px; }
+.pg[data-pg="identities"] .pn-open { width: 65px; flex: none; padding-right: 1px; font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; text-align: center; transition: opacity .2s var(--ease-io); }
+.pg[data-pg="identities"] .pn-open:hover { opacity: .6; }
+.pg[data-pg="identities"] .pn-sp { height: 120px; }
+</style>
+
+<section class="pg" data-pg="identities" data-view="list">
+  <div class="idp">
+    <header class="id-hd">
+      <h1>Identities</h1>
+      <label class="id-sr"><img src="assets/reskin/identities/search.svg" alt=""><input type="search" placeholder="Search all items" aria-label="Search all items"></label>
+    </header>
+    <div class="id-tb">
+      <nav class="id-tabs" aria-label="Identity filters">
+        <button class="id-tab on">All 27</button>
+        <button class="id-tab">Favorites 3</button>
+        <button class="id-tab">Ignored 0</button>
+        <button class="id-tab">Trash 2</button>
+      </nav>
+      <div class="id-tools">
+        <button class="id-dd"><span>Label:</span>All</button>
+        <button class="id-dd"><span>Filter:</span>All</button>
+        <div class="id-vt">
+          <button class="vt vt-g" data-view="grid" aria-label="Grid view"><i></i><i></i><i></i><i></i></button>
+          <button class="vt vt-l" data-view="list" aria-label="List view"><i></i><i></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="id-vw">
+      <div class="id-v id-list">
+        <div class="cols l-ch" role="row"><span>Name</span><span>Phone number</span><span>Email address</span><span>Username</span><span>Password</span><span></span></div>
+        <div class="l-ls" id="idList">
+          <div class="sel l-sel"><span class="cb"></span><span class="t-b">Select all</span></div>
+        </div>
+      </div>
+      <div class="id-v id-grid off">
+        <div class="sel g-sel"><span class="cb"></span><span class="t-b">Select all</span></div>
+        <div class="g-body" id="idGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="id-scrim" id="idScrim"></div>
+  <aside class="id-pn" id="idPanel" aria-label="Identity" aria-hidden="true">
+    <div class="pn-hd">
+      <button class="pn-ib" id="idPnClose" aria-label="Close"><img src="assets/reskin/identities/chevron-right.svg" alt=""></button>
+      <div class="pn-acts">
+        <button class="pn-chip" id="idPnInbox">Inbox</button>
+        <button class="pn-ib" aria-label="Notifications"><img src="assets/reskin/identities/bell.svg" alt=""></button>
+        <button class="pn-ib" aria-label="Edit"><img class="l7" src="assets/reskin/identities/pencil.svg" alt=""></button>
+        <button class="pn-ib" aria-label="Favorite"><img src="assets/reskin/identities/bookmark.svg" alt=""></button>
+        <button class="pn-ib" aria-label="Share"><img src="assets/reskin/identities/send.svg" alt=""></button>
+        <button class="pn-ib" aria-label="Delete"><img src="assets/reskin/identities/trash.svg" alt=""></button>
+      </div>
+    </div>
+    <div class="pn-bd" id="idPnBody">
+      <div class="pn-card">
+        <div class="pn-id"><span class="av al" id="idPnAv"></span><p class="pn-nm ph" id="idPnName">Add name or URL</p></div>
+        <div class="pn-f t-b"><span class="lb">Label</span><img class="lk" src="assets/reskin/identities/lock.svg" alt=""><span class="vl ph">Add a label</span></div>
+        <div class="pn-f t-b"><span class="lb">Website</span><img class="lk" src="assets/reskin/identities/lock.svg" alt=""><span class="vl ph">Add a website</span></div>
+      </div>
+      <div class="pn-card">
+        <div class="pn-sh t-b"><span class="tt">Section<img src="assets/reskin/identities/info.svg" alt=""></span></div>
+        <div class="pn-f t-b"><span class="lb">Phone</span><img class="lk" src="assets/reskin/identities/lock.svg" alt=""><span class="vl" data-f="phone"></span><button class="pn-more" aria-label="More"><img src="assets/reskin/identities/more.svg" alt=""></button></div>
+        <div class="pn-f t-b"><span class="lb">Email</span><img class="lk" src="assets/reskin/identities/lock.svg" alt=""><span class="vl" data-f="email"></span></div>
+        <div class="pn-f t-b"><span class="lb">Username</span><img class="lk" src="assets/reskin/identities/lock.svg" alt=""><span class="vl" data-f="user"></span><button class="pn-more" aria-label="More"><img src="assets/reskin/identities/more.svg" alt=""></button></div>
+        <div class="pn-f t-b"><span class="lb">Password</span><img class="lk" src="assets/reskin/identities/lock.svg" alt=""><span class="vl" data-f="pw"></span><button class="pn-more" aria-label="More"><img src="assets/reskin/identities/more.svg" alt=""></button></div>
+        <div class="pn-f t-b"><span class="lb">One-time passcode</span><img class="lk" src="assets/reskin/identities/lock.svg" alt=""><span class="vl ph">Add one-time passcode</span></div>
+      </div>
+      <div class="pn-card">
+        <div class="pn-sh t-b"><span class="tt">Other information<img src="assets/reskin/identities/info.svg" alt=""></span></div>
+        <div class="pn-sh t-b"><span class="tt">Contacts<img src="assets/reskin/identities/info.svg" alt=""></span><button class="pn-open">Open</button></div>
+        <div class="pn-sh t-b"><span class="tt">Communication Settings<img src="assets/reskin/identities/info.svg" alt=""></span><button class="pn-open">Open</button></div>
+        <div class="pn-f t-b"><span class="lb">Notes</span><img class="lk" src="assets/reskin/identities/lock.svg" alt=""><span class="vl ph">Add secure notes</span></div>
+        <div class="pn-sp"></div>
+      </div>
+    </div>
+  </aside>
+</section>
+
+<script>
+(function () {
+  var A = 'assets/reskin/identities/';
+  var pg = document.querySelector('.pg[data-pg="identities"]');
+  var PW = '••••••••', DASH = '—';
+  /* the identities as Figma lists them (926:32716); g = group index */
+  var IDS = [
+    { g: 0, name: 'My Cloaked ID', av: 'cloaked', phone: '+1 (727) 620-9927', small: true },
+    { g: 1, name: '', av: 'email', email: 'naive.tuck.share@myclkd.id' },
+    { g: 1, name: '', av: 'phone', phone: '+1 (470) 485-1053' },
+    { g: 1, name: '', av: 'email', phone: '+1 (470) 394-0863', email: 'piano.chop.camp@myclkd.id' },
+    { g: 1, name: 'me', av: 'email', phone: '+1 (615) 703-0639', email: 'bride.value.elder@myclkd.id' },
+    { g: 1, name: 'Nike', av: 'nike', pw: true },
+    { g: 1, name: '', av: 'email', email: 'big.ringo.month@myclkd.id' },
+    { g: 1, name: '', av: 'email', email: 'busy.shell.short@cloaked.id' },
+    { g: 1, name: '', av: 'email', email: 'care.pitch.out@myclkd.id' },
+    { g: 2, name: 'Google 3', av: 'google', user: 'margaret611', pw: true },
+    { g: 2, name: 'New Identity', av: 'email' }
+  ];
+  var GROUPS = ['', 'Previous 30 days', 'October 2026'];
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function avatar(d) {
+    if (d.av === 'email' || d.av === 'phone') return '<span class="av al"><img src="' + A + 'vault-' + d.av + '.svg" alt=""></span>';
+    return '<span class="av ' + d.av + '"><img src="' + A + 'logo-' + d.av + '.svg" alt=""></span>';
+  }
+  function cell(v, small) { return v ? '<span class="ell ' + (small ? 't-s' : 't-b') + ' c-v">' + esc(v) + '</span>' : '<span class="ell t-s c-e">' + DASH + '</span>'; }
+  function rowHtml(d, i) {
+    return '<div class="row cols" role="button" tabindex="0" data-i="' + i + '">' +
+      '<span class="r-nm">' + avatar(d) + '<span class="ell t-b">' + esc(d.name || '(Unnamed)') + '</span></span>' +
+      cell(d.phone, d.small) + cell(d.email, d.small) + cell(d.user, d.small) + cell(d.pw ? PW : '', d.small) +
+      '<span class="r-act"><span class="r-more"><img src="' + A + 'more.svg" alt=""></span></span></div>';
+  }
+  function tileHtml(d, i) {
+    var sub = d.email || d.phone || d.user || DASH;
+    return '<div class="tile" role="button" tabindex="0" data-i="' + i + '">' + avatar(d) +
+      '<span class="ell t-s">' + esc(d.name || '(Unnamed)') + '</span><span class="ell t-l">' + esc(sub) + '</span></div>';
+  }
+  /* render list + grid */
+  var list = '', grid = '', g = -1, tiles = '';
+  IDS.forEach(function (d, i) {
+    if (d.g !== g) {
+      if (tiles) { grid += '<div class="tiles">' + tiles + '</div>'; tiles = ''; }
+      g = d.g;
+      if (GROUPS[g]) { list += '<div class="l-grp">' + GROUPS[g] + '</div>'; grid += '<div class="g-grp">' + GROUPS[g] + '</div>'; }
+    }
+    list += rowHtml(d, i); tiles += tileHtml(d, i);
+  });
+  grid += '<div class="tiles">' + tiles + '</div>';
+  document.getElementById('idList').insertAdjacentHTML('beforeend', list);
+  document.getElementById('idGrid').innerHTML = grid;
+
+  /* list ↔ grid (SMART_ANIMATE .4s cubic-bezier(.65,0,.35,1), reset scroll) */
+  var vw = pg.querySelector('.id-vw');
+  function setView(v, animate) {
+    v = v === 'grid' ? 'grid' : 'list';
+    vw.classList.toggle('now', !animate);
+    pg.dataset.view = v;
+    pg.querySelector('.id-list').classList.toggle('off', v !== 'list');
+    pg.querySelector('.id-grid').classList.toggle('off', v !== 'grid');
+    pg.scrollTop = 0;
+    if (!animate) { void vw.offsetWidth; vw.classList.remove('now'); }
+  }
+  pg.querySelectorAll('.vt').forEach(function (b) {
+    b.addEventListener('click', function () { if (pg.dataset.view !== b.dataset.view) setView(b.dataset.view, true); });
+  });
+
+  /* identity panel (open SMART_ANIMATE .45s ease-in-out · close .4s) */
+  var pn = document.getElementById('idPanel');
+  function fill(d) {
+    var av = document.getElementById('idPnAv');
+    av.outerHTML = avatar(d).replace('<span class="av', '<span id="idPnAv" class="av');
+    var nm = document.getElementById('idPnName');
+    nm.textContent = d.name || 'Add name or URL'; nm.classList.toggle('ph', !d.name);
+    var vals = { phone: [d.phone, 'Enter a phone number'], email: [d.email, 'Enter an email address'], user: [d.user, 'Enter a username'], pw: [d.pw ? PW : '', 'Enter a password'] };
+    pn.querySelectorAll('[data-f]').forEach(function (el) { var v = vals[el.dataset.f]; el.textContent = v[0] || v[1]; el.classList.toggle('ph', !v[0]); });
+  }
+  function openPanel(i, now) {
+    fill(IDS[i] || IDS[1]);
+    document.getElementById('idPnBody').scrollTop = 0;
+    pg.classList.toggle('pn-now', !!now);
+    pg.classList.add('pn-on'); pn.setAttribute('aria-hidden', 'false');
+    if (now) { void pn.offsetWidth; pg.classList.remove('pn-now'); }
+  }
+  function closePanel(now) {
+    pg.classList.toggle('pn-now', !!now);
+    pg.classList.remove('pn-on'); pn.setAttribute('aria-hidden', 'true');
+    if (now) { void pn.offsetWidth; pg.classList.remove('pn-now'); }
+  }
+  pg.addEventListener('click', function (e) {
+    var it = e.target.closest('.row, .tile'); if (it) openPanel(+it.dataset.i);
+  });
+  pg.addEventListener('keydown', function (e) {
+    var it = e.target.closest && e.target.closest('.row, .tile');
+    if (it && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openPanel(+it.dataset.i); }
+  });
+  document.getElementById('idScrim').addEventListener('click', function () { closePanel(); });
+  document.getElementById('idPnClose').addEventListener('click', function () { closePanel(); });
+  document.getElementById('idPnInbox').addEventListener('click', function () { RS.go('inbox'); });   /* Figma: DISSOLVE to Proto · Inbox */
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && pg.classList.contains('pn-on')) closePanel(); });
+  /* while the panel is open the page behind it does not scroll (wheel over the scrim / panel chrome) */
+  [document.getElementById('idScrim'), pn].forEach(function (el) {
+    el.addEventListener('wheel', function (e) { if (!e.target.closest('.pn-bd')) e.preventDefault(); }, { passive: false });
+  });
+
+  RS.hooks['identities'] = {
+    /* state: { view: 'list' | 'grid', panel: <index into IDS> } */
+    enter: function (state) {
+      setView(state && state.view, false);
+      if (state && state.panel != null) openPanel(state.panel === true ? 1 : state.panel, true); else closePanel(true);
+    },
+    leave: function () { closePanel(true); }
+  };
+  RS.code['identities'] = ['ID-R', 'Figma 926:32662'];
+})();
+</script>

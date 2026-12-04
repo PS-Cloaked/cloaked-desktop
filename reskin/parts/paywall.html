@@ -1,0 +1,147 @@
+<style>
+/* ── Paywall 1 · Choose your plan (Figma 819:59373) ──
+   Full screen over the sidebar (frame fill bkgd_02). Monthly/Annual toggle 819:59525 (24 below the bar) and three
+   "Plan card" frames (819:59487 Individual · 819:59431 Couple · 819:59374 Family): 20 side padding, 20 gaps,
+   16 below the toggle, filling the height down to 16 above the bottom. */
+.pg[data-pg="paywall"] { background: var(--bkgd-02); color: var(--text-1); }
+.pg[data-pg="paywall"] .pw { min-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px 20px 16px; }
+
+/* toggle */
+.pg[data-pg="paywall"] .pw-tog { position: relative; flex: none; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 40px; background: var(--bkgd-01); }
+.pg[data-pg="paywall"] .pw-thumb { position: absolute; top: 4px; left: 115px; width: 144px; height: 32px; border-radius: 300px; background: var(--bkgd-02);
+  transition: left .3s var(--ease-io), width .3s var(--ease-io); }
+.pg[data-pg="paywall"] .pw-opt { position: relative; z-index: 1; height: 32px; display: flex; align-items: center; justify-content: center; padding: 12px 24px; border-radius: 300px;
+  font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; white-space: nowrap; color: var(--text-1); transition: background .2s var(--ease-out); }   /* Body */
+.pg[data-pg="paywall"] .pw-opt.on { font-weight: 510; cursor: default; }   /* H5 (Figma lh 1.2 — kept at 1.3 so the label does not jump when toggled) */
+.pg[data-pg="paywall"] .pw-opt:not(.on):hover { background: color-mix(in srgb, var(--bkgd-02) 45%, transparent); }
+
+/* cards */
+.pg[data-pg="paywall"] .pw-cards { flex: 1; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.pg[data-pg="paywall"] .pw-card { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 32px 20px; border: 1px solid var(--divider); border-radius: 12px; background: var(--bkgd-02); }
+.pg[data-pg="paywall"] .pw-top { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 32px; }
+.pg[data-pg="paywall"] .pw-name { display: flex; align-items: baseline; gap: 11px; white-space: nowrap; }
+.pg[data-pg="paywall"] .pw-name h2 { font-size: 26px; line-height: 1.2; letter-spacing: 0; font-weight: 400; }   /* Desktop/H3 */
+.pg[data-pg="paywall"] .pw-name span { font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; color: var(--text-2); }
+.pg[data-pg="paywall"] .pw-price { display: flex; flex-direction: column; gap: 8px; white-space: nowrap; }
+.pg[data-pg="paywall"] .pw-amt { font-size: 40px; line-height: 1.1; letter-spacing: -0.4px; }   /* Desktop/H1 */
+.pg[data-pg="paywall"] .pw-per { font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; color: var(--text-2); }
+.pg[data-pg="paywall"] .pw-per em { font-style: normal; color: var(--brand); }   /* global/accent/brand */
+.pg[data-pg="paywall"] .pw-sel { flex: none; width: 100%; height: 56px; border-radius: 240px; background: var(--btn-primary); color: var(--btn-primary-text); text-align: center;
+  font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; transition: background .2s var(--ease-out); }
+.pg[data-pg="paywall"] .pw-sel:hover { background: color-mix(in srgb, var(--btn-primary) 82%, var(--bkgd-02)); }
+.pg[data-pg="paywall"] .pw-rule { flex: none; align-self: stretch; position: relative; height: 0; margin: 0 -20px; }   /* Line 1891: a 0-high line, drawn 1px above */
+.pg[data-pg="paywall"] .pw-rule::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--divider); }
+.pg[data-pg="paywall"] .pw-feat { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.pg[data-pg="paywall"] .pw-feat h3 { height: 32px; display: flex; align-items: center; font-size: 22px; line-height: 1.3; letter-spacing: 0.11px; font-weight: 400; }   /* Desktop/H4 */
+.pg[data-pg="paywall"] .pw-feat ul { list-style: none; }
+.pg[data-pg="paywall"] .pw-feat li { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.pg[data-pg="paywall"] .pw-feat li + li::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--divider); }   /* Line 1710…: 0-high lines between rows */
+.pg[data-pg="paywall"] .pw-feat li img { width: 16px; height: 16px; flex: none; }
+.pg[data-pg="paywall"] .pw-feat li span { flex: 1; min-width: 0; font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; }
+/* Coming soon rows: top-aligned, check at 50% */
+.pg[data-pg="paywall"] .pw-feat li.soon { align-items: flex-start; }
+.pg[data-pg="paywall"] .pw-feat li.soon img { opacity: .5; }
+.pg[data-pg="paywall"] .pw-tag { flex: none; padding: 4px 12px; border-radius: 4px; background: var(--bkgd-01); font-size: 14px; line-height: 1.2; letter-spacing: -0.28px; font-weight: 400; white-space: nowrap; }   /* tag-label */
+</style>
+
+<section class="pg ov" data-pg="paywall" aria-label="Choose your plan">
+  <div class="pw">
+    <div class="pw-tog" role="radiogroup" aria-label="Billing period">
+      <span class="pw-thumb" aria-hidden="true"></span>
+      <button class="pw-opt" type="button" role="radio" aria-checked="false" data-bill="monthly">Monthly</button>
+      <button class="pw-opt on" type="button" role="radio" aria-checked="true" data-bill="annual">Annual -15%</button>
+    </div>
+    <div class="pw-cards">
+      <article class="pw-card">
+        <div class="pw-top">
+          <div class="pw-name"><h2>Individual</h2></div>
+          <div class="pw-price"><span class="pw-amt">$96</span><span class="pw-per">$8/mo each <em>save 25%</em></span></div>
+        </div>
+        <button class="pw-sel" type="button">Select</button>
+        <div class="pw-rule"></div>
+        <div class="pw-feat">
+          <h3>Features</h3>
+          <ul>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Monthly data removal</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Unlimited phone and email aliases</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Full-featured password manager</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>$1M in dentity theft insurance (US only)</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Unlimited devices</span></li>
+          </ul>
+        </div>
+      </article>
+      <article class="pw-card">
+        <div class="pw-top">
+          <div class="pw-name"><h2>Couple</h2></div>
+          <div class="pw-price"><span class="pw-amt">$164</span><span class="pw-per">$6.83/mo each <em>save 25%</em></span></div>
+        </div>
+        <button class="pw-sel" type="button">Select</button>
+        <div class="pw-rule"></div>
+        <div class="pw-feat">
+          <h3>Features</h3>
+          <ul>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Monthly data removal</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Unlimited phone and email aliases</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Full-featured password manager</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>$1M in dentity theft insurance (US only)</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Unlimited devices</span></li>
+            <li class="soon"><img src="assets/reskin/paywall/check.svg" alt=""><span>Enroll family in data removal</span><b class="pw-tag">Coming soon</b></li>
+            <li class="soon"><img src="assets/reskin/paywall/check.svg" alt=""><span>Family dashboard with insights</span><b class="pw-tag">Coming soon</b></li>
+            <li class="soon"><img src="assets/reskin/paywall/check.svg" alt=""><span>Breach alerts for family data</span><b class="pw-tag">Coming soon</b></li>
+          </ul>
+        </div>
+      </article>
+      <article class="pw-card">
+        <div class="pw-top">
+          <div class="pw-name"><h2>Family</h2><span>3-4 members</span></div>
+          <div class="pw-price"><span class="pw-amt">$240</span><span class="pw-per">$5.00/mo each <em>save 25%</em></span></div>
+        </div>
+        <button class="pw-sel" type="button">Select</button>
+        <div class="pw-rule"></div>
+        <div class="pw-feat">
+          <h3>Features</h3>
+          <ul>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Monthly data removal</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Unlimited phone and email aliases</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Full-featured password manager</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>$1M in dentity theft insurance (US only)</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Unlimited devices</span></li>
+            <li class="soon"><img src="assets/reskin/paywall/check.svg" alt=""><span>Enroll family in data removal</span><b class="pw-tag">Coming soon</b></li>
+            <li class="soon"><img src="assets/reskin/paywall/check.svg" alt=""><span>Family dashboard with insights</span><b class="pw-tag">Coming soon</b></li>
+            <li class="soon"><img src="assets/reskin/paywall/check.svg" alt=""><span>Breach alerts for family data</span><b class="pw-tag">Coming soon</b></li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var me = document.querySelector('.pg[data-pg="paywall"]'); if (!me) return;
+  var thumb = me.querySelector('.pw-thumb'), opts = me.querySelectorAll('.pw-opt');
+  /* Monthly / Annual: the white chip slides to the chosen option (Figma has only the Annual state and no monthly prices) */
+  function place(anim) {
+    var on = me.querySelector('.pw-opt.on'); if (!on || !on.offsetWidth) return;
+    if (!anim) thumb.style.transition = 'none';
+    thumb.style.left = on.offsetLeft + 'px'; thumb.style.width = on.offsetWidth + 'px';
+    if (!anim) { thumb.offsetWidth; thumb.style.transition = ''; }
+  }
+  opts.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.classList.contains('on')) return;
+      opts.forEach(function (o) { var y = o === b; o.classList.toggle('on', y); o.setAttribute('aria-checked', y ? 'true' : 'false'); });
+      place(true);
+    });
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(false); });
+  addEventListener('resize', function () { place(false); });
+  /* Figma wires only the browser Back here (BACK = reverse DISSOLVE → the shell's RS.back) */
+  var S = RS.settings;
+  RS.hooks['paywall'] = {
+    enter: function () { place(false); },
+    leave: function () { if (S) S.leave(); }
+  };
+  RS.code['paywall'] = ['PW-R', 'Figma 819:59373'];
+})();
+</script>

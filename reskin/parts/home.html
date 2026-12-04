@@ -1,0 +1,271 @@
+<!-- Home (HM-R) · Figma 597:12816 Proto · Home (content 926:34077 → Main 597:12851) / 1086:27581 Home · Collapsed (Main centered, 1140 max) -->
+<style>
+  .pg[data-pg="home"] {
+    /* Figma colors with no shell token, named after their Figma variables */
+    --data-green-name: #00C876;          /* data-types/green-name */
+    --data-skyblue-address: #0067FF;     /* data-types/skyblue-address */
+    --data-rose-email: #E172EB;          /* data-types/rose-email */
+    --data-yellow-phone: #FFD447;        /* data-types/yellow-phone-number */
+    --data-darkblue-family: #003677;     /* data-types/darkblue-family */
+    --identity-cloaked-black-02: #141410;/* identity/cloaked-black-02 (alias avatar) */
+    --hm-hero-bkgd: #000002;             /* hero frame fill (unbound) */
+    --hm-title: #000;                    /* card titles: raw black in Figma */
+    --hm-row-hover: #FAF9F7;             /* same hover tint as the shell's sidebar rows */
+    background: var(--bkgd-01);
+  }
+  .pg[data-pg="home"].on { z-index: 1; }   /* keep Home above hidden pages whose children force visibility:visible */
+  .pg[data-pg="home"].hm-leave { transition: opacity .3s var(--ease-out), visibility 0s .3s; }   /* Exposures card → Data Removal: SMART_ANIMATE .3s ease-out */
+  .pg[data-pg="home"] .hm-main { max-width: 1140px; min-height: 2465px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+
+  /* ── Hero 1043:48873 ── */
+  .pg[data-pg="home"] .hm-hero { position: relative; flex: none; height: 306px; margin-right: 1px; border-radius: 16px; overflow: hidden; background: var(--hm-hero-bkgd); isolation: isolate; }
+  .pg[data-pg="home"] .hm-hero-light { position: absolute; left: 0; top: 0; width: 802px; height: 306px; max-width: none; }
+  .pg[data-pg="home"] .hm-hero-dots { position: absolute; left: 0; top: 0; width: 1099px; height: 306px; max-width: none; pointer-events: none; }
+  .pg[data-pg="home"] .hm-hero-title { position: absolute; left: 28px; top: 31px; width: 358px; font: 400 32px/1.1 var(--serif); letter-spacing: -0.64px; font-variant-numeric: lining-nums; color: var(--bkgd-02); }
+  .pg[data-pg="home"] .hm-hero-btn { position: absolute; left: 32px; top: 235px; height: 42px; padding: 11px 24px 7px; border-radius: 300px; background: var(--bkgd-02); color: var(--hm-title); font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; white-space: nowrap; transition: background .2s var(--ease-out); }
+  .pg[data-pg="home"] .hm-hero-btn:hover { background: var(--bkgd-01); }
+
+  /* ── Cards 597:12853 ── */
+  .pg[data-pg="home"] .hm-cards { display: grid; grid-template-columns: minmax(0, 602fr) minmax(0, 478fr); gap: 20px; align-items: start; }
+  .pg[data-pg="home"] .hm-col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+  .pg[data-pg="home"] .hm-card { display: flex; flex-direction: column; background: var(--bkgd-02); border-radius: 24px; overflow: hidden; }
+  .pg[data-pg="home"] .hm-ct { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--divider); font-weight: 510; font-size: 16px; line-height: 22px; letter-spacing: -0.16px; color: var(--hm-title); }
+  .pg[data-pg="home"] .hm-ct img { width: 24px; height: 24px; }
+  .pg[data-pg="home"] .hm-big { padding: 20px 24px; font-size: 64px; line-height: 1; letter-spacing: -0.64px; color: var(--text-1); }
+  .pg[data-pg="home"] .hm-ell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pg[data-pg="home"] .hm-t { font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; color: var(--text-1); }
+  .pg[data-pg="home"] .hm-s { font-size: 14px; line-height: 1.5; letter-spacing: -0.14px; color: var(--text-2); }
+
+  /* timeline (List Item-progress//vertical timeline) */
+  .pg[data-pg="home"] .hm-tl { padding: 24px 24px 8px; }
+  .pg[data-pg="home"] .hm-tl-i { position: relative; display: flex; align-items: center; gap: 8px; padding: 12px 20px 12px 0; }
+  .pg[data-pg="home"] .hm-tl-ln { position: absolute; left: 19px; width: 2px; height: 32px; background: var(--brand); }
+  .pg[data-pg="home"] .hm-tl-row { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
+  .pg[data-pg="home"] .hm-tl-ic { flex: none; width: 40px; height: 40px; padding: 8px; border-radius: 24px; background: var(--brand); }
+  .pg[data-pg="home"] .hm-tl-ic img, .pg[data-pg="home"] .hm-tl-ic.res img { width: 24px; height: 24px; }
+  .pg[data-pg="home"] .hm-tl-ic.res { padding: 0; background: none; }
+  .pg[data-pg="home"] .hm-tl-ic.res img { width: 40px; height: 40px; }
+  .pg[data-pg="home"] .hm-tl-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+  .pg[data-pg="home"] .hm-tl-tx > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* stat / action rows */
+  .pg[data-pg="home"] .hm-row { display: flex; align-items: center; gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--divider); }
+  .pg[data-pg="home"] .hm-row:last-child { border-bottom: 0; }
+  .pg[data-pg="home"] .hm-stats { border-top: 1px solid var(--divider); }
+  .pg[data-pg="home"] .hm-row .hm-lb { flex: 1; min-width: 0; }
+  .pg[data-pg="home"] .hm-row .hm-v { white-space: nowrap; }
+  .pg[data-pg="home"] .hm-ic40 { flex: none; width: 40px; height: 40px; border-radius: 20px; background: var(--bkgd-01); display: grid; place-items: center; }
+  .pg[data-pg="home"] .hm-ic40 img { width: 24px; height: 24px; }
+  .pg[data-pg="home"] .hm-ic40 img.l { width: 32px; height: 32px; }
+  .pg[data-pg="home"] .hm-btn { flex: none; padding: 8px 16px; border-radius: 24px; background: var(--btn-primary); color: var(--btn-primary-text); font-size: 14px; line-height: 1.2; letter-spacing: -0.28px; white-space: nowrap; text-align: center; transition: opacity .2s var(--ease-out); }
+  .pg[data-pg="home"] .hm-btn:hover { opacity: .8; }
+
+  /* Exposures removed (clickable → Data Removal) */
+  .pg[data-pg="home"] a.hm-card { cursor: pointer; transition: box-shadow .2s var(--ease-out); }
+  .pg[data-pg="home"] a.hm-card:hover { box-shadow: 0 0 0 1px var(--divider); }
+  .pg[data-pg="home"] .hm-exp-c { display: flex; flex-direction: column; gap: 16px; padding: 0 24px 8px; }
+  .pg[data-pg="home"] .hm-bar { display: flex; gap: 2px; height: 12px; border-radius: 8px; overflow: hidden; }
+  .pg[data-pg="home"] .hm-bar i { height: 12px; flex: var(--w) 1 0; min-width: 0; background: var(--c); }
+  .pg[data-pg="home"] .hm-leg { display: flex; align-items: center; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--divider); }
+  .pg[data-pg="home"] .hm-leg:last-child { border-bottom: 0; }
+  .pg[data-pg="home"] .hm-leg i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .pg[data-pg="home"] .hm-leg .hm-t:first-of-type { flex: 1; min-width: 0; }
+
+  /* Recent Activities (Divider/Date + List Item-text/onPage + Button-link) */
+  .pg[data-pg="home"] .hm-date { height: 40px; padding: 24px 20px 8px; font-size: 12px; line-height: 1.3; text-transform: uppercase; color: var(--text-1); text-box: trim-both cap alphabetic; }
+  .pg[data-pg="home"] .hm-li { position: relative; display: flex; align-items: center; gap: 12px; padding: 20px; }
+  .pg[data-pg="home"] .hm-li::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--divider); }
+  .pg[data-pg="home"] .hm-li > img { flex: none; width: 40px; height: 40px; }
+  .pg[data-pg="home"] .hm-li-c { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; white-space: nowrap; }
+  .pg[data-pg="home"] .hm-li-top { display: flex; align-items: flex-start; gap: 16px; font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; color: var(--text-1); }
+  .pg[data-pg="home"] .hm-li-top span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .pg[data-pg="home"] .hm-li-sub { font-size: 14px; line-height: 1.2; letter-spacing: -0.28px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; }
+  .pg[data-pg="home"] .hm-link { display: block; width: 100%; height: 48px; padding: 20px 32px; font-size: 12px; line-height: 1.3; letter-spacing: 0; text-align: center; color: var(--text-1); text-box: trim-both cap alphabetic; }
+  .pg[data-pg="home"] .hm-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Panels (Recent Identities 597:12964 · Major data breaches 597:13107) */
+  .pg[data-pg="home"] .hm-panel { flex: none; background: var(--bkgd-02); border-radius: 24px; overflow: hidden; }
+  .pg[data-pg="home"] .hm-ph { display: flex; align-items: center; justify-content: space-between; padding: 24px 24px 20px; border-bottom: 1px solid var(--divider); }
+  .pg[data-pg="home"] .hm-ph.col { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .pg[data-pg="home"] .hm-h3 { font-weight: 400; font-size: 26px; line-height: 1.2; letter-spacing: 0; color: var(--text-1); white-space: nowrap; }
+  .pg[data-pg="home"] .hm-views { display: flex; align-items: center; gap: 16px; }
+  .pg[data-pg="home"] .hm-vw { position: relative; width: 24px; height: 24px; }
+  .pg[data-pg="home"] .hm-vw i { position: absolute; width: 8px; height: 8px; border: 1.5px solid var(--text-1); }
+  .pg[data-pg="home"] .hm-vw.list { opacity: .5; }
+  .pg[data-pg="home"] .hm-vw.list i { width: 18px; border-color: var(--text-2); }
+
+  .pg[data-pg="home"] .hm-idg { display: grid; grid-template-columns: 40px minmax(0, 176fr) minmax(0, 200fr) minmax(0, 233fr) minmax(0, 148fr) minmax(0, 119fr) 24px; column-gap: 20px; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--divider); }
+  .pg[data-pg="home"] .hm-idg.hd { padding: 8px 20px; font-size: 12px; line-height: 1.3; letter-spacing: 0.48px; text-transform: uppercase; color: var(--text-2); align-items: start; }
+  .pg[data-pg="home"] .hm-idg.hd .n { grid-column: 1 / 3; }
+  .pg[data-pg="home"] .hm-idg.hd .p { grid-column: 6 / 8; }
+  .pg[data-pg="home"] .hm-idg:not(.hd) { transition: background .2s var(--ease-out); }
+  .pg[data-pg="home"] .hm-idg:not(.hd):hover { background: var(--hm-row-hover); }
+  .pg[data-pg="home"] .hm-av { width: 40px; height: 40px; border-radius: 20px; background: var(--identity-cloaked-black-02); display: grid; place-items: center; }
+  .pg[data-pg="home"] .hm-av img { width: 32px; height: 32px; }
+  .pg[data-pg="home"] .hm-idg > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pg[data-pg="home"] .hm-ib { display: grid; place-items: center; border-radius: 50%; transition: background .2s var(--ease-out); }
+  .pg[data-pg="home"] .hm-ib:hover { background: var(--bkgd-01); }
+  .pg[data-pg="home"] .hm-ib img { width: 24px; height: 24px; }
+
+  .pg[data-pg="home"] .hm-brl { display: flex; gap: 48px; padding: 8px 24px 16px; }
+  .pg[data-pg="home"] .hm-brc { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .pg[data-pg="home"] .hm-br { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--divider); }
+  .pg[data-pg="home"] .hm-br:last-child { border-bottom: 0; }
+  .pg[data-pg="home"] .hm-br > img { flex: none; width: 40px; height: 40px; }
+  .pg[data-pg="home"] .hm-br .hm-t { flex: 1; min-width: 0; }
+  .pg[data-pg="home"] .hm-ini { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--black); color: var(--btn-primary-text); display: grid; place-items: center; font-size: 24px; line-height: 1.1; letter-spacing: 0; }
+  .pg[data-pg="home"] .hm-bra { flex: none; display: flex; align-items: center; gap: 16px; }
+  .pg[data-pg="home"] .hm-bra button { width: 16px; height: 16px; border-radius: 4px; transition: background .2s var(--ease-out); }
+  .pg[data-pg="home"] .hm-bra button:hover { background: var(--bkgd-01); }
+  .pg[data-pg="home"] .hm-bra img { width: 16px; height: 16px; }
+</style>
+
+<section class="pg" data-pg="home">
+  <div class="hm-main">
+
+    <!-- Hero 1043:48873: "Orange White Light Illustration 1" (image) + "Particles" (721 vector dots) -->
+    <div class="hm-hero">
+      <img class="hm-hero-light" src="assets/reskin/home/hero-light.png" alt="">
+      <img class="hm-hero-dots" src="assets/reskin/home/hero-particles.svg" alt="">
+      <h1 class="hm-hero-title">Welcome back,<br>Margaret, your private score is 64/100</h1>
+      <button class="hm-hero-btn" type="button">See insights</button>
+    </div>
+
+    <div class="hm-cards">
+      <!-- Left column 597:12854 -->
+      <div class="hm-col">
+        <!-- Card · Actions taken 597:12866 -->
+        <section class="hm-card">
+          <h2 class="hm-ct">Actions taken to protect you</h2>
+          <div class="hm-big">94</div>
+          <div class="hm-tl">
+            <div class="hm-tl-i">
+              <span class="hm-tl-ln" style="bottom:0"></span>
+              <div class="hm-tl-row">
+                <span class="hm-tl-ic"><img src="assets/reskin/home/time.svg" alt=""></span>
+                <div class="hm-tl-tx"><span class="hm-t">Scan complete</span><span class="hm-s">Every broker site checked</span></div>
+              </div>
+            </div>
+            <div class="hm-tl-i">
+              <span class="hm-tl-ln" style="top:0"></span><span class="hm-tl-ln" style="bottom:5px"></span>
+              <div class="hm-tl-row">
+                <span class="hm-tl-ic"><img src="assets/reskin/home/time.svg" alt=""></span>
+                <div class="hm-tl-tx"><span class="hm-t">Removal requests sent</span><span class="hm-s">Every broker has been contacted</span></div>
+              </div>
+            </div>
+            <div class="hm-tl-i">
+              <span class="hm-tl-ln" style="top:0;height:14px"></span>
+              <div class="hm-tl-row">
+                <span class="hm-tl-ic res"><img src="assets/reskin/home/time-results.svg" alt=""></span>
+                <div class="hm-tl-tx"><span class="hm-t">Results</span><span class="hm-s">Records are coming off now</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="hm-stats">
+            <div class="hm-row"><span class="hm-ic40"><img src="assets/reskin/home/data-removal.svg" alt=""></span><span class="hm-t hm-lb">Exposures removed</span><span class="hm-t hm-v">68</span></div>
+            <div class="hm-row"><span class="hm-ic40"><img src="assets/reskin/home/identity.svg" alt=""></span><span class="hm-t hm-lb">Identities created</span><span class="hm-t hm-v">26</span></div>
+            <div class="hm-row"><span class="hm-ic40"><img src="assets/reskin/home/payment-card.svg" alt=""></span><span class="hm-t hm-lb">Virtual cards created</span><button class="hm-btn" type="button">Activate now</button></div>
+          </div>
+        </section>
+
+        <!-- Card · Action items 1043:50331 -->
+        <section class="hm-card">
+          <h2 class="hm-ct">Action Items</h2>
+          <div class="hm-row"><span class="hm-ic40"><img class="l" src="assets/reskin/home/login.svg" alt=""></span><span class="hm-t hm-lb">Import your passwords to Cloaked</span><button class="hm-btn" type="button">Get started</button></div>
+          <div class="hm-row"><span class="hm-ic40"><img class="l" src="assets/reskin/home/guard.svg" alt=""></span><span class="hm-t hm-lb">Set up two-factor authentication</span><button class="hm-btn" type="button">Get started</button></div>
+        </section>
+      </div>
+
+      <!-- Right column 597:12891 -->
+      <div class="hm-col">
+        <!-- Card · Exposures removed 597:12892 — ON_CLICK → 884:37361 Data Removal (SMART_ANIMATE .3s ease-out) -->
+        <a class="hm-card" id="hmExp" href="#data-removal" aria-label="Exposures removed: 68 — open Data Removal">
+          <h2 class="hm-ct">Exposures removed<img src="assets/reskin/home/info.svg" alt=""></h2>
+          <div class="hm-big">68</div>
+          <div class="hm-exp-c">
+            <div class="hm-bar">
+              <i style="--w:201;--c:var(--data-green-name)"></i><i style="--w:86;--c:var(--data-skyblue-address)"></i><i style="--w:80;--c:var(--data-rose-email)"></i><i style="--w:42;--c:var(--data-yellow-phone)"></i><i style="--w:13;--c:var(--data-darkblue-family)"></i>
+            </div>
+            <div>
+              <div class="hm-leg"><i style="--c:var(--data-green-name)"></i><span class="hm-t">Name</span><span class="hm-t">32</span></div>
+              <div class="hm-leg"><i style="--c:var(--data-skyblue-address)"></i><span class="hm-t">Address</span><span class="hm-t">14</span></div>
+              <div class="hm-leg"><i style="--c:var(--data-rose-email)"></i><span class="hm-t">Email</span><span class="hm-t">13</span></div>
+              <div class="hm-leg"><i style="--c:var(--data-yellow-phone)"></i><span class="hm-t">Phone</span><span class="hm-t">7</span></div>
+              <div class="hm-leg"><i style="--c:var(--data-darkblue-family)"></i><span class="hm-t">Family</span><span class="hm-t">2</span></div>
+            </div>
+          </div>
+        </a>
+
+        <!-- Recent Activities 872:28671 -->
+        <section class="hm-card">
+          <h2 class="hm-ct">Recent Activities</h2>
+          <div class="hm-date">Jun 8, 2026</div>
+          <div class="hm-li"><img src="assets/reskin/home/logo-lexilexi.png" alt=""><div class="hm-li-c"><div class="hm-li-top"><span>Lexilexis.com</span><span>3 Removed</span></div><div class="hm-li-sub">Name, email</div></div></div>
+          <div class="hm-date">Jun 3, 2026</div>
+          <div class="hm-li"><img src="assets/reskin/home/logo-twitter.svg" alt=""><div class="hm-li-c"><div class="hm-li-top"><span>Twitter account</span><span>Closed</span></div><div class="hm-li-sub">Unused account</div></div></div>
+          <div class="hm-li"><img src="assets/reskin/home/logo-google.svg" alt=""><div class="hm-li-c"><div class="hm-li-top"><span>Google search result</span><span>removed</span></div><div class="hm-li-sub">name, email, addres</div></div></div>
+          <button class="hm-link" type="button">See details</button>
+        </section>
+      </div>
+    </div>
+
+    <!-- Panel · Recent identities 597:12964 -->
+    <section class="hm-panel">
+      <div class="hm-ph">
+        <h2 class="hm-h3">Recent Identities</h2>
+        <div class="hm-views" aria-hidden="true">
+          <span class="hm-vw"><i style="left:3px;top:3px"></i><i style="left:3px;top:13px"></i><i style="left:13px;top:3px"></i><i style="left:13px;top:13px"></i></span>
+          <span class="hm-vw list"><i style="left:3px;top:3px"></i><i style="left:3px;top:13px"></i></span>
+        </div>
+      </div>
+      <div class="hm-idg hd"><span class="n">Name</span><span>Phone number</span><span>Email address</span><span>Username</span><span class="p">Password</span></div>
+      <div class="hm-idg"><span class="hm-av"><img src="assets/reskin/home/email-brand.svg" alt=""></span><span class="hm-t">(Unnamed)</span><span class="hm-s">—</span><span class="hm-t">naive.tuck.share@myclkd.id</span><span class="hm-s">—</span><span class="hm-s">—</span><button class="hm-ib" type="button" aria-label="More"><img src="assets/reskin/home/more.svg" alt=""></button></div>
+      <div class="hm-idg"><span class="hm-av"><img src="assets/reskin/home/phone-brand.svg" alt=""></span><span class="hm-t">(Unnamed)</span><span class="hm-t">+1 (470) 485-1053</span><span class="hm-s">—</span><span class="hm-s">—</span><span class="hm-s">—</span><button class="hm-ib" type="button" aria-label="More"><img src="assets/reskin/home/more.svg" alt=""></button></div>
+      <div class="hm-idg"><span class="hm-av"><img src="assets/reskin/home/email-brand.svg" alt=""></span><span class="hm-t">(Unnamed)</span><span class="hm-t">+1 (470) 394-0863</span><span class="hm-t">piano.chop.camp@myclkd.id</span><span class="hm-s">—</span><span class="hm-s">—</span><button class="hm-ib" type="button" aria-label="More"><img src="assets/reskin/home/more.svg" alt=""></button></div>
+      <div class="hm-idg"><span class="hm-av"><img src="assets/reskin/home/email-brand.svg" alt=""></span><span class="hm-t">me</span><span class="hm-t">+1 (615) 703-0639</span><span class="hm-t">bride.value.elder@myclkd.id</span><span class="hm-s">—</span><span class="hm-s">—</span><button class="hm-ib" type="button" aria-label="More"><img src="assets/reskin/home/more.svg" alt=""></button></div>
+    </section>
+
+    <!-- Panel · Major data breaches 597:13107 -->
+    <section class="hm-panel">
+      <div class="hm-ph col">
+        <h2 class="hm-h3">Major data breaches</h2>
+        <p class="hm-s">These companies have had major data breaches. If you have an account with one, create a new identity and use it to update your login there.</p>
+      </div>
+      <div class="hm-brl">
+        <div class="hm-brc">
+          <div class="hm-br"><img src="assets/reskin/home/logo-lastpass.svg" alt=""><span class="hm-t hm-ell">LastPass</span><span class="hm-bra"><button type="button" aria-label="Create identity"><img src="assets/reskin/home/add.svg" alt=""></button><button type="button" aria-label="Menu"><img src="assets/reskin/home/menu.svg" alt=""></button></span></div>
+          <div class="hm-br"><img src="assets/reskin/home/logo-boa.svg" alt=""><span class="hm-t hm-ell">Bank of America</span><span class="hm-bra"><button type="button" aria-label="Create identity"><img src="assets/reskin/home/add.svg" alt=""></button><button type="button" aria-label="Menu"><img src="assets/reskin/home/menu.svg" alt=""></button></span></div>
+          <div class="hm-br"><span class="hm-ini">2</span><span class="hm-t hm-ell">23andMe</span><span class="hm-bra"><button type="button" aria-label="Create identity"><img src="assets/reskin/home/add.svg" alt=""></button><button type="button" aria-label="Menu"><img src="assets/reskin/home/menu.svg" alt=""></button></span></div>
+          <div class="hm-br"><span class="hm-ini">L</span><span class="hm-t hm-ell">loanDepot</span><span class="hm-bra"><button type="button" aria-label="Create identity"><img src="assets/reskin/home/add.svg" alt=""></button><button type="button" aria-label="Menu"><img src="assets/reskin/home/menu.svg" alt=""></button></span></div>
+          <div class="hm-br"><span class="hm-ini">U</span><span class="hm-t hm-ell">United Healthcare</span><span class="hm-bra"><button type="button" aria-label="Create identity"><img src="assets/reskin/home/add.svg" alt=""></button><button type="button" aria-label="Menu"><img src="assets/reskin/home/menu.svg" alt=""></button></span></div>
+        </div>
+        <div class="hm-brc">
+          <div class="hm-br"><img src="assets/reskin/home/logo-duolingo.svg" alt=""><span class="hm-t hm-ell">Duolingo</span><span class="hm-bra"><button type="button" aria-label="Create identity"><img src="assets/reskin/home/add.svg" alt=""></button><button type="button" aria-label="Menu"><img src="assets/reskin/home/menu.svg" alt=""></button></span></div>
+          <div class="hm-br"><img src="assets/reskin/home/logo-trello.svg" alt=""><span class="hm-t hm-ell">Trello</span><span class="hm-bra"><button type="button" aria-label="Create identity"><img src="assets/reskin/home/add.svg" alt=""></button><button type="button" aria-label="Menu"><img src="assets/reskin/home/menu.svg" alt=""></button></span></div>
+          <div class="hm-br"><span class="hm-ini">C</span><span class="hm-t hm-ell">CareSource</span><span class="hm-bra"><button type="button" aria-label="Create identity"><img src="assets/reskin/home/add.svg" alt=""></button><button type="button" aria-label="Menu"><img src="assets/reskin/home/menu.svg" alt=""></button></span></div>
+          <div class="hm-br"><img src="assets/reskin/home/logo-tmobile.svg" alt=""><span class="hm-t hm-ell">T-mobile</span><span class="hm-bra"><button type="button" aria-label="Create identity"><img src="assets/reskin/home/add.svg" alt=""></button><button type="button" aria-label="Menu"><img src="assets/reskin/home/menu.svg" alt=""></button></span></div>
+          <div class="hm-br"><span class="hm-ini">U</span><span class="hm-t hm-ell">U-Haul</span><span class="hm-bra"><button type="button" aria-label="Create identity"><img src="assets/reskin/home/add.svg" alt=""></button><button type="button" aria-label="Menu"><img src="assets/reskin/home/menu.svg" alt=""></button></span></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</section>
+
+<script>
+(function () {
+  var pg = document.querySelector('.pg[data-pg="home"]');
+  var t = null;
+  RS.code['home'] = ['HM-R', 'Figma 597:12816'];
+  RS.hooks['home'] = {
+    enter: function () { clearTimeout(t); pg.classList.remove('hm-leave'); },
+    leave: function () { t = setTimeout(function () { pg.classList.remove('hm-leave'); }, 320); }
+  };
+  /* Card · Exposures removed → Data Removal (Figma: ON_CLICK NAVIGATE 884:37361, SMART_ANIMATE .3s ease-out) */
+  document.getElementById('hmExp').addEventListener('click', function (e) {
+    e.preventDefault();
+    pg.classList.add('hm-leave');
+    RS.go('data-removal');
+  });
+})();
+</script>

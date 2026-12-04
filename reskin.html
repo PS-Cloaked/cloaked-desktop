@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloaked · Desktop Reskin</title>
+<!--
+  Christine Exploration · Cloaked desktop · Reskin as an HTML prototype (4 Dec 2026).
+  Figma "Dashboard" Sq0rZegrRxUs7cweeeukK0 · section "Cloaked desktop · Reskin" 637:19637 (17 Proto frames).
+  One file: the shell (browser bar 935:25358 · sidebar "Sidebar / Desktop" 926:32667, expanded 372 / collapsed 81) and the
+  pages, each a <section class="pg" data-pg="…">. Built from reskin/reskin.src.html + reskin/parts/*.html by reskin/build.py.
+  Motion is the Figma prototype's: page to page DISSOLVE .2s ease-out · sidebar collapse SMART_ANIMATE .35s ease-in-out ·
+  Cloaked Pay MOVE_IN from the bottom .6s cubic-bezier(.65,0,.35,1).
+-->
+<style>
+  @font-face { font-family: 'Simula'; src: url('assets/fonts/Simula-Book.otf') format('opentype'); font-weight: 400; font-display: swap; }
+  /* Cloaked Design System 4.5 tokens, by role (Figma variables as named in the file) */
+  :root {
+    --bkgd-01: #F3F1ED;            /* global/background/bkgd_01 */
+    --bkgd-02: #FFFFFF;            /* global/background/bkgd_02 */
+    --bkgd-dark: #1B1B18;          /* global/background/bkgd_02 (dark) — the active nav chip */
+    --text-1: #141410;             /* global/text/primary */
+    --text-2: #84827E;             /* global/text/secondary */
+    --text-1-dk: #F3F1ED;
+    --divider: rgba(11,11,10,.15); /* divider/divider */
+    --btn-primary: #0B0B0A;        /* button/primary/container */
+    --btn-primary-text: #FFFFFF;   /* button/primary/text */
+    --brand: #FF550C;              /* Cloaked Brand */
+    --black: #0B0B0A;
+    --identity-blue-01: #96D3E9; --identity-blue-02: #1A4459;
+    --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', 'Helvetica Neue', Arial, sans-serif;
+    --serif: 'New York', ui-serif, 'Simula', Georgia, 'Times New Roman', serif;
+    --bar-h: 84px;                 /* the browser bar */
+    --sb-w: 372px;                 /* sidebar, expanded */
+    --sb-w-c: 81px;                /* sidebar, collapsed */
+    --ease-io: cubic-bezier(.42,0,.58,1);
+    --ease-out: cubic-bezier(0,0,.58,1);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { background: var(--bkgd-01); color: var(--text-1); font: 400 16px/1.5 var(--sans); letter-spacing: -0.16px; -webkit-font-smoothing: antialiased; min-width: 1280px; overflow: hidden; }
+  button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; cursor: pointer; text-align: inherit; }
+  a { color: inherit; text-decoration: none; }
+  img, svg { display: block; }
+
+  /* ── Browser bar (935:25358): tabs 40 + toolbar 44 ── */
+  .bb { position: fixed; left: 0; top: 0; right: 0; height: var(--bar-h); z-index: 50; background: var(--bkgd-01); }
+  .bb-tabs { height: 40px; display: flex; align-items: flex-end; gap: 20px; padding-left: 16px; overflow: hidden; }
+  .bb-win { width: 52px; height: 22px; flex: none; }
+  .bb-tab { width: 240px; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 10px 10px 0 0; background: var(--bkgd-02); font-size: 14px; line-height: 1.5; letter-spacing: -0.14px; }
+  .bb-tab .fav { width: 16px; height: 16px; display: grid; place-items: center; }
+  .bb-tool { height: 44px; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: var(--bkgd-02); border-bottom: 1px solid var(--divider); }
+  .bb-nav { display: flex; align-items: center; gap: 16px; }
+  .bb-nav svg { width: 20px; height: 20px; }
+  .bb-omni { flex: 1; height: 32px; display: flex; align-items: center; padding: 0 16px; border-radius: 16px; background: var(--bkgd-01); font-size: 14px; line-height: 1.5; letter-spacing: -0.14px; white-space: nowrap; }
+
+  /* ── App: sidebar + main, under the browser bar ── */
+  .app { position: fixed; left: 0; right: 0; top: var(--bar-h); bottom: 0; display: flex; }
+  .sb { position: relative; z-index: 10; flex: none; width: var(--sb-w); height: 100%; background: var(--bkgd-02); border-right: 1px solid var(--divider);
+        display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; transition: width .35s var(--ease-io); }
+  html.sb-c .sb { width: var(--sb-w-c); }
+  .sb-top { height: 121px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid var(--divider); position: relative; }
+  .sb-brand { display: flex; align-items: center; gap: 16px; transition: opacity .25s var(--ease-io); }
+  .sb-brand .mk { width: 24px; height: 24px; display: grid; place-items: center; }
+  .sb-brand .mk svg { width: 21.6px; height: 15.6px; }
+  .sb-brand .wm { width: 71.5px; height: 16.1px; }
+  .sb-tog { position: absolute; right: 20px; top: 40px; width: 40px; height: 40px; border-radius: 50%; transition: right .35s var(--ease-io); }
+  .sb-tog svg { width: 40px; height: 40px; }
+  .sb-tog .ex { display: none; }
+  html.sb-c .sb-tog { right: 20px; }
+  html.sb-c .sb-tog .co { display: none; }
+  html.sb-c .sb-tog .ex { display: block; }
+  html.sb-c .sb-brand { opacity: 0; pointer-events: none; }
+  .sb-row { height: 80px; flex: none; display: flex; align-items: center; gap: 8px; padding: 20px; border-bottom: 1px solid var(--divider); background: var(--bkgd-02); white-space: nowrap; width: 100%; text-align: left; }
+  .sb-row:hover { background: #FAF9F7; }
+  .sb-row .chip { width: 40px; height: 40px; flex: none; border-radius: 20px; background: var(--bkgd-01); color: var(--text-1); display: grid; place-items: center; transition: background .2s var(--ease-io), color .2s var(--ease-io); }
+  .sb-row .chip svg { width: 24px; height: 24px; }
+  .sb-row .chip svg.pay { width: 16.5px; height: 16.5px; }
+  .sb-row .lb { flex: 1; min-width: 0; transition: opacity .25s var(--ease-io); }
+  .sb-row .ct { transition: opacity .25s var(--ease-io); }
+  .sb-row.nolink { cursor: default; }
+  .sb-row.nolink:hover { background: var(--bkgd-02); }
+  .sb-row .chip .cut { stroke: var(--bkgd-01); }
+  .sb-row.on .chip .cut { stroke: var(--bkgd-dark); }
+  .sb-row.on .chip { background: var(--bkgd-dark); color: var(--text-1-dk); }
+  .sb-row.on .lb { font-weight: 510; line-height: 1.4; }
+  .sb-row .av { width: 40px; height: 40px; flex: none; }
+  html.sb-c .sb-row .lb, html.sb-c .sb-row .ct { opacity: 0; }
+  html.sb-c .sb-row { border-bottom-color: transparent; }   /* collapsed: no lines between the icons (Figma 1086:29281) */
+  .sb-acts { flex: none; padding: 20px; display: flex; gap: 8px; }
+  .sb-acts .bt { flex: 1; height: 40px; display: flex; align-items: center; justify-content: center; padding: 0 16px; border-radius: 32px; font-size: 14px; line-height: 1.2; letter-spacing: -0.28px; white-space: nowrap; transition: opacity .2s var(--ease-io); }
+  .sb-acts .bt.pri { background: var(--btn-primary); color: var(--btn-primary-text); }
+  .sb-acts .bt.sec { border: 1px solid var(--divider); }
+  .sb-acts-c { display: none; flex-direction: column; align-items: center; gap: 20px; padding: 20px 0 20px; }
+  .sb-acts-c button { width: 40px; height: 40px; }
+  html.sb-c .sb-acts { display: none; }
+  html.sb-c .sb-acts-c { display: flex; }
+
+  /* ── Main: one page at a time; pages dissolve in (DISSOLVE .2s ease-out) ── */
+  .main { position: relative; flex: 1; min-width: 0; height: 100%; }
+  .pg { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; opacity: 0; visibility: hidden; transition: opacity .2s var(--ease-out), visibility 0s .2s; }
+  .pg.on { opacity: 1; visibility: visible; transition: opacity .2s var(--ease-out), visibility 0s; }
+  .pg:not(.on) { pointer-events: none; }   /* a page on its way out never takes a click */
+  /* pages that sit over everything (Cloaked Pay, Paywall) */
+  .ov { position: fixed; left: 0; right: 0; top: var(--bar-h); bottom: 0; z-index: 30; overflow-y: auto; }
+  /* settings pages (Account, Subscription) keep the sidebar collapsed */
+
+  /* debug label (D) */
+  .dbg { position: fixed; right: 12px; bottom: 12px; z-index: 99; padding: 6px 10px; border-radius: 8px; background: rgba(20,20,16,.92); color: #f3f1ed; font: 11px/1.4 ui-monospace, Menlo, monospace; }
+  .dbg b { color: #7fe3b5; font-weight: 600; margin-right: 6px; }
+</style>
+<!-- part: home.html -->
+<style>
+  .pg[data-pg="home"] {
+    /* Figma colors with no shell token, named after their Figma variables */
+    --data-green-name: #00C876;          /* data-types/green-name */
+    --data-skyblue-address: #0067FF;     /* data-types/skyblue-address */
+    --data-rose-email: #E172EB;          /* data-types/rose-email */
+    --data-yellow-phone: #FFD447;        /* data-types/yellow-phone-number */
+    --data-darkblue-family: #003677;     /* data-types/darkblue-family */
+    --identity-cloaked-black-02: #141410;/* identity/cloaked-black-02 (alias avatar) */
+    --hm-hero-bkgd: #000002;             /* hero frame fill (unbound) */
+    --hm-title: #000;                    /* card titles: raw black in Figma */
+    --hm-row-hover: #FAF9F7;             /* same hover tint as the shell's sidebar rows */
+    background: var(--bkgd-01);
+  }
+  .pg[data-pg="home"].on { z-index: 1; }   /* keep Home above hidden pages whose children force visibility:visible */
+  .pg[data-pg="home"].hm-leave { transition: opacity .3s var(--ease-out), visibility 0s .3s; }   /* Exposures card → Data Removal: SMART_ANIMATE .3s ease-out */
+  .pg[data-pg="home"] .hm-main { max-width: 1140px; min-height: 2465px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+
+  /* ── Hero 1043:48873 ── */
+  .pg[data-pg="home"] .hm-hero { position: relative; flex: none; height: 306px; margin-right: 1px; border-radius: 16px; overflow: hidden; background: var(--hm-hero-bkgd); isolation: isolate; }
+  .pg[data-pg="home"] .hm-hero-light { position: absolute; left: 0; top: 0; width: 802px; height: 306px; max-width: none; }
+  .pg[data-pg="home"] .hm-hero-dots { position: absolute; left: 0; top: 0; width: 1099px; height: 306px; max-width: none; pointer-events: none; }
+  .pg[data-pg="home"] .hm-hero-title { position: absolute; left: 28px; top: 31px; width: 358px; font: 400 32px/1.1 var(--serif); letter-spacing: -0.64px; font-variant-numeric: lining-nums; color: var(--bkgd-02); }
+  .pg[data-pg="home"] .hm-hero-btn { position: absolute; left: 32px; top: 235px; height: 42px; padding: 11px 24px 7px; border-radius: 300px; background: var(--bkgd-02); color: var(--hm-title); font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; white-space: nowrap; transition: background .2s var(--ease-out); }
+  .pg[data-pg="home"] .hm-hero-btn:hover { background: var(--bkgd-01); }
+
+  /* ── Cards 597:12853 ── */
+  .pg[data-pg="home"] .hm-cards { display: grid; grid-template-columns: minmax(0, 602fr) minmax(0, 478fr); gap: 20px; align-items: start; }
+  .pg[data-pg="home"] .hm-col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+  .pg[data-pg="home"] .hm-card { display: flex; flex-direction: column; background: var(--bkgd-02); border-radius: 24px; overflow: hidden; }
+  .pg[data-pg="home"] .hm-ct { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--divider); font-weight: 510; font-size: 16px; line-height: 22px; letter-spacing: -0.16px; color: var(--hm-title); }
+  .pg[data-pg="home"] .hm-ct img { width: 24px; height: 24px; }
+  .pg[data-pg="home"] .hm-big { padding: 20px 24px; font-size: 64px; line-height: 1; letter-spacing: -0.64px; color: var(--text-1); }
+  .pg[data-pg="home"] .hm-ell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pg[data-pg="home"] .hm-t { font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; color: var(--text-1); }
+  .pg[data-pg="home"] .hm-s { font-size: 14px; line-height: 1.5; letter-spacing: -0.14px; color: var(--text-2); }
+
+  /* timeline (List Item-progress//vertical timeline) */
+  .pg[data-pg="home"] .hm-tl { padding: 24px 24px 8px; }
+  .pg[data-pg="home"] .hm-tl-i { position: relative; display: flex; align-items: center; gap: 8px; padding: 12px 20px 12px 0; }
+  .pg[data-pg="home"] .hm-tl-ln { position: absolute; left: 19px; width: 2px; height: 32px; background: var(--brand); }
+  .pg[data-pg="home"] .hm-tl-row { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
+  .pg[data-pg="home"] .hm-tl-ic { flex: none; width: 40px; height: 40px; padding: 8px; border-radius: 24px; background: var(--brand); }
+  .pg[data-pg="home"] .hm-tl-ic img, .pg[data-pg="home"] .hm-tl-ic.res img { width: 24px; height: 24px; }
+  .pg[data-pg="home"] .hm-tl-ic.res { padding: 0; background: none; }
+  .pg[data-pg="home"] .hm-tl-ic.res img { width: 40px; height: 40px; }
+  .pg[data-pg="home"] .hm-tl-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+  .pg[data-pg="home"] .hm-tl-tx > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* stat / action rows */
+  .pg[data-pg="home"] .hm-row { display: flex; align-items: center; gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--divider); }
+  .pg[data-pg="home"] .hm-row:last-child { border-bottom: 0; }
+  .pg[data-pg="home"] .hm-stats { border-top: 1px solid var(--divider); }
+  .pg[data-pg="home"] .hm-row .hm-lb { flex: 1; min-width: 0; }
+  .pg[data-pg="home"] .hm-row .hm-v { white-space: nowrap; }
+  .pg[data-pg="home"] .hm-ic40 { flex: none; width: 40px; height: 40px; border-radius: 20px; background: var(--bkgd-01); display: grid; place-items: center; }
+  .pg[data-pg="home"] .hm-ic40 img { width: 24px; height: 24px; }
+  .pg[data-pg="home"] .hm-ic40 img.l { width: 32px; height: 32px; }
+  .pg[data-pg="home"] .hm-btn { flex: none; padding: 8px 16px; border-radius: 24px; background: var(--btn-primary); color: var(--btn-primary-text); font-size: 14px; line-height: 1.2; letter-spacing: -0.28px; white-space: nowrap; text-align: center; transition: opacity .2s var(--ease-out); }
+  .pg[data-pg="home"] .hm-btn:hover { opacity: .8; }
+
+  /* Exposures removed (clickable → Data Removal) */
+  .pg[data-pg="home"] a.hm-card { cursor: pointer; transition: box-shadow .2s var(--ease-out); }
+  .pg[data-pg="home"] a.hm-card:hover { box-shadow: 0 0 0 1px var(--divider); }
+  .pg[data-pg="home"] .hm-exp-c { display: flex; flex-direction: column; gap: 16px; padding: 0 24px 8px; }
+  .pg[data-pg="home"] .hm-bar { display: flex; gap: 2px; height: 12px; border-radius: 8px; overflow: hidden; }
+  .pg[data-pg="home"] .hm-bar i { height: 12px; flex: var(--w) 1 0; min-width: 0; background: var(--c); }
+  .pg[data-pg="home"] .hm-leg { display: flex; align-items: center; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--divider); }
+  .pg[data-pg="home"] .hm-leg:last-child { border-bottom: 0; }
+  .pg[data-pg="home"] .hm-leg i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .pg[data-pg="home"] .hm-leg .hm-t:first-of-type { flex: 1; min-width: 0; }
+
+  /* Recent Activities (Divider/Date + List Item-text/onPage + Button-link) */
+  .pg[data-pg="home"] .hm-date { height: 40px; padding: 24px 20px 8px; font-size: 12px; line-height: 1.3; text-transform: uppercase; color: var(--text-1); text-box: trim-both cap alphabetic; }
+  .pg[data-pg="home"] .hm-li { position: relative; display: flex; align-items: center; gap: 12px; padding: 20px; }
+  .pg[data-pg="home"] .hm-li::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--divider); }
+  .pg[data-pg="home"] .hm-li > img { flex: none; width: 40px; height: 40px; }
+  .pg[data-pg="home"] .hm-li-c { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; white-space: nowrap; }
+  .pg[data-pg="home"] .hm-li-top { display: flex; align-items: flex-start; gap: 16px; font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; color: var(--text-1); }
+  .pg[data-pg="home"] .hm-li-top span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .pg[data-pg="home"] .hm-li-sub { font-size: 14px; line-height: 1.2; letter-spacing: -0.28px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; }
+  .pg[data-pg="home"] .hm-link { display: block; width: 100%; height: 48px; padding: 20px 32px; font-size: 12px; line-height: 1.3; letter-spacing: 0; text-align: center; color: var(--text-1); text-box: trim-both cap alphabetic; }
+  .pg[data-pg="home"] .hm-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Panels (Recent Identities 597:12964 · Major data breaches 597:13107) */
+  .pg[data-pg="home"] .hm-panel { flex: none; background: var(--bkgd-02); border-radius: 24px; overflow: hidden; }
+  .pg[data-pg="home"] .hm-ph { display: flex; align-items: center; justify-content: space-between; padding: 24px 24px 20px; border-bottom: 1px solid var(--divider); }
+  .pg[data-pg="home"] .hm-ph.col { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .pg[data-pg="home"] .hm-h3 { font-weight: 400; font-size: 26px; line-height: 1.2; letter-spacing: 0; color: var(--text-1); white-space: nowrap; }
+  .pg[data-pg="home"] .hm-views { display: flex; align-items: center; gap: 16px; }
+  .pg[data-pg="home"] .hm-vw { position: relative; width: 24px; height: 24px; }
+  .pg[data-pg="home"] .hm-vw i { position: absolute; width: 8px; height: 8px; border: 1.5px solid var(--text-1); }
+  .pg[data-pg="home"] .hm-vw.list { opacity: .5; }
+  .pg[data-pg="home"] .hm-vw.list i { width: 18px; border-color: var(--text-2); }
+
+  .pg[data-pg="home"] .hm-idg { display: grid; grid-template-columns: 40px minmax(0, 176fr) minmax(0, 200fr) minmax(0, 233fr) minmax(0, 148fr) minmax(0, 119fr) 24px; column-gap: 20px; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--divider); }
+  .pg[data-pg="home"] .hm-idg.hd { padding: 8px 20px; font-size: 12px; line-height: 1.3; letter-spacing: 0.48px; text-transform: uppercase; color: var(--text-2); align-items: start; }
+  .pg[data-pg="home"] .hm-idg.hd .n { grid-column: 1 / 3; }
+  .pg[data-pg="home"] .hm-idg.hd .p { grid-column: 6 / 8; }
+  .pg[data-pg="home"] .hm-idg:not(.hd) { transition: background .2s var(--ease-out); }
+  .pg[data-pg="home"] .hm-idg:not(.hd):hover { background: var(--hm-row-hover); }
+  .pg[data-pg="home"] .hm-av { width: 40px; height: 40px; border-radius: 20px; background: var(--identity-cloaked-black-02); display: grid; place-items: center; }
+  .pg[data-pg="home"] .hm-av img { width: 32px; height: 32px; }
+  .pg[data-pg="home"] .hm-idg > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pg[data-pg="home"] .hm-ib { display: grid; place-items: center; border-radius: 50%; transition: background .2s var(--ease-out); }
+  .pg[data-pg="home"] .hm-ib:hover { background: var(--bkgd-01); }
+  .pg[data-pg="home"] .hm-ib img { width: 24px; height: 24px; }
+
+  .pg[data-pg="home"] .hm-brl { display: flex; gap: 48px; padding: 8px 24px 16px; }
+  .pg[data-pg="home"] .hm-brc { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .pg[data-pg="home"] .hm-br { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--divider); }
+  .pg[data-pg="home"] .hm-br:last-child { border-bottom: 0; }
+  .pg[data-pg="home"] .hm-br > img { flex: none; width: 40px; height: 40px; }
+  .pg[data-pg="home"] .hm-br .hm-t { flex: 1; min-width: 0; }
+  .pg[data-pg="home"] .hm-ini { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--black); color: var(--btn-primary-text); display: grid; place-items: center; font-size: 24px; line-height: 1.1; letter-spacing: 0; }
+  .pg[data-pg="home"] .hm-bra { flex: none; display: flex; align-items: center; gap: 16px; }
+  .pg[data-pg="home"] .hm-bra button { width: 16px; height: 16px; border-radius: 4px; transition: background .2s var(--ease-out); }
+  .pg[data-pg="home"] .hm-bra button:hover { background: var(--bkgd-01); }
+  .pg[data-pg="home"] .hm-bra img { width: 16px; height: 16px; }
+</style>
+<!-- part: data-removal.html -->
+<style>
+/* ── Data Removal (Figma 884:37361 expanded · 1086:28886 collapsed) ──
+   Content frame 926:34078: "Panel · Data brokers" (fluid, content 705 wide, centred) + right column 394 wide.
+   The whole content frame scrolls vertically (Figma overflow VERTICAL), so the page scrolls as one. */
+.pg[data-pg="data-removal"] {
+  --label-container: var(--bkgd-01);   /* label/container */
+  --label-content: var(--black);       /* label/content */
+  --graph-background: var(--bkgd-01);  /* graph/background */
+  --graph-divider: #E0DDD6;            /* graph/divider */
+  --status-success-solid: #008924;     /* status/success-solid */
+  --data-green-name: #00C876;          /* data-types/green-name */
+  --data-skyblue-address: #0067FF;     /* data-types/skyblue-address */
+  --data-rose-email: #E172EB;          /* data-types/rose-email */
+  --data-yellow-phone: #FFD447;        /* data-types/yellow-phone-number */
+  --data-darkblue-family: #003677;     /* data-types/darkblue-family */
+  --dr-hover: color-mix(in srgb, var(--bkgd-01) 55%, transparent);
+  background: var(--bkgd-02);
+  color: var(--text-1);
+}
+.pg[data-pg="data-removal"] .dr { display: flex; align-items: flex-start; min-height: 100%; }
+
+/* type (Figma text styles) */
+.pg[data-pg="data-removal"] .t-h2 { font-size: 32px; line-height: 1.15; letter-spacing: 0; font-weight: 400; }      /* Desktop/H2 */
+.pg[data-pg="data-removal"] .t-h3 { font-size: 26px; line-height: 1.2; letter-spacing: 0; font-weight: 400; }       /* Desktop/H3 */
+.pg[data-pg="data-removal"] .t-body { font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; }                 /* Desktop/Body */
+.pg[data-pg="data-removal"] .t-bsm { font-size: 14px; line-height: 1.5; letter-spacing: -0.14px; }                  /* Desktop/Body Small */
+.pg[data-pg="data-removal"] .t-btn { font-size: 14px; line-height: 1.2; letter-spacing: -0.28px; }                  /* Body Small */
+.pg[data-pg="data-removal"] .t-lbl { font-size: 12px; line-height: 1.3; letter-spacing: 0.48px; text-transform: uppercase; color: var(--text-2); } /* Desktop/Label */
+.pg[data-pg="data-removal"] .t-2 { color: var(--text-2); }
+
+/* shared bits */
+.pg[data-pg="data-removal"] .ic16 { width: 16px; height: 16px; flex: none; color: var(--text-1); }
+.pg[data-pg="data-removal"] .btn2 { height: 32px; flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; border: 1px solid var(--divider); border-radius: 100px; white-space: nowrap; transition: background .2s var(--ease-io); }
+.pg[data-pg="data-removal"] .btn2:hover { background: var(--bkgd-01); }
+
+/* ── Panel · Data brokers (884:37368): padding 40/20/48, gap 16, divider on the right, fixed 1238 tall ── */
+.pg[data-pg="data-removal"] .brk { flex: 1 1 auto; min-width: 0; height: 1238px; padding: 40px 20px 48px; border-right: 1px solid var(--divider); }
+.pg[data-pg="data-removal"] .brk-in { width: 100%; max-width: 705px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.pg[data-pg="data-removal"] .brk-hd { display: flex; align-items: center; justify-content: space-between; height: 37px; white-space: nowrap; }
+.pg[data-pg="data-removal"] .dd { height: 28px; display: inline-flex; align-items: center; gap: 4px; padding: 0 12px 0 16px; border-radius: 24px; background: var(--label-container); font-size: 12px; line-height: 1.3; letter-spacing: 0; text-transform: uppercase; white-space: nowrap; transition: background .2s var(--ease-io); }
+.pg[data-pg="data-removal"] .dd:hover { background: color-mix(in srgb, var(--label-container) 82%, var(--black)); }
+.pg[data-pg="data-removal"] .dd svg { width: 12px; height: 12px; }
+.pg[data-pg="data-removal"] .sec-hd { display: flex; align-items: center; justify-content: space-between; padding: 40px 0 32px; border-bottom: 1px solid var(--divider); white-space: nowrap; }
+.pg[data-pg="data-removal"] .row { position: relative; width: 100%; display: flex; align-items: center; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--divider); text-align: left; }
+.pg[data-pg="data-removal"] .row::before { content: ''; position: absolute; inset: 0 -12px; border-radius: 0; background: var(--dr-hover); opacity: 0; transition: opacity .2s var(--ease-io); pointer-events: none; }
+.pg[data-pg="data-removal"] .row:hover::before { opacity: 1; }
+.pg[data-pg="data-removal"] .row > * { position: relative; }
+.pg[data-pg="data-removal"] .logo { width: 40px; height: 40px; flex: none; overflow: hidden; }
+.pg[data-pg="data-removal"] .logo img { width: 40px; height: 40px; }
+.pg[data-pg="data-removal"] .row .tx { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
+.pg[data-pg="data-removal"] .prog { width: 112px; height: 4px; flex: none; border-radius: 2px; overflow: hidden; background: var(--graph-background); }
+.pg[data-pg="data-removal"] .prog i { display: block; height: 100%; background: var(--status-success-solid); }
+.pg[data-pg="data-removal"] .row .of { flex: none; white-space: nowrap; }
+
+/* ── Right column (884:37793): 394 wide, cards stacked, 80 bottom padding ── */
+.pg[data-pg="data-removal"] .side { flex: none; width: 394px; padding-bottom: 80px; }
+.pg[data-pg="data-removal"] .card { background: var(--bkgd-02); }
+.pg[data-pg="data-removal"] .card.bd { border-bottom: 1px solid var(--divider); }
+
+/* Data removal (884:37794) — 280 tall */
+.pg[data-pg="data-removal"] .c-dr { height: 280px; padding: 40px 20px 0; }
+.pg[data-pg="data-removal"] .c-hd { width: 352px; height: 31px; display: flex; align-items: center; justify-content: space-between; white-space: nowrap; }
+.pg[data-pg="data-removal"] .tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 24px; background: var(--label-container); color: var(--label-content); font-size: 14px; line-height: 1.2; letter-spacing: -0.28px; white-space: nowrap; }
+.pg[data-pg="data-removal"] .tag .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--status-success-solid); flex: none; }
+.pg[data-pg="data-removal"] .big { margin-top: 32px; height: 64px; font-size: 64px; line-height: 1; letter-spacing: -0.64px; white-space: nowrap; }  /* Desktop/Display 2 */
+.pg[data-pg="data-removal"] .big + .t-bsm { margin-top: 4px; }
+.pg[data-pg="data-removal"] .scan { width: 354px; margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+.pg[data-pg="data-removal"] .ticks { height: 16px; display: flex; align-items: center; justify-content: space-between; }
+.pg[data-pg="data-removal"] .ticks i { width: 2px; height: 10px; border-radius: 1px; background: var(--graph-divider); flex: none; }
+.pg[data-pg="data-removal"] .ticks i.now { height: 16px; background: var(--brand); }
+.pg[data-pg="data-removal"] .lbl-row { display: flex; justify-content: space-between; white-space: nowrap; }
+
+/* All-time removals (884:37854) — 482 tall */
+.pg[data-pg="data-removal"] .c-all { height: 482px; padding: 40px 20px 0; }
+.pg[data-pg="data-removal"] .c-all h3, .pg[data-pg="data-removal"] .c-faq h3 { height: 31px; white-space: nowrap; }
+.pg[data-pg="data-removal"] .legend { width: 352px; margin-top: 32px; display: flex; flex-direction: column; gap: 2px; }
+.pg[data-pg="data-removal"] .lg { display: flex; align-items: center; gap: 16px; height: 24px; }
+.pg[data-pg="data-removal"] .lg .k { width: 80px; flex: none; }
+.pg[data-pg="data-removal"] .lg .tr { flex: 1 1 0; min-width: 0; height: 4px; display: flex; }
+.pg[data-pg="data-removal"] .lg .tr i { height: 4px; flex: none; }
+.pg[data-pg="data-removal"] .lg .v { width: 32px; flex: none; text-align: right; }
+.pg[data-pg="data-removal"] .plot { display: block; width: 352px; height: 140px; margin: 55px 0 0 1px; overflow: hidden; }
+.pg[data-pg="data-removal"] .plot .gl { fill: var(--graph-divider); }
+.pg[data-pg="data-removal"] .plot path { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pg[data-pg="data-removal"] .x-axis { width: 352px; margin: 20px 0 0 1px; }
+.pg[data-pg="data-removal"] .s-name { stroke: var(--data-green-name); background: var(--data-green-name); }
+.pg[data-pg="data-removal"] .s-addr { stroke: var(--data-skyblue-address); background: var(--data-skyblue-address); }
+.pg[data-pg="data-removal"] .s-email { stroke: var(--data-rose-email); background: var(--data-rose-email); }
+.pg[data-pg="data-removal"] .s-phone { stroke: var(--data-yellow-phone); background: var(--data-yellow-phone); }
+.pg[data-pg="data-removal"] .s-fam { stroke: var(--data-darkblue-family); background: var(--data-darkblue-family); }
+
+/* FAQ (884:37895) — 476 tall */
+.pg[data-pg="data-removal"] .c-faq { height: 476px; padding-top: 40px; }
+.pg[data-pg="data-removal"] .c-faq h3 { margin-left: 20px; }
+.pg[data-pg="data-removal"] .faq { margin-top: 32px; }
+.pg[data-pg="data-removal"] .fq { position: relative; width: 100%; display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--divider); text-align: left; transition: background .2s var(--ease-io); }
+.pg[data-pg="data-removal"] .fq:hover { background: var(--dr-hover); }
+.pg[data-pg="data-removal"] .fq .q { flex: 1 1 0; min-width: 0; }
+.pg[data-pg="data-removal"] .sup { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; white-space: nowrap; }
+</style>
+<!-- part: identities.html -->
+<style>
+/* ── All identities (Figma 926:32662 list · 1043:44928 grid · 1086:29278 / 1086:29709 collapsed · 1145:40927 panel open) ──
+   Content frame 926:35265 "Panel · Main": 1140 wide, centred in the main area (collapsed: 1431 wide → 146 side margins).
+   List ↔ grid: SMART_ANIMATE .4s cubic-bezier(.65,0,.35,1), scroll reset. Identity panel: SMART_ANIMATE in .45s / out .4s ease-in-out. */
+.pg[data-pg="identities"] {
+  --divider-2: rgba(11,11,10,.05);           /* divider/divider-2 */
+  --selection-off: #E0DDD6;                  /* selection/selection-off-container */
+  --selection-active: var(--black);          /* selection/pagenation-active */
+  --identity-black-02: #141410;              /* identity/cloaked-black-02 */
+  --input-container: var(--bkgd-01);         /* input-field/container */
+  --topnav-container: rgba(255,255,255,.15); /* button/top-nav-(ios)/container */
+  --scrim: var(--text-1);                    /* Scrim 1145:41107 fill, layer opacity 40% */
+  --id-hover: color-mix(in srgb, var(--bkgd-01) 55%, transparent);
+  --id-ease-view: cubic-bezier(.65,0,.35,1);
+  background: var(--bkgd-02);
+  color: var(--text-1);
+}
+.pg[data-pg="identities"] .idp { max-width: 1140px; margin: 0 auto; }
+
+/* Header (1153:146023): padding 40/20, title Desktop/H2 + search field */
+.pg[data-pg="identities"] .id-hd { height: 128px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 40px 20px; }
+.pg[data-pg="identities"] .id-hd h1 { width: 229px; flex: none; font-size: 32px; line-height: 1.15; letter-spacing: 0; font-weight: 400; white-space: nowrap; }
+.pg[data-pg="identities"] .id-sr { position: relative; flex: 0 1 602px; min-width: 240px; height: 48px; border-radius: 240px; background: var(--input-container); transition: flex-basis .4s var(--ease-io); }
+html.sb-c .pg[data-pg="identities"] .id-sr { flex-basis: 352px; }
+.pg[data-pg="identities"] .id-sr img { position: absolute; left: 12px; top: 12px; width: 24px; height: 24px; pointer-events: none; }
+.pg[data-pg="identities"] .id-sr input { -webkit-appearance: none; appearance: none; width: 100%; height: 100%; border: 0; outline: 0; background: none; padding: 0 20px 0 56px; border-radius: inherit; font: inherit; font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; color: var(--text-1); }
+.pg[data-pg="identities"] .id-sr input::placeholder { color: var(--text-2); opacity: 1; }
+.pg[data-pg="identities"] .id-sr:focus-within { box-shadow: inset 0 0 0 1px var(--divider); }
+
+/* Tabs + tools (926:32684): 16 below the header, pr 20 */
+.pg[data-pg="identities"] .id-tb { margin-top: 16px; height: 53px; display: flex; align-items: center; justify-content: space-between; padding-right: 20px; }
+.pg[data-pg="identities"] .id-tabs { display: flex; }
+.pg[data-pg="identities"] .id-tab { height: 53px; display: flex; align-items: center; padding: 0 20px; font-size: 16px; line-height: 1.3; letter-spacing: -0.16px; color: var(--text-2); white-space: nowrap; transition: color .2s var(--ease-io); }
+.pg[data-pg="identities"] .id-tab:hover { color: var(--text-1); }
+.pg[data-pg="identities"] .id-tab.on { color: var(--text-1); box-shadow: inset 0 -1px 0 var(--selection-active); }
+.pg[data-pg="identities"] .id-tools { display: flex; align-items: center; gap: 16px; }
+.pg[data-pg="identities"] .id-dd { display: flex; gap: 4px; font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; white-space: nowrap; transition: opacity .2s var(--ease-io); }
+.pg[data-pg="identities"] .id-dd span { color: var(--text-2); }
+.pg[data-pg="identities"] .id-dd:hover { opacity: .7; }
+/* view toggle (1153:146218): grid icon · list icon, 24 each, gap 16 */
+.pg[data-pg="identities"] .id-vt { display: flex; gap: 16px; }
+.pg[data-pg="identities"] .vt { position: relative; width: 24px; height: 24px; color: var(--text-1); transition: opacity .4s var(--id-ease-view); }
+.pg[data-pg="identities"] .vt i { position: absolute; border: 1.5px solid currentColor; background: currentColor; transition: background-color .4s var(--id-ease-view), border-color .4s var(--id-ease-view); }
+.pg[data-pg="identities"] .vt-g i { width: 8px; height: 8px; }
+.pg[data-pg="identities"] .vt-g i:nth-child(1) { left: 3px; top: 3px; } .pg[data-pg="identities"] .vt-g i:nth-child(2) { left: 3px; top: 13px; }
+.pg[data-pg="identities"] .vt-g i:nth-child(3) { left: 13px; top: 3px; } .pg[data-pg="identities"] .vt-g i:nth-child(4) { left: 13px; top: 13px; }
+.pg[data-pg="identities"] .vt-l i { left: 3px; width: 18px; height: 8px; }
+.pg[data-pg="identities"] .vt-l i:nth-child(1) { top: 3px; } .pg[data-pg="identities"] .vt-l i:nth-child(2) { top: 13px; }
+/* inactive icon: list view → grid icon outlined text-2 @50% · grid view → list icon outlined text-1 @25% */
+.pg[data-pg="identities"][data-view="list"] .vt-g { color: var(--text-2); opacity: .5; }
+.pg[data-pg="identities"][data-view="grid"] .vt-l { opacity: .25; }
+.pg[data-pg="identities"][data-view="list"] .vt-g i, .pg[data-pg="identities"][data-view="grid"] .vt-l i { background-color: transparent; }
+.pg[data-pg="identities"][data-view="list"] .vt-g:hover { opacity: .9; }
+.pg[data-pg="identities"][data-view="grid"] .vt-l:hover { opacity: .6; }
+.pg[data-pg="identities"][data-view="list"] .vt-l, .pg[data-pg="identities"][data-view="grid"] .vt-g { cursor: default; }
+
+/* the two views cross-fade (Figma SMART_ANIMATE between frames, .4s) */
+.pg[data-pg="identities"] .id-vw { position: relative; }
+.pg[data-pg="identities"] .id-v { opacity: 1; visibility: inherit; transition: opacity .4s var(--id-ease-view), visibility 0s; }
+.pg[data-pg="identities"] .id-v.off { position: absolute; left: 0; right: 0; top: 0; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .4s var(--id-ease-view), visibility 0s .4s; }
+.pg[data-pg="identities"] .id-vw.now .id-v { transition: none; }
+
+/* shared: text styles, avatars, selection checkbox */
+.pg[data-pg="identities"] .t-b { font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; }          /* Desktop/Body */
+.pg[data-pg="identities"] .t-s { font-size: 14px; line-height: 1.5; letter-spacing: -0.14px; }          /* Desktop/Body Small */
+.pg[data-pg="identities"] .ell { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg[data-pg="identities"] .av { position: relative; flex: none; width: 40px; height: 40px; display: grid; place-items: center; overflow: hidden; }
+.pg[data-pg="identities"] .av > img { width: 100%; height: 100%; }
+.pg[data-pg="identities"] .av.al { border-radius: 50%; background: var(--identity-black-02); }
+.pg[data-pg="identities"] .av.al > img { width: 80%; height: 80%; }                                      /* 32 in 40 · 44.8 in 56 */
+.pg[data-pg="identities"] .av.google { border-radius: 300px; }
+.pg[data-pg="identities"] .cb { width: 24px; height: 24px; flex: none; border-radius: 60px; background: var(--selection-off); }
+.pg[data-pg="identities"] .sel { display: flex; align-items: center; gap: 20px; }
+.pg[data-pg="identities"] .sel .t-b { width: 176px; }
+
+/* ── List view: column header (994:31082) + List (926:32716, padding 8/20/48) ── */
+.pg[data-pg="identities"] .cols { display: grid; grid-template-columns: minmax(0,686fr) minmax(0,686fr) minmax(0,686fr) minmax(0,313fr) minmax(0,313fr) minmax(0,316fr); column-gap: 20px; }
+.pg[data-pg="identities"] .l-ch { height: 32px; align-items: center; padding: 0 20px; background: var(--divider-2); font-size: 12px; line-height: 1.3; letter-spacing: 0.48px; text-transform: uppercase; color: var(--text-2); white-space: nowrap; }
+.pg[data-pg="identities"] .l-ls { padding: 8px 20px 48px; }
+.pg[data-pg="identities"] .l-sel { height: 57px; border-bottom: 1px solid var(--divider); }
+.pg[data-pg="identities"] .l-grp { height: 90px; padding-top: 48px; border-bottom: 1px solid var(--divider); font-size: 22px; line-height: 1.3; letter-spacing: 0.11px; white-space: nowrap; }  /* Desktop/H4 */
+.pg[data-pg="identities"] .row { height: 73px; align-items: center; border-bottom: 1px solid var(--divider); cursor: pointer; transition: background .2s var(--ease-io); }
+.pg[data-pg="identities"] .row:hover { background: var(--id-hover); }
+.pg[data-pg="identities"] .row:focus-visible { outline: 2px solid var(--text-1); outline-offset: -2px; }
+.pg[data-pg="identities"] .r-nm { display: flex; align-items: center; gap: 20px; min-width: 0; }
+.pg[data-pg="identities"] .c-v { color: var(--text-1); }
+.pg[data-pg="identities"] .c-e { color: var(--text-2); }
+.pg[data-pg="identities"] .r-act { display: flex; justify-content: flex-end; }
+.pg[data-pg="identities"] .r-more { width: 24px; height: 24px; border-radius: 50%; transition: background .2s var(--ease-io); }
+.pg[data-pg="identities"] .r-more:hover { background: var(--bkgd-01); }
+
+/* ── Grid view: select row (1043:44961) + Grid (1043:45281): tiles 6 per row, 152 tall, gap 20 ── */
+.pg[data-pg="identities"] .id-grid { border-top: 1px solid var(--divider); }
+.pg[data-pg="identities"] .g-sel { padding: 16px 20px; transition: padding .4s var(--ease-io); }
+.pg[data-pg="identities"] .g-body { padding: 0 20px; transition: padding .4s var(--ease-io); }
+html.sb-c .pg[data-pg="identities"] .g-sel { padding: 32px 20px; }    /* 1086:29742: 88 tall when collapsed */
+html.sb-c .pg[data-pg="identities"] .g-body { padding-top: 8px; }
+.pg[data-pg="identities"] .tiles { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 20px; padding: 8px 0 12px; }
+.pg[data-pg="identities"] .g-grp { height: 89px; padding-top: 48px; font-size: 22px; line-height: 1.3; letter-spacing: 0.11px; white-space: nowrap; }
+.pg[data-pg="identities"] .tile { height: 152px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 19px 9px 15px; border: 1px solid var(--divider); border-radius: 16px; background: var(--bkgd-02); overflow: hidden; cursor: pointer; text-align: center; transition: background .2s var(--ease-io), border-color .2s var(--ease-io); }
+.pg[data-pg="identities"] .tile:hover { background: var(--id-hover); border-color: rgba(11,11,10,.3); }
+.pg[data-pg="identities"] .tile:focus-visible { outline: 2px solid var(--text-1); outline-offset: 2px; }
+.pg[data-pg="identities"] .tile .av { width: 56px; height: 56px; margin-bottom: 10px; }   /* + "Space" 4 + gap 6 */
+.pg[data-pg="identities"] .tile .t-s { width: 100%; }
+.pg[data-pg="identities"] .tile .t-l { width: 100%; font-size: 12px; line-height: 1.4; letter-spacing: 0; color: var(--text-2); }  /* Desktop/Legal */
+
+/* ── Scrim (1145:41107) + Identity panel (1153:142234): 517 wide from the right, over the sidebar ── */
+.pg[data-pg="identities"] .id-scrim { position: fixed; left: 0; right: 0; top: var(--bar-h); bottom: 0; z-index: 40; background: var(--scrim); opacity: 0; visibility: hidden; transition: opacity .4s var(--ease-io), visibility 0s .4s; }
+.pg[data-pg="identities"] .id-pn { position: fixed; top: var(--bar-h); right: 0; bottom: 0; z-index: 41; width: 517px; display: flex; flex-direction: column; background: var(--bkgd-01); border-left: 1px solid var(--divider); transform: translateX(100%); visibility: hidden; transition: transform .4s var(--ease-io), visibility 0s .4s; }
+.pg[data-pg="identities"].pn-on .id-scrim { opacity: .4; visibility: inherit; transition: opacity .45s var(--ease-io), visibility 0s; }
+.pg[data-pg="identities"].pn-on .id-pn { transform: none; visibility: inherit; transition: transform .45s var(--ease-io), visibility 0s; }
+.pg[data-pg="identities"].pn-now .id-scrim, .pg[data-pg="identities"].pn-now .id-pn { transition: none; }
+.pg[data-pg="identities"] .pn-hd { flex: none; height: 88px; display: flex; align-items: center; justify-content: space-between; padding: 24px 20px; background: var(--bkgd-02); }
+.pg[data-pg="identities"] .pn-acts { display: flex; align-items: center; gap: 16px; }
+.pg[data-pg="identities"] .pn-ib { position: relative; width: 40px; height: 40px; flex: none; border-radius: 300px; background: var(--topnav-container); box-shadow: 0 0 8px rgba(0,0,0,.08); transition: background .2s var(--ease-io); }
+.pg[data-pg="identities"] .pn-ib:hover { background: var(--bkgd-01); }
+.pg[data-pg="identities"] .pn-ib img { position: absolute; left: 8px; top: 8px; width: 24px; height: 24px; }
+.pg[data-pg="identities"] .pn-ib img.l7 { left: 7px; }
+.pg[data-pg="identities"] .pn-chip { height: 32px; display: flex; align-items: center; padding: 0 16px; border: 1px solid var(--divider); border-radius: 100px; font-size: 14px; line-height: 1.2; letter-spacing: -0.28px; white-space: nowrap; transition: background .2s var(--ease-io); }
+.pg[data-pg="identities"] .pn-chip:hover { background: var(--bkgd-01); }
+.pg[data-pg="identities"] .pn-bd { flex: 1 1 0; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; }
+.pg[data-pg="identities"] .pn-card { flex: none; background: var(--bkgd-02); }
+.pg[data-pg="identities"] .pn-id { display: flex; align-items: center; gap: 16px; padding: 32px 20px 16px; }
+.pg[data-pg="identities"] .pn-nm { flex: 1; min-width: 0; font-size: 26px; line-height: 1.2; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* Desktop/H3 */
+.pg[data-pg="identities"] .pn-nm.ph { color: var(--text-2); }
+.pg[data-pg="identities"] .pn-f { min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 24px 20px; border-bottom: 1px solid var(--divider); }
+.pg[data-pg="identities"] .pn-f .lb { width: 120px; flex: none; }
+.pg[data-pg="identities"] .pn-f .lk { width: 16px; height: 16px; flex: none; }
+.pg[data-pg="identities"] .pn-f .vl { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pg[data-pg="identities"] .pn-f .vl.ph { color: var(--text-2); }
+.pg[data-pg="identities"] .pn-more { flex: none; padding: 4px; border-radius: 24px; transition: background .2s var(--ease-io); }
+.pg[data-pg="identities"] .pn-more:hover { background: var(--bkgd-01); }
+.pg[data-pg="identities"] .pn-more img { width: 24px; height: 24px; }
+.pg[data-pg="identities"] .pn-sh { height: 73px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid var(--divider); }
+.pg[data-pg="identities"] .pn-sh .tt { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.pg[data-pg="identities"] .pn-sh .tt img { width: 16px; height: 16px; }
+.pg[data-pg="identities"] .pn-open { width: 65px; flex: none; padding-right: 1px; font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; text-align: center; transition: opacity .2s var(--ease-io); }
+.pg[data-pg="identities"] .pn-open:hover { opacity: .6; }
+.pg[data-pg="identities"] .pn-sp { height: 120px; }
+</style>
+<!-- part: inbox.html -->
+<style>
+/* ── Inbox (Figma 926:33196 list · 1086:30032 collapsed · 1153:143815 / 1153:144173 a message open) ──
+   Content frame 926:34837 scrolls vertically (Figma overflow VERTICAL), so the page scrolls as one.
+   One box per band, max 1140 wide and centred (= the 1140 content frame when expanded). The collapsed frame
+   (content 1086:30036, 1431 wide) puts the list in a 1100 column at x 186 and insets the header by 20 more —
+   replicated with html.sb-c paddings that animate with the sidebar (.4s ease-in-out). */
+.pg[data-pg="inbox"] {
+  --input-container: var(--bkgd-01);     /* input-field/container */
+  --selection-active: var(--black);      /* selection/pagenation-active */
+  --in-hover: color-mix(in srgb, var(--bkgd-01) 55%, transparent);
+  background: var(--bkgd-02);
+  color: var(--text-1);
+}
+.pg[data-pg="inbox"] .in { min-height: 100%; display: flex; flex-direction: column; }
+.pg[data-pg="inbox"] .in-box { width: 100%; max-width: 1140px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px;
+  transition: padding .4s var(--ease-io), margin .4s var(--ease-io); }
+html.sb-c .pg[data-pg="inbox"] .in-box { padding-left: 40px; padding-right: 0; }
+
+/* type (Figma text styles) */
+.pg[data-pg="inbox"] .t-bsm { font-size: 14px; line-height: 1.5; letter-spacing: -0.14px; }   /* Desktop/Body Small */
+.pg[data-pg="inbox"] .t-2 { color: var(--text-2); }
+
+/* ── Header (1153:148320): padding 40/20, title Desktop/H2 + search 602 × 48 ── */
+.pg[data-pg="inbox"] .in-hd { flex: none; height: 128px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+html.sb-c .pg[data-pg="inbox"] .in-hd { padding-left: 60px; padding-right: 20px; }
+.pg[data-pg="inbox"] .in-ttl { font-size: 32px; line-height: 1.15; letter-spacing: 0; font-weight: 400; white-space: nowrap; }
+.pg[data-pg="inbox"] .in-search { position: relative; flex: 0 1 602px; min-width: 240px; height: 48px; border-radius: 240px; background: var(--input-container); display: block; cursor: text;
+  transition: box-shadow .2s var(--ease-io); }
+.pg[data-pg="inbox"] .in-search img { position: absolute; left: 12px; top: 12px; width: 24px; height: 24px; pointer-events: none; }
+.pg[data-pg="inbox"] .in-search input { width: 100%; height: 100%; border: 0; outline: 0; background: none; padding: 0 24px 0 56px; font: inherit; font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; color: var(--text-1); }
+.pg[data-pg="inbox"] .in-search input::placeholder { color: var(--text-2); opacity: 1; }
+.pg[data-pg="inbox"] .in-search:hover, .pg[data-pg="inbox"] .in-search:focus-within { box-shadow: inset 0 0 0 1px var(--divider); }
+
+/* ── Views: list ⇄ message, DISSOLVE (Figma .25s ease-out row → message) ── */
+.pg[data-pg="inbox"] .in-views { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; }
+.pg[data-pg="inbox"] .in-v { flex: 1 0 auto; display: flex; flex-direction: column; opacity: 1; transition: opacity .25s var(--ease-out); }
+.pg[data-pg="inbox"] .in-v[hidden] { display: none; }
+.pg[data-pg="inbox"] .in-v.fade { opacity: 0; }
+.pg[data-pg="inbox"] .in-v.out { position: absolute; inset: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+.pg[data-pg="inbox"] .in-v.now { transition: none; }
+
+/* ── Tabs + paging (926:33517): 64 tall, bottom divider, tabs bottom-aligned ── */
+.pg[data-pg="inbox"] .in-tabbox { padding-left: 0; padding-right: 0; }
+html.sb-c .pg[data-pg="inbox"] .in-tabbox { padding-left: 40px; padding-right: 0; margin-top: 16px; }
+.pg[data-pg="inbox"] .in-tabs { height: 64px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid var(--divider);
+  transition: padding .4s var(--ease-io); }
+html.sb-c .pg[data-pg="inbox"] .in-tabs { padding: 0; }
+.pg[data-pg="inbox"] .in-tablist { display: flex; align-items: flex-end; }
+.pg[data-pg="inbox"] .in-tab { display: flex; align-items: flex-start; height: 53px; padding: 16px 20px 0; border-bottom: 1px solid transparent; font-size: 16px; line-height: 1.3; letter-spacing: -0.16px; color: var(--text-2); white-space: nowrap;
+  transition: color .2s var(--ease-io), border-color .2s var(--ease-io); }
+.pg[data-pg="inbox"] .in-tab:hover { color: var(--text-1); }
+.pg[data-pg="inbox"] .in-tab.on { color: var(--text-1); border-bottom-color: var(--selection-active); cursor: default; }
+.pg[data-pg="inbox"] .in-paging { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; flex: none; }
+.pg[data-pg="inbox"] .in-dd { height: 37px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 16px; border-radius: 300px; background: var(--bkgd-01); white-space: nowrap;
+  transition: filter .2s var(--ease-io); }
+.pg[data-pg="inbox"] .in-dd:hover { filter: brightness(.96); }
+.pg[data-pg="inbox"] .in-dd img, .pg[data-pg="inbox"] .in-chev img { width: 16px; height: 16px; }
+.pg[data-pg="inbox"] .in-chev { width: 16px; height: 16px; display: grid; place-items: center; transition: opacity .2s var(--ease-io); }
+.pg[data-pg="inbox"] .in-chev:hover { opacity: .55; }
+.pg[data-pg="inbox"] .in-count { white-space: nowrap; }
+
+/* ── Message rows (926:33574 …): py 14, gap 16, bottom divider · avatar 40 · name 200 · type icon 16 · subject fills · date 120 ── */
+.pg[data-pg="inbox"] .in-row { width: 100%; display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--divider); text-align: left; transition: background .2s var(--ease-io); }
+.pg[data-pg="inbox"] button.in-row:hover { background: var(--in-hover); }
+.pg[data-pg="inbox"] .in-row .av { width: 40px; height: 40px; flex: none; border-radius: 20px; }
+.pg[data-pg="inbox"] .in-row .nm { width: 200px; flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg[data-pg="inbox"] .in-row .ty { width: 16px; height: 16px; flex: none; }
+.pg[data-pg="inbox"] .in-row .sj { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg[data-pg="inbox"] .in-row .dt { width: 120px; flex: none; text-align: right; color: var(--text-2); white-space: nowrap; }
+.pg[data-pg="inbox"] .in-end { height: 89px; flex: none; }   /* 926:33231, the empty last band of Panel · Main */
+
+/* ── Message view (1153:144088): padding 24/20/48, gap 24 ── */
+.pg[data-pg="inbox"] .in-mv { flex: none; display: flex; flex-direction: column; gap: 24px; padding-top: 24px; padding-bottom: 48px; }
+.pg[data-pg="inbox"] .in-subj { font-size: 22px; line-height: 1.3; letter-spacing: 0.11px; font-weight: 400; }   /* Desktop/H4 */
+.pg[data-pg="inbox"] .in-meta { display: flex; align-items: center; gap: 12px; padding: 16px 0; border-top: 1px solid var(--divider); border-bottom: 1px solid var(--divider); }
+.pg[data-pg="inbox"] .in-ava { width: 40px; height: 40px; flex: none; border-radius: 20px; background: var(--identity-blue-01); display: grid; place-items: center;
+  font-size: 16px; font-weight: 510; line-height: 1.4; letter-spacing: -0.16px; }   /* Desktop/H5 */
+.pg[data-pg="inbox"] .in-from { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.pg[data-pg="inbox"] .in-from .who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.pg[data-pg="inbox"] .in-to { display: flex; align-items: center; gap: 8px; transition: opacity .2s var(--ease-io); }
+.pg[data-pg="inbox"] .in-to:hover { opacity: .7; }
+.pg[data-pg="inbox"] .in-to img { width: 16px; height: 16px; }
+.pg[data-pg="inbox"] .in-when { white-space: nowrap; flex: none; }
+.pg[data-pg="inbox"] .in-acts { display: flex; gap: 8px; flex: none; }
+.pg[data-pg="inbox"] .in-acts button { width: 24px; height: 24px; transition: opacity .2s var(--ease-io); }
+.pg[data-pg="inbox"] .in-acts button:hover { opacity: .55; }
+.pg[data-pg="inbox"] .in-acts img { width: 24px; height: 24px; }
+
+/* SMS thread (1153:144336): gap 20, date label + bubbles (520 wide incoming, hug outgoing) */
+.pg[data-pg="inbox"] .in-thread { display: flex; flex-direction: column; gap: 20px; min-height: 380px; }
+.pg[data-pg="inbox"] .in-date { text-align: center; font-size: 12px; line-height: 1.3; letter-spacing: 0.48px; text-transform: uppercase; color: var(--text-2); }   /* Desktop/Label */
+.pg[data-pg="inbox"] .in-bub { padding: 12px 16px; border-radius: 12px; }
+.pg[data-pg="inbox"] .in-bub.inc { width: 520px; max-width: 100%; align-self: flex-start; background: var(--input-container); }
+.pg[data-pg="inbox"] .in-bub.outg { width: fit-content; max-width: 520px; align-self: flex-end; background: var(--btn-primary); color: var(--btn-primary-text); }
+
+/* Composer (1153:144121): sticks to the bottom; top divider full width; pt 16 · pb 24 · gap 12 */
+.pg[data-pg="inbox"] .in-cmp { position: sticky; bottom: 0; z-index: 1; margin-top: auto; flex: none; background: var(--bkgd-02); border-top: 1px solid var(--divider); }
+.pg[data-pg="inbox"] .in-cmp .in-box { display: flex; align-items: center; gap: 12px; padding-top: 16px; padding-bottom: 24px; }
+.pg[data-pg="inbox"] .in-field { flex: 1 1 0; min-width: 0; height: 56px; border: 0; outline: 0; border-radius: 240px; background: var(--input-container); padding: 0 24px;
+  font: inherit; font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; color: var(--text-1); transition: box-shadow .2s var(--ease-io); }
+.pg[data-pg="inbox"] .in-field::placeholder { color: var(--text-2); opacity: 1; }
+.pg[data-pg="inbox"] .in-field:hover, .pg[data-pg="inbox"] .in-field:focus { box-shadow: inset 0 0 0 1px var(--divider); }
+.pg[data-pg="inbox"] .in-send { width: 40px; height: 40px; flex: none; border-radius: 56px; background: var(--btn-primary); display: grid; place-items: center; transition: opacity .2s var(--ease-io); }
+.pg[data-pg="inbox"] .in-send:hover { opacity: .85; }
+.pg[data-pg="inbox"] .in-send img { width: 24px; height: 24px; }
+</style>
+<!-- part: pay.html -->
+<style>
+/* ── Cloaked Pay (Figma 886:38385 "Proto · Cloaked Pay") ──
+   An overlay over everything (Figma OVERLAY, MOVE_IN from the bottom .6s cubic-bezier(.65,0,.35,1); Close = reverse).
+   "Pay · Body" 886:38389 (1512 × 1285, #0B0B0A) scrolls inside the panel; "Pay · Close row" 926:33914 and
+   "Pay · CTA" 926:33942 stay put over it. The card-stack picture is "image 9" 926:33903 (50% black overlay baked in). */
+.pg[data-pg="pay"] {
+  --text-2-dk: rgba(255,255,255,.6);          /* global/text/secondary (dark) */
+  --btn-topnav: rgba(255,255,255,.05);         /* button/top-nav-(ios)/container */
+  --btn-primary-dk: #FFFFFF;                   /* button/primary/container (dark) */
+  --btn-primary-text-dk: var(--text-1);        /* button/primary/text (dark) */
+  --pay-pill: rgba(217,217,217,.1);            /* "Scroll to explore" pill (Rectangle 161125993) */
+  --pay-move: cubic-bezier(.65,0,.35,1);
+  overflow: hidden; background: var(--black); color: var(--text-1-dk);
+  opacity: 1; transform: translate3d(0,100%,0);
+  transition: transform .6s var(--pay-move), visibility 0s .6s;
+}
+.pg[data-pg="pay"].on { opacity: 1; transform: translate3d(0,0,0); transition: transform .6s var(--pay-move), visibility 0s; }
+
+/* body — scrolls under the close row + CTA */
+.pg[data-pg="pay"] .pay-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.pg[data-pg="pay"] .pay-scroll::-webkit-scrollbar { display: none; }
+.pg[data-pg="pay"] .pay-body { position: relative; height: 1285px; background: var(--black); overflow: hidden; }
+/* image 9: placed from the 1070-wide centred frame (left -305 → 50% - 840px; the visible crop starts 84px in) */
+.pg[data-pg="pay"] .pay-img { position: absolute; top: 0; left: calc(50% - 756px); width: 1493px; height: 898px; max-width: none; pointer-events: none; user-select: none; }
+/* Figma clips the panel at 898px, so the picture ends there: fade its foot into the body once the panel is scrolled */
+.pg[data-pg="pay"] .pay-fade { position: absolute; top: 738px; left: calc(50% - 756px); width: 1493px; height: 160px; background: linear-gradient(to bottom, rgba(11,11,10,0), var(--black)); opacity: var(--pay-fade, 0); pointer-events: none; }
+/* once scrolled, the body passes under a dark scrim so it doesn't collide with the close row (0 at rest = the Figma frame) */
+.pg[data-pg="pay"] .pay-scrim { position: absolute; left: 0; right: 0; top: 0; z-index: 1; height: 200px; background: linear-gradient(to bottom, var(--black) 55%, rgba(11,11,10,0)); opacity: var(--pay-scrim, 0); pointer-events: none; }
+.pg[data-pg="pay"] .pay-copy { position: absolute; top: 299px; left: 50%; width: 520px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
+.pg[data-pg="pay"] .pay-title { width: 432px; font: 400 48px/1.1 var(--serif); letter-spacing: -0.96px; color: var(--text-1-dk); }
+.pg[data-pg="pay"] .pay-sub { width: 100%; font-size: 14px; line-height: 1.5; letter-spacing: -0.14px; color: var(--text-2-dk); }
+
+/* Pay · Close row (1505 × 120): glass close button + title */
+.pg[data-pg="pay"] .pay-close { position: absolute; left: 20px; top: 64px; z-index: 2; width: 40px; height: 40px; border-radius: 300px; display: grid; place-items: center;
+  background: var(--btn-topnav); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 1px 1px 0 rgba(255,255,255,.22), inset -1px -1px 0 rgba(255,255,255,.12), 0 0 8px rgba(0,0,0,.08), 0 8px 16px rgba(0,0,0,.1);
+  transition: background .2s var(--ease-out); }
+.pg[data-pg="pay"] .pay-close img { width: 24px; height: 24px; }
+.pg[data-pg="pay"] .pay-close:hover { background: rgba(255,255,255,.12); }
+.pg[data-pg="pay"] .pay-close:focus-visible { outline: 2px solid var(--text-1-dk); outline-offset: 2px; }
+.pg[data-pg="pay"] .pay-head { position: absolute; top: 74px; left: calc(50% - 3.5px); transform: translateX(-50%); z-index: 2; width: 259px; text-align: center; font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; color: var(--text-1-dk); pointer-events: none; }
+
+/* Pay · CTA (483 wide, 40 from the bottom) */
+.pg[data-pg="pay"] .pay-cta { position: absolute; left: calc(50% + 2.5px); bottom: 40px; z-index: 2; width: 483px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.pg[data-pg="pay"] .pay-pill { position: relative; width: 165px; height: 40px; border-radius: 300px; background: var(--pay-pill); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: var(--text-1-dk); transition: background .2s var(--ease-out); }
+.pg[data-pg="pay"] .pay-pill span { position: absolute; left: 15px; top: 12px; width: 112px; text-align: center; font-size: 14px; line-height: 1.5; letter-spacing: -0.14px; }
+.pg[data-pg="pay"] .pay-pill img { position: absolute; left: 136px; top: 8px; width: 24px; height: 24px; transition: transform .2s var(--ease-out); }
+.pg[data-pg="pay"] .pay-pill:hover { background: rgba(217,217,217,.18); }
+.pg[data-pg="pay"] .pay-pill:hover img { transform: translateY(2px); }
+.pg[data-pg="pay"] .pay-btn { width: 100%; height: 56px; border-radius: 240px; background: var(--btn-primary-dk); color: var(--btn-primary-text-dk); text-align: center; font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; transition: background .2s var(--ease-out); }
+.pg[data-pg="pay"] .pay-btn:hover { background: color-mix(in srgb, var(--btn-primary-dk) 88%, var(--black)); }
+</style>
+<!-- part: account.html -->
+<style>
+/* ── Account (Figma 926:33705 "Proto · Account") ──
+   Sidebar collapsed (81) · "Settings nav" 926:33719 (300 wide, sticky) · "Settings content" 597:14506
+   (743 wide, 139 right of the nav, 80 below the bar). Frame fill global/background/bkgd_02. */
+.pg[data-pg="account"] { background: var(--bkgd-02); color: var(--text-1); }
+.pg[data-pg="account"] .set { display: flex; align-items: flex-start; min-height: 100%; }
+
+/* Settings nav */
+.pg[data-pg="account"] .sn { position: sticky; top: 0; flex: none; width: 300px; height: calc(100vh - var(--bar-h)); min-height: 392px; border-right: 1px solid var(--divider); display: flex; flex-direction: column; }
+.pg[data-pg="account"] .sn-it { flex: none; width: 100%; height: 56px; display: flex; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--divider); white-space: nowrap; text-align: left;
+  font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; color: var(--text-2); transition: background .2s var(--ease-out), color .2s var(--ease-out); }   /* Desktop/Body */
+.pg[data-pg="account"] .sn-it.on { border-bottom-color: transparent; background: var(--bkgd-01); color: var(--text-1); font-weight: 510; line-height: 1.4; cursor: default; }   /* Desktop/H5 */
+.pg[data-pg="account"] button.sn-it:hover { background: color-mix(in srgb, var(--bkgd-01) 50%, var(--bkgd-02)); color: var(--text-1); }
+
+/* Settings content */
+.pg[data-pg="account"] .sc-wrap { flex: 1; min-width: 0; padding: 80px 24px 0 139px; }
+.pg[data-pg="account"] .sc { max-width: 743px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 48px 20px 64px 10px; }
+.pg[data-pg="account"] .sc-h1 { font-size: 40px; line-height: 1.1; letter-spacing: -0.4px; font-weight: 400; white-space: nowrap; }   /* Desktop/H1 */
+.pg[data-pg="account"] .sc-lead { font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; color: var(--text-2); }
+.pg[data-pg="account"] .sc-user { width: 100%; display: flex; align-items: center; gap: 16px; padding: 24px 0; border-bottom: 1px solid var(--divider); }
+.pg[data-pg="account"] .sc-user img { width: 48px; height: 48px; flex: none; border-radius: 36px; }
+.pg[data-pg="account"] .sc-user .tx { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
+.pg[data-pg="account"] .sc-label { font-size: 12px; line-height: 1.3; letter-spacing: 0.48px; text-transform: uppercase; color: var(--text-2); }   /* Desktop/Label */
+.pg[data-pg="account"] .sc-user .val { font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; }
+.pg[data-pg="account"] .sc-row { width: 100%; display: flex; align-items: center; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--divider); text-align: left; }
+.pg[data-pg="account"] .sc-row .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pg[data-pg="account"] .sc-row .t { font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; color: var(--text-1); }
+.pg[data-pg="account"] .sc-row .s { font-size: 14px; line-height: 1.5; letter-spacing: -0.14px; color: var(--text-2); }   /* Desktop/Body Small */
+.pg[data-pg="account"] .sc-row img { width: 16px; height: 16px; flex: none; transition: transform .2s var(--ease-out); }
+.pg[data-pg="account"] .sc-row:hover img { transform: translateX(3px); }
+</style>
+<!-- part: subscription.html -->
+<style>
+/* ── Subscription (Figma 926:33749 "Proto · Subscription") ──
+   Same settings layout as Account: sidebar collapsed (81) · "Settings nav" 926:33795 (300, sticky) ·
+   "Settings content" 926:33862 (726 wide, 136 right of the nav, 80 below the bar). */
+.pg[data-pg="subscription"] {
+  --status-fail-solid: #B83100;   /* status/fail-solid */
+  background: var(--bkgd-02); color: var(--text-1);
+}
+.pg[data-pg="subscription"] .set { display: flex; align-items: flex-start; min-height: 100%; }
+
+/* Settings nav */
+.pg[data-pg="subscription"] .sn { position: sticky; top: 0; flex: none; width: 300px; height: calc(100vh - var(--bar-h)); min-height: 392px; border-right: 1px solid var(--divider); display: flex; flex-direction: column; }
+.pg[data-pg="subscription"] .sn-it { flex: none; width: 100%; height: 56px; display: flex; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--divider); white-space: nowrap; text-align: left;
+  font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; color: var(--text-2); transition: background .2s var(--ease-out), color .2s var(--ease-out); }   /* Desktop/Body */
+.pg[data-pg="subscription"] .sn-it.on { border-bottom-color: transparent; background: var(--bkgd-01); color: var(--text-1); font-weight: 510; line-height: 1.4; cursor: default; }   /* Desktop/H5 */
+.pg[data-pg="subscription"] button.sn-it:hover { background: color-mix(in srgb, var(--bkgd-01) 50%, var(--bkgd-02)); color: var(--text-1); }
+
+/* Settings content */
+.pg[data-pg="subscription"] .sc-wrap { flex: 1; min-width: 0; padding: 80px 24px 0 136px; }
+.pg[data-pg="subscription"] .sc { max-width: 726px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 48px 20px 64px 10px; }
+.pg[data-pg="subscription"] .sc-h1 { font-size: 40px; line-height: 1.1; letter-spacing: -0.4px; font-weight: 400; white-space: nowrap; }   /* Desktop/H1 */
+.pg[data-pg="subscription"] .sc-lead { font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; color: var(--text-2); }   /* Desktop/Body */
+.pg[data-pg="subscription"] .sc-sec { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 32px 0; border-top: 1px solid var(--divider); border-bottom: 1px solid var(--divider); }
+.pg[data-pg="subscription"] .sc-h4 { font-size: 22px; line-height: 1.3; letter-spacing: 0.11px; font-weight: 400; white-space: nowrap; }   /* Desktop/H4 */
+.pg[data-pg="subscription"] .sc-err { font-size: 14px; line-height: 1.5; letter-spacing: -0.14px; color: var(--status-fail-solid); }   /* Desktop/Body Small */
+.pg[data-pg="subscription"] .sc-act { display: flex; padding-top: 8px; }
+.pg[data-pg="subscription"] .sc-btn { display: flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 24px; background: var(--btn-primary); color: var(--btn-primary-text);
+  font-size: 14px; line-height: 1.2; letter-spacing: -0.28px; white-space: nowrap; transition: background .2s var(--ease-out); }   /* Body Small */
+.pg[data-pg="subscription"] .sc-btn:hover { background: color-mix(in srgb, var(--btn-primary) 82%, var(--bkgd-02)); }
+</style>
+<!-- part: paywall.html -->
+<style>
+/* ── Paywall 1 · Choose your plan (Figma 819:59373) ──
+   Full screen over the sidebar (frame fill bkgd_02). Monthly/Annual toggle 819:59525 (24 below the bar) and three
+   "Plan card" frames (819:59487 Individual · 819:59431 Couple · 819:59374 Family): 20 side padding, 20 gaps,
+   16 below the toggle, filling the height down to 16 above the bottom. */
+.pg[data-pg="paywall"] { background: var(--bkgd-02); color: var(--text-1); }
+.pg[data-pg="paywall"] .pw { min-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px 20px 16px; }
+
+/* toggle */
+.pg[data-pg="paywall"] .pw-tog { position: relative; flex: none; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 40px; background: var(--bkgd-01); }
+.pg[data-pg="paywall"] .pw-thumb { position: absolute; top: 4px; left: 115px; width: 144px; height: 32px; border-radius: 300px; background: var(--bkgd-02);
+  transition: left .3s var(--ease-io), width .3s var(--ease-io); }
+.pg[data-pg="paywall"] .pw-opt { position: relative; z-index: 1; height: 32px; display: flex; align-items: center; justify-content: center; padding: 12px 24px; border-radius: 300px;
+  font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; white-space: nowrap; color: var(--text-1); transition: background .2s var(--ease-out); }   /* Body */
+.pg[data-pg="paywall"] .pw-opt.on { font-weight: 510; cursor: default; }   /* H5 (Figma lh 1.2 — kept at 1.3 so the label does not jump when toggled) */
+.pg[data-pg="paywall"] .pw-opt:not(.on):hover { background: color-mix(in srgb, var(--bkgd-02) 45%, transparent); }
+
+/* cards */
+.pg[data-pg="paywall"] .pw-cards { flex: 1; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.pg[data-pg="paywall"] .pw-card { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 32px 20px; border: 1px solid var(--divider); border-radius: 12px; background: var(--bkgd-02); }
+.pg[data-pg="paywall"] .pw-top { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 32px; }
+.pg[data-pg="paywall"] .pw-name { display: flex; align-items: baseline; gap: 11px; white-space: nowrap; }
+.pg[data-pg="paywall"] .pw-name h2 { font-size: 26px; line-height: 1.2; letter-spacing: 0; font-weight: 400; }   /* Desktop/H3 */
+.pg[data-pg="paywall"] .pw-name span { font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; color: var(--text-2); }
+.pg[data-pg="paywall"] .pw-price { display: flex; flex-direction: column; gap: 8px; white-space: nowrap; }
+.pg[data-pg="paywall"] .pw-amt { font-size: 40px; line-height: 1.1; letter-spacing: -0.4px; }   /* Desktop/H1 */
+.pg[data-pg="paywall"] .pw-per { font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; color: var(--text-2); }
+.pg[data-pg="paywall"] .pw-per em { font-style: normal; color: var(--brand); }   /* global/accent/brand */
+.pg[data-pg="paywall"] .pw-sel { flex: none; width: 100%; height: 56px; border-radius: 240px; background: var(--btn-primary); color: var(--btn-primary-text); text-align: center;
+  font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; transition: background .2s var(--ease-out); }
+.pg[data-pg="paywall"] .pw-sel:hover { background: color-mix(in srgb, var(--btn-primary) 82%, var(--bkgd-02)); }
+.pg[data-pg="paywall"] .pw-rule { flex: none; align-self: stretch; position: relative; height: 0; margin: 0 -20px; }   /* Line 1891: a 0-high line, drawn 1px above */
+.pg[data-pg="paywall"] .pw-rule::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--divider); }
+.pg[data-pg="paywall"] .pw-feat { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.pg[data-pg="paywall"] .pw-feat h3 { height: 32px; display: flex; align-items: center; font-size: 22px; line-height: 1.3; letter-spacing: 0.11px; font-weight: 400; }   /* Desktop/H4 */
+.pg[data-pg="paywall"] .pw-feat ul { list-style: none; }
+.pg[data-pg="paywall"] .pw-feat li { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.pg[data-pg="paywall"] .pw-feat li + li::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--divider); }   /* Line 1710…: 0-high lines between rows */
+.pg[data-pg="paywall"] .pw-feat li img { width: 16px; height: 16px; flex: none; }
+.pg[data-pg="paywall"] .pw-feat li span { flex: 1; min-width: 0; font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; }
+/* Coming soon rows: top-aligned, check at 50% */
+.pg[data-pg="paywall"] .pw-feat li.soon { align-items: flex-start; }
+.pg[data-pg="paywall"] .pw-feat li.soon img { opacity: .5; }
+.pg[data-pg="paywall"] .pw-tag { flex: none; padding: 4px 12px; border-radius: 4px; background: var(--bkgd-01); font-size: 14px; line-height: 1.2; letter-spacing: -0.28px; font-weight: 400; white-space: nowrap; }   /* tag-label */
+</style>
+</head>
+<body>
+<div class="bb" id="bb">
+  <div class="bb-tabs">
+    <svg class="bb-win" viewBox="0 0 52 22" fill="none"><circle cx="6" cy="6" r="6" fill="#0B0B0A" fill-opacity=".15"/><circle cx="26" cy="6" r="6" fill="#0B0B0A" fill-opacity=".15"/><circle cx="46" cy="6" r="6" fill="#0B0B0A" fill-opacity=".15"/></svg>
+    <div class="bb-tab"><span class="fav"><svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M3.64293 10.4C3.64293 10.4 -0.845067 8.80251 0.141785 7.11644C0.770611 6.05145 2.20677 7.20502 4.45026 8.3586L3.64191 10.4H3.64293Z" fill="#130F02"/><path d="M9.1189 9.86699C12.5298 10.1327 14.041 8.63467 14.4 8.19174C14.4 8.19174 12.3634 5.67298 11.1636 3.98297C10.3461 2.83235 9.29943 1.19648 8.70002 0.246652C8.48703 -0.0909558 7.97788 -0.0771734 7.76083 0.258465C5.53357 3.69163 1.432 6.26551 0.512085 6.76159C1.23929 6.46827 2.56591 7.38267 4.36213 8.35907C4.36213 8.35907 5.69585 9.03232 6.59953 9.34434C7.75779 9.74395 9.11991 9.86797 9.11991 9.86797L9.1189 9.86699Z" fill="#FF550C"/></svg></span>Cloaked</div>
+  </div>
+  <div class="bb-tool">
+    <div class="bb-nav">
+      <button id="bbBack" aria-label="Back"><svg viewBox="0 0 20 20" fill="none"><path d="M11.5947 5.44922L12.6123 6.55078L7.52148 11.25L19.6035 11.25L19.6035 12.75L7.52148 12.75L12.6123 17.4492L11.5947 18.5508L4.49805 12L11.5947 5.44922Z" fill="#141410" transform="translate(-2 -2)"/></svg></button>
+      <svg viewBox="0 0 20 20" fill="none"><path opacity=".35" d="M20.1055 12L13.0088 18.5508L11.9912 17.4492L17.082 12.75H5V11.25H17.082L11.9912 6.55078L13.0088 5.44922L20.1055 12Z" fill="#141410" transform="translate(-2 -2)"/></svg>
+      <svg viewBox="0 0 20 20" fill="none"><path d="M15.8838 12.9166L12.9419 15.8585L12.0581 14.9748L13.4912 13.5416H5V12.2916H13.4912L12.0581 10.8585L12.9419 9.97475L15.8838 12.9166Z" fill="#141410"/><path d="M7.94189 5.02521L6.51204 6.45506H15V7.70506H6.50553L7.94189 9.14142L7.05811 10.0252L4.11621 7.08331L7.05811 4.14142L7.94189 5.02521Z" fill="#141410"/></svg>
+    </div>
+    <div class="bb-omni" id="bbUrl">my.cloaked.com/home</div>
+  </div>
+</div>
+
+<div class="app">
+  <!-- Sidebar / Desktop (926:32667 expanded · 1086:29281 collapsed) -->
+  <nav class="sb" id="sb">
+    <div>
+      <div class="sb-top">
+        <a class="sb-brand" data-go="home" href="#home" aria-label="Cloaked · Home">
+          <span class="mk"><svg viewBox="0 0 15 11" fill="none"><path d="M3.64293 10.4C3.64293 10.4 -0.845067 8.80251 0.141785 7.11644C0.770611 6.05145 2.20677 7.20502 4.45026 8.3586L3.64191 10.4H3.64293Z" fill="#130F02"/><path d="M9.1189 9.86699C12.5298 10.1327 14.041 8.63467 14.4 8.19174C14.4 8.19174 12.3634 5.67298 11.1636 3.98297C10.3461 2.83235 9.29943 1.19648 8.70002 0.246652C8.48703 -0.0909558 7.97788 -0.0771734 7.76083 0.258465C5.53357 3.69163 1.432 6.26551 0.512085 6.76159C1.23929 6.46827 2.56591 7.38267 4.36213 8.35907C4.36213 8.35907 5.69585 9.03232 6.59953 9.34434C7.75779 9.74395 9.11991 9.86797 9.11991 9.86797L9.1189 9.86699Z" fill="#FF550C"/></svg></span>
+          <img class="wm" src="assets/reskin/shell/wordmark.svg" alt="cloaked">
+        </a>
+        <button class="sb-tog" id="sbTog" aria-label="Collapse sidebar">
+          <svg class="co" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="19.7" fill="#fff" stroke="#0B0B0A" stroke-opacity=".15" stroke-width=".571"/><path d="M23 14L17 20L23 26" stroke-width="1.5" stroke-linejoin="round" stroke="#141410"/></svg>
+          <svg class="ex" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="19.7" fill="#fff" stroke="#0B0B0A" stroke-opacity=".15" stroke-width=".571"/><path d="M17 26L23 20L17 14" stroke-width="1.5" stroke-linejoin="round" stroke="#141410"/></svg>
+        </button>
+      </div>
+      <button class="sb-row" data-go="account"><img class="av" src="assets/reskin/shell/avatar.svg" alt=""><span class="lb">+1234567890</span></button>
+      <button class="sb-row" data-go="home"><span class="chip"><svg viewBox="0 0 24 24" fill="none"><path d="M21 10.0001V21H15.1768H8.82324H3V10.0001L11.9428 3L21 10.0001Z" fill="currentColor"/></svg></span><span class="lb">Home</span></button>
+      <button class="sb-row" data-go="data-removal"><span class="chip"><svg viewBox="0 0 24 24" fill="none"><path d="M6.44238 17.5791H9.53516V20.25H3.75V14.5234H6.44238V17.5791ZM20.2217 20.25H14.4365V17.5791H17.5283V14.5234H20.2217V20.25ZM20.249 13.2764H3.77637V10.7178H20.249V13.2764ZM9.53516 6.4209H6.44238V9.47656H3.75V3.75H9.53516V6.4209ZM20.2217 9.47656H17.5283V6.4209H14.4365V3.75H20.2217V9.47656Z" fill="currentColor"/></svg></span><span class="lb">Data Removal</span></button>
+      <div class="sb-row nolink"><span class="chip"><svg viewBox="0 0 24 24" fill="none"><path d="M11.9999 5.92188C10.6961 5.92189 9.42703 6.34155 8.37976 7.11816C7.33247 7.8948 6.5621 8.98771 6.18347 10.2354C5.80499 11.4829 5.83824 12.8193 6.27722 14.0469C6.71627 15.2744 7.53818 16.3282 8.62195 17.0527C9.70588 17.7774 10.9945 18.1349 12.2968 18.0713C13.5989 18.0076 14.8463 17.5269 15.8544 16.7002C16.8625 15.8734 17.578 14.744 17.8954 13.4795C18.2127 12.2149 18.1145 10.8816 17.6161 9.67676L20.3163 8.55957C21.0543 10.3436 21.1992 12.3178 20.7294 14.1904C20.2595 16.063 19.1997 17.7347 17.7069 18.959C16.2142 20.1831 14.3675 20.895 12.4393 20.9893C10.511 21.0834 8.60294 20.5554 6.99792 19.4824C5.3929 18.4094 4.17537 16.8482 3.52527 15.0303C2.87532 13.2126 2.82706 11.234 3.38757 9.38672C3.94822 7.53928 5.08876 5.9205 6.63953 4.77051C8.19019 3.62074 10.0694 3.00002 11.9999 3V5.92188ZM11.9999 9.75C13.2425 9.75 14.2499 10.7574 14.2499 12C14.2499 13.2426 13.2425 14.25 11.9999 14.25C10.7573 14.25 9.74988 13.2426 9.74988 12C9.74988 10.7574 10.7573 9.75005 11.9999 9.75Z" fill="currentColor"/></svg></span><span class="lb">Identity Monitoring</span></div>
+      <button class="sb-row" data-go="pay"><span class="chip"><svg class="pay" viewBox="0 0 17 17" fill="none"><path d="M16.5 12.417C16.5 13.4294 15.6794 14.2498 14.667 14.25H1.83301C0.82064 14.2498 8.0846e-06 13.4294 0 12.417V7.125H16.5V12.417ZM1.875 10.125V12.375H5.625V10.125H1.875ZM14.667 2.25C15.6794 2.25018 16.5 3.07157 16.5 4.08398V5.25H0V4.08398C0 3.07157 0.820635 2.25018 1.83301 2.25H14.667Z" fill="currentColor"/></svg></span><span class="lb">Cloaked Pay</span></button>
+      <button class="sb-row" data-go="identities"><span class="chip"><svg viewBox="0 0 24 24" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M19.5 6C20.3284 6 21 6.67157 21 7.5V16.5C21 17.3284 20.3284 18 19.5 18H4.5C3.67157 18 3 17.3284 3 16.5V7.5C3 6.67157 3.67157 6 4.5 6H19.5ZM11.25 12.7126V13.8376H17.25V12.7126H11.25ZM5.25 8.25V12H9V8.25H5.25ZM11.25 10.4626V11.5876H18.75V10.4626H11.25ZM11.25 8.21265V9.33765H18.75V8.21265H11.25Z" fill="currentColor"/></svg></span><span class="lb">All identities</span></button>
+      <button class="sb-row" data-go="inbox"><span class="chip"><svg viewBox="0 0 24 24" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M21 12V17.5C21 18.3284 20.3284 19 19.5 19H4.5C3.67157 19 3 18.3284 3 17.5V12L7 12L9 14.5H15L17 12L21 12Z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M21 11.9999L17.5 6.5H6.5L3 11.9999L7 11.9999L9 14.4999H15L17 11.9999L21 11.9999Z" fill="currentColor"/><path d="M2.75 11.75H6.8438L8.9063 14.25H15.0938L17.1563 11.75H21.25" stroke-width="1.125" class="cut"/></svg></span><span class="lb">Inbox</span><span class="ct">9</span></button>
+    </div>
+    <div>
+      <div class="sb-acts"><button class="bt pri">New identity</button><button class="bt sec">Compose message</button></div>
+      <div class="sb-acts-c">
+        <button aria-label="New identity"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="19.64" fill="#0B0B0A" stroke="#535353" stroke-width=".714"/><path d="M20.964 19.8926H24.714V20.964H20.964V24.714H19.8926V20.964H16.1426V19.8926H19.8926V16.1426H20.964V19.8926Z" fill="#fff"/></svg></button>
+        <button aria-label="Compose message"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="19.64" fill="#fff" stroke="#0B0B0A" stroke-opacity=".15" stroke-width=".714"/><path d="M25.668 10.21L12.9578 22.92L12.2708 27.729L17.08 27.042L29.7902 14.3322L25.668 10.21Z" stroke-width="1.5" stroke-linejoin="bevel" stroke="#141410"/></svg></button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main" id="main">
+<!-- part: home.html -->
+<!-- Home (HM-R) · Figma 597:12816 Proto · Home (content 926:34077 → Main 597:12851) / 1086:27581 Home · Collapsed (Main centered, 1140 max) -->
+
+
+<section class="pg" data-pg="home">
+  <div class="hm-main">
+
+    <!-- Hero 1043:48873: "Orange White Light Illustration 1" (image) + "Particles" (721 vector dots) -->
+    <div class="hm-hero">
+      <img class="hm-hero-light" src="assets/reskin/home/hero-light.png" alt="">
+      <img class="hm-hero-dots" src="assets/reskin/home/hero-particles.svg" alt="">
+      <h1 class="hm-hero-title">Welcome back,<br>Margaret, your private score is 64/100</h1>
+      <button class="hm-hero-btn" type="button">See insights</button>
+    </div>
+
+    <div class="hm-cards">
+      <!-- Left column 597:12854 -->
+      <div class="hm-col">
+        <!-- Card · Actions taken 597:12866 -->
+        <section class="hm-card">
+          <h2 class="hm-ct">Actions taken to protect you</h2>
+          <div class="hm-big">94</div>
+          <div class="hm-tl">
+            <div class="hm-tl-i">
+              <span class="hm-tl-ln" style="bottom:0"></span>
+              <div class="hm-tl-row">
+                <span class="hm-tl-ic"><img src="assets/reskin/home/time.svg" alt=""></span>
+                <div class="hm-tl-tx"><span class="hm-t">Scan complete</span><span class="hm-s">Every broker site checked</span></div>
+              </div>
+            </div>
+            <div class="hm-tl-i">
+              <span class="hm-tl-ln" style="top:0"></span><span class="hm-tl-ln" style="bottom:5px"></span>
+              <div class="hm-tl-row">
+                <span class="hm-tl-ic"><img src="assets/reskin/home/time.svg" alt=""></span>
+                <div class="hm-tl-tx"><span class="hm-t">Removal requests sent</span><span class="hm-s">Every broker has been contacted</span></div>
+              </div>
+            </div>
+            <div class="hm-tl-i">
+              <span class="hm-tl-ln" style="top:0;height:14px"></span>
+              <div class="hm-tl-row">
+                <span class="hm-tl-ic res"><img src="assets/reskin/home/time-results.svg" alt=""></span>
+                <div class="hm-tl-tx"><span class="hm-t">Results</span><span class="hm-s">Records are coming off now</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="hm-stats">
+            <div class="hm-row"><span class="hm-ic40"><img src="assets/reskin/home/data-removal.svg" alt=""></span><span class="hm-t hm-lb">Exposures removed</span><span class="hm-t hm-v">68</span></div>
+            <div class="hm-row"><span class="hm-ic40"><img src="assets/reskin/home/identity.svg" alt=""></span><span class="hm-t hm-lb">Identities created</span><span class="hm-t hm-v">26</span></div>
+            <div class="hm-row"><span class="hm-ic40"><img src="assets/reskin/home/payment-card.svg" alt=""></span><span class="hm-t hm-lb">Virtual cards created</span><button class="hm-btn" type="button">Activate now</button></div>
+          </div>
+        </section>
+
+        <!-- Card · Action items 1043:50331 -->
+        <section class="hm-card">
+          <h2 class="hm-ct">Action Items</h2>
+          <div class="hm-row"><span class="hm-ic40"><img class="l" src="assets/reskin/home/login.svg" alt=""></span><span class="hm-t hm-lb">Import your passwords to Cloaked</span><button class="hm-btn" type="button">Get started</button></div>
+          <div class="hm-row"><span class="hm-ic40"><img class="l" src="assets/reskin/home/guard.svg" alt=""></span><span class="hm-t hm-lb">Set up two-factor authentication</span><button class="hm-btn" type="button">Get started</button></div>
+        </section>
+      </div>
+
+      <!-- Right column 597:12891 -->
+      <div class="hm-col">
+        <!-- Card · Exposures removed 597:12892 — ON_CLICK → 884:37361 Data Removal (SMART_ANIMATE .3s ease-out) -->
+        <a class="hm-card" id="hmExp" href="#data-removal" aria-label="Exposures removed: 68 — open Data Removal">
+          <h2 class="hm-ct">Exposures removed<img src="assets/reskin/home/info.svg" alt=""></h2>
+          <div class="hm-big">68</div>
+          <div class="hm-exp-c">
+            <div class="hm-bar">
+              <i style="--w:201;--c:var(--data-green-name)"></i><i style="--w:86;--c:var(--data-skyblue-address)"></i><i style="--w:80;--c:var(--data-rose-email)"></i><i style="--w:42;--c:var(--data-yellow-phone)"></i><i style="--w:13;--c:var(--data-darkblue-family)"></i>
+            </div>
+            <div>
+              <div class="hm-leg"><i style="--c:var(--data-green-name)"></i><span class="hm-t">Name</span><span class="hm-t">32</span></div>
+              <div class="hm-leg"><i style="--c:var(--data-skyblue-address)"></i><span class="hm-t">Address</span><span class="hm-t">14</span></div>
+              <div class="hm-leg"><i style="--c:var(--data-rose-email)"></i><span class="hm-t">Email</span><span class="hm-t">13</span></div>
+              <div class="hm-leg"><i style="--c:var(--data-yellow-phone)"></i><span class="hm-t">Phone</span><span class="hm-t">7</span></div>
+              <div class="hm-leg"><i style="--c:var(--data-darkblue-family)"></i><span class="hm-t">Family</span><span class="hm-t">2</span></div>
+            </div>
+          </div>
+        </a>
+
+        <!-- Recent Activities 872:28671 -->
+        <section class="hm-card">
+          <h2 class="hm-ct">Recent Activities</h2>
+          <div class="hm-date">Jun 8, 2026</div>
+          <div class="hm-li"><img src="assets/reskin/home/logo-lexilexi.png" alt=""><div class="hm-li-c"><div class="hm-li-top"><span>Lexilexis.com</span><span>3 Removed</span></div><div class="hm-li-sub">Name, email</div></div></div>
+          <div class="hm-date">Jun 3, 2026</div>
+          <div class="hm-li"><img src="assets/reskin/home/logo-twitter.svg" alt=""><div class="hm-li-c"><div class="hm-li-top"><span>Twitter account</span><span>Closed</span></div><div class="hm-li-sub">Unused account</div></div></div>
+          <div class="hm-li"><img src="assets/reskin/home/logo-google.svg" alt=""><div class="hm-li-c"><div class="hm-li-top"><span>Google search result</span><span>removed</span></div><div class="hm-li-sub">name, email, addres</div></div></div>
+          <button class="hm-link" type="button">See details</button>
+        </section>
+      </div>
+    </div>
+
+    <!-- Panel · Recent identities 597:12964 -->
+    <section class="hm-panel">
+      <div class="hm-ph">
+        <h2 class="hm-h3">Recent Identities</h2>
+        <div class="hm-views" aria-hidden="true">
+          <span class="hm-vw"><i style="left:3px;top:3px"></i><i style="left:3px;top:13px"></i><i style="left:13px;top:3px"></i><i style="left:13px;top:13px"></i></span>
+          <span class="hm-vw list"><i style="left:3px;top:3px"></i><i style="left:3px;top:13px"></i></span>
+        </div>
+      </div>
+      <div class="hm-idg hd"><span class="n">Name</span><span>Phone number</span><span>Email address</span><span>Username</span><span class="p">Password</span></div>
+      <div class="hm-idg"><span class="hm-av"><img src="assets/reskin/home/email-brand.svg" alt=""></span><span class="hm-t">(Unnamed)</span><span class="hm-s">—</span><span class="hm-t">naive.tuck.share@myclkd.id</span><span class="hm-s">—</span><span class="hm-s">—</span><button class="hm-ib" type="button" aria-label="More"><img src="assets/reskin/home/more.svg" alt=""></button></div>
+      <div class="hm-idg"><span class="hm-av"><img src="assets/reskin/home/phone-brand.svg" alt=""></span><span class="hm-t">(Unnamed)</span><span class="hm-t">+1 (470) 485-1053</span><span class="hm-s">—</span><span class="hm-s">—</span><span class="hm-s">—</span><button class="hm-ib" type="button" aria-label="More"><img src="assets/reskin/home/more.svg" alt=""></button></div>
+      <div class="hm-idg"><span class="hm-av"><img src="assets/reskin/home/email-brand.svg" alt=""></span><span class="hm-t">(Unnamed)</span><span class="hm-t">+1 (470) 394-0863</span><span class="hm-t">piano.chop.camp@myclkd.id</span><span class="hm-s">—</span><span class="hm-s">—</span><button class="hm-ib" type="button" aria-label="More"><img src="assets/reskin/home/more.svg" alt=""></button></div>
+      <div class="hm-idg"><span class="hm-av"><img src="assets/reskin/home/email-brand.svg" alt=""></span><span class="hm-t">me</span><span class="hm-t">+1 (615) 703-0639</span><span class="hm-t">bride.value.elder@myclkd.id</span><span class="hm-s">—</span><span class="hm-s">—</span><button class="hm-ib" type="button" aria-label="More"><img src="assets/reskin/home/more.svg" alt=""></button></div>
+    </section>
+
+    <!-- Panel · Major data breaches 597:13107 -->
+    <section class="hm-panel">
+      <div class="hm-ph col">
+        <h2 class="hm-h3">Major data breaches</h2>
+        <p class="hm-s">These companies have had major data breaches. If you have an account with one, create a new identity and use it to update your login there.</p>
+      </div>
+      <div class="hm-brl">
+        <div class="hm-brc">
+          <div class="hm-br"><img src="assets/reskin/home/logo-lastpass.svg" alt=""><span class="hm-t hm-ell">LastPass</span><span class="hm-bra"><button type="button" aria-label="Create identity"><img src="assets/reskin/home/add.svg" alt=""></button><button type="button" aria-label="Menu"><img src="assets/reskin/home/menu.svg" alt=""></button></span></div>
+          <div class="hm-br"><img src="assets/reskin/home/logo-boa.svg" alt=""><span class="hm-t hm-ell">Bank of America</span><span class="hm-bra"><button type="button" aria-label="Create identity"><img src="assets/reskin/home/add.svg" alt=""></button><button type="button" aria-label="Menu"><img src="assets/reskin/home/menu.svg" alt=""></button></span></div>
+          <div class="hm-br"><span class="hm-ini">2</span><span class="hm-t hm-ell">23andMe</span><span class="hm-bra"><button type="button" aria-label="Create identity"><img src="assets/reskin/home/add.svg" alt=""></button><button type="button" aria-label="Menu"><img src="assets/reskin/home/menu.svg" alt=""></button></span></div>
+          <div class="hm-br"><span class="hm-ini">L</span><span class="hm-t hm-ell">loanDepot</span><span class="hm-bra"><button type="button" aria-label="Create identity"><img src="assets/reskin/home/add.svg" alt=""></button><button type="button" aria-label="Menu"><img src="assets/reskin/home/menu.svg" alt=""></button></span></div>
+          <div class="hm-br"><span class="hm-ini">U</span><span class="hm-t hm-ell">United Healthcare</span><span class="hm-bra"><button type="button" aria-label="Create identity"><img src="assets/reskin/home/add.svg" alt=""></button><button type="button" aria-label="Menu"><img src="assets/reskin/home/menu.svg" alt=""></button></span></div>
+        </div>
+        <div class="hm-brc">
+          <div class="hm-br"><img src="assets/reskin/home/logo-duolingo.svg" alt=""><span class="hm-t hm-ell">Duolingo</span><span class="hm-bra"><button type="button" aria-label="Create identity"><img src="assets/reskin/home/add.svg" alt=""></button><button type="button" aria-label="Menu"><img src="assets/reskin/home/menu.svg" alt=""></button></span></div>
+          <div class="hm-br"><img src="assets/reskin/home/logo-trello.svg" alt=""><span class="hm-t hm-ell">Trello</span><span class="hm-bra"><button type="button" aria-label="Create identity"><img src="assets/reskin/home/add.svg" alt=""></button><button type="button" aria-label="Menu"><img src="assets/reskin/home/menu.svg" alt=""></button></span></div>
+          <div class="hm-br"><span class="hm-ini">C</span><span class="hm-t hm-ell">CareSource</span><span class="hm-bra"><button type="button" aria-label="Create identity"><img src="assets/reskin/home/add.svg" alt=""></button><button type="button" aria-label="Menu"><img src="assets/reskin/home/menu.svg" alt=""></button></span></div>
+          <div class="hm-br"><img src="assets/reskin/home/logo-tmobile.svg" alt=""><span class="hm-t hm-ell">T-mobile</span><span class="hm-bra"><button type="button" aria-label="Create identity"><img src="assets/reskin/home/add.svg" alt=""></button><button type="button" aria-label="Menu"><img src="assets/reskin/home/menu.svg" alt=""></button></span></div>
+          <div class="hm-br"><span class="hm-ini">U</span><span class="hm-t hm-ell">U-Haul</span><span class="hm-bra"><button type="button" aria-label="Create identity"><img src="assets/reskin/home/add.svg" alt=""></button><button type="button" aria-label="Menu"><img src="assets/reskin/home/menu.svg" alt=""></button></span></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</section>
+<!-- part: data-removal.html -->
+<section class="pg" data-pg="data-removal" aria-label="Data Removal">
+  <div class="dr">
+    <!-- Panel · Data brokers (884:37368 / 1086:28892) -->
+    <div class="brk">
+      <div class="brk-in">
+        <div class="brk-hd">
+          <h1 class="t-h2">Data Brokers</h1>
+          <button class="dd" type="button" aria-haspopup="listbox">Current scan<svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 9L1 3L11 3L6 9Z" fill="currentColor"/></svg></button>
+        </div>
+
+        <!-- Removing (886:38383) -->
+        <div class="sec">
+          <div class="sec-hd"><h2 class="t-h3">Removing</h2><button class="btn2 t-btn" type="button">Show 16 more</button></div>
+          <button class="row" type="button">
+            <span class="logo"><img src="assets/reskin/data-removal/lexilexi.png" alt=""></span>
+            <span class="tx"><span class="t-body">Lexilexi.com</span><span class="t-bsm t-2">Ensuring broker compliance</span></span>
+            <svg class="ic16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.5 7.5H12V8.5H8.5V12H7.5V8.5H4V7.5H7.5V4H8.5V7.5Z" fill="currentColor"/></svg>
+          </button>
+          <button class="row" type="button">
+            <span class="logo"><img src="assets/reskin/data-removal/spokeo.png" alt=""></span>
+            <span class="tx"><span class="t-body">Spokeo.com</span><span class="t-bsm t-2">Ensuring broker compliance</span></span>
+            <svg class="ic16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.5 7.5H12V8.5H8.5V12H7.5V8.5H4V7.5H7.5V4H8.5V7.5Z" fill="currentColor"/></svg>
+          </button>
+          <button class="row" type="button">
+            <span class="logo"><img src="assets/reskin/data-removal/adecco.png" alt=""></span>
+            <span class="tx"><span class="t-body">Adecco.com</span><span class="t-bsm t-2">Ensuring broker compliance</span></span>
+            <svg class="ic16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.5 7.5H12V8.5H8.5V12H7.5V8.5H4V7.5H7.5V4H8.5V7.5Z" fill="currentColor"/></svg>
+          </button>
+        </div>
+
+        <!-- Monitoring (886:38384) -->
+        <div class="sec">
+          <div class="sec-hd"><h2 class="t-h3">Monitoring</h2><button class="btn2 t-btn" type="button">Show 166 more</button></div>
+          <button class="row" type="button">
+            <span class="logo"><img src="assets/reskin/data-removal/lexilexi.png" alt=""></span>
+            <span class="tx"><span class="t-body">Lexilexis.com</span><span class="t-bsm t-2">3 exposures removed</span></span>
+            <span class="prog" role="progressbar" aria-valuenow="3" aria-valuemax="3"><i style="width:100%"></i></span>
+            <span class="of t-bsm t-2">3 of 3</span>
+            <svg class="ic16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.5 7.5H12V8.5H8.5V12H7.5V8.5H4V7.5H7.5V4H8.5V7.5Z" fill="currentColor"/></svg>
+          </button>
+          <button class="row" type="button">
+            <span class="logo"><img src="assets/reskin/data-removal/onetrust.png" alt=""></span>
+            <span class="tx"><span class="t-body">Onetrust</span><span class="t-bsm t-2">3 exposures removed</span></span>
+            <span class="prog" role="progressbar" aria-valuenow="3" aria-valuemax="3"><i style="width:100%"></i></span>
+            <span class="of t-bsm t-2">3 of 3</span>
+            <svg class="ic16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.5 7.5H12V8.5H8.5V12H7.5V8.5H4V7.5H7.5V4H8.5V7.5Z" fill="currentColor"/></svg>
+          </button>
+          <button class="row" type="button">
+            <span class="logo"><img src="assets/reskin/data-removal/twitter.svg" alt=""></span>
+            <span class="tx"><span class="t-body">Twitter account</span><span class="t-bsm t-2">4 exposures removed</span></span>
+            <span class="prog" role="progressbar" aria-valuenow="4" aria-valuemax="4"><i style="width:100%"></i></span>
+            <span class="of t-bsm t-2">4 of 4</span>
+            <svg class="ic16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.5 7.5H12V8.5H8.5V12H7.5V8.5H4V7.5H7.5V4H8.5V7.5Z" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column (884:37793 / 1086:28949) -->
+    <aside class="side">
+      <!-- Data removal · scan status (884:37794) -->
+      <div class="card bd c-dr">
+        <div class="c-hd"><h2 class="t-h3">Data removal</h2><span class="tag"><span class="dot"></span>Removing</span></div>
+        <div class="big">68</div>
+        <div class="t-bsm t-2">Exposures removed</div>
+        <div class="scan">
+          <div class="ticks" aria-hidden="true"></div>
+          <div class="lbl-row t-lbl"><span>Day 220</span><span>Next scan</span></div>
+        </div>
+      </div>
+
+      <!-- All-time removals (884:37854) -->
+      <div class="card bd c-all">
+        <h3 class="t-h3">All-time removals</h3>
+        <div class="legend">
+          <div class="lg"><span class="k t-body">Name</span><span class="tr"><i class="s-name" style="width:170px"></i></span><span class="v t-body">32</span></div>
+          <div class="lg"><span class="k t-body">Address</span><span class="tr"><i class="s-addr" style="width:74px"></i></span><span class="v t-body">14</span></div>
+          <div class="lg"><span class="k t-body">Email</span><span class="tr"><i class="s-email" style="width:69px"></i></span><span class="v t-body">13</span></div>
+          <div class="lg"><span class="k t-body">Phone</span><span class="tr"><i class="s-phone" style="width:37px"></i></span><span class="v t-body">7</span></div>
+          <div class="lg"><span class="k t-body">Family</span><span class="tr"><i class="s-fam" style="width:11px"></i></span><span class="v t-body">2</span></div>
+        </div>
+        <svg class="plot" viewBox="0 0 352 140" role="img" aria-label="Removals over time, Feb 16 to Nov 23, 2026">
+          <rect class="gl" width="352" height="1"/><rect class="gl" y="46" width="352" height="1"/><rect class="gl" y="93" width="352" height="1"/><rect class="gl" y="139" width="352" height="1"/>
+          <path class="s-name" d="M0 138.002L14.6854 117.502L29.3707 110.802L44.0561 99.5016L58.6293 95.0016L73.3147 85.0016L88 81.3016L102.685 77.8016L117.371 68.6016L132.056 65.6016L146.629 62.7016L161.315 59.9016L176 51.3016L190.685 48.8016L205.371 46.3016L220.056 43.9016L234.629 35.6016H249.315H264H278.685H293.371H308.056H322.629H337.315H352"/>
+          <path class="s-addr" d="M0 137.999L14.6854 128.999L29.3707 126.099L44.0561 121.199L58.6293 119.199L73.3147 114.799L88 113.199L102.685 111.699L117.371 107.699L132.056 106.299L146.629 105.099L161.315 103.799L176 100.099L190.685 98.9992L205.371 97.8992L220.056 96.7992L234.629 93.1992H249.315H264H278.685H293.371H308.056H322.629H337.315H352"/>
+          <path class="s-email" d="M0 137.998L14.6854 129.698L29.3707 126.998L44.0561 122.398L58.6293 120.498L73.3147 116.498L88 114.998L102.685 113.598L117.371 109.798L132.056 108.598L146.629 107.398L161.315 106.298L176 102.798L190.685 101.698L205.371 100.698L220.056 99.7984L234.629 96.3984H249.315H264H278.685H293.371H308.056H322.629H337.315H352"/>
+          <path class="s-phone" d="M0 138.002L14.6854 133.502L29.3707 132.102L44.0561 129.602L58.6293 128.602L73.3147 126.402L88 125.602L102.685 124.802L117.371 122.802L132.056 122.202L146.629 121.502L161.315 120.902L176 119.002L190.685 118.502L205.371 117.902L220.056 117.402L234.629 115.602H249.315H264H278.685H293.371H308.056H322.629H337.315H352"/>
+          <path class="s-fam" d="M0 138.002L14.6854 136.702L29.3707 136.302L44.0561 135.602L58.6293 135.302L73.3147 134.702L88 134.502L102.685 134.202L117.371 133.702L132.056 133.502L146.629 133.302L161.315 133.102L176 132.602L190.685 132.402L205.371 132.302L220.056 132.102L234.629 131.602H249.315H264H278.685H293.371H308.056H322.629H337.315H352"/>
+        </svg>
+        <div class="x-axis lbl-row t-lbl"><span>Start · Feb 16, 2026</span><span>Today · Nov 23, 2026</span></div>
+      </div>
+
+      <!-- FAQ (884:37895) -->
+      <div class="card c-faq">
+        <h3 class="t-h3">FAQ</h3>
+        <div class="faq">
+          <button class="fq" type="button"><span class="q t-body">What is a data broker?</span><svg class="ic16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.5 7.5H12V8.5H8.5V12H7.5V8.5H4V7.5H7.5V4H8.5V7.5Z" fill="currentColor"/></svg></button>
+          <button class="fq" type="button"><span class="q t-body">What is an exposure?</span><svg class="ic16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.5 7.5H12V8.5H8.5V12H7.5V8.5H4V7.5H7.5V4H8.5V7.5Z" fill="currentColor"/></svg></button>
+          <button class="fq" type="button"><span class="q t-body">How does Cloaked remove my data?</span><svg class="ic16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.5 7.5H12V8.5H8.5V12H7.5V8.5H4V7.5H7.5V4H8.5V7.5Z" fill="currentColor"/></svg></button>
+          <button class="fq" type="button"><span class="q t-body">How long does it take to delete my data?</span><svg class="ic16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.5 7.5H12V8.5H8.5V12H7.5V8.5H4V7.5H7.5V4H8.5V7.5Z" fill="currentColor"/></svg></button>
+          <button class="fq" type="button"><span class="q t-body">How do I fix wrong information or add additional information?</span><svg class="ic16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.5 7.5H12V8.5H8.5V12H7.5V8.5H4V7.5H7.5V4H8.5V7.5Z" fill="currentColor"/></svg></button>
+          <div class="sup"><span class="t-bsm t-2">Still have questions?</span><button class="btn2 t-btn" type="button">Get support</button></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+<!-- part: identities.html -->
+<section class="pg" data-pg="identities" data-view="list">
+  <div class="idp">
+    <header class="id-hd">
+      <h1>Identities</h1>
+      <label class="id-sr"><img src="assets/reskin/identities/search.svg" alt=""><input type="search" placeholder="Search all items" aria-label="Search all items"></label>
+    </header>
+    <div class="id-tb">
+      <nav class="id-tabs" aria-label="Identity filters">
+        <button class="id-tab on">All 27</button>
+        <button class="id-tab">Favorites 3</button>
+        <button class="id-tab">Ignored 0</button>
+        <button class="id-tab">Trash 2</button>
+      </nav>
+      <div class="id-tools">
+        <button class="id-dd"><span>Label:</span>All</button>
+        <button class="id-dd"><span>Filter:</span>All</button>
+        <div class="id-vt">
+          <button class="vt vt-g" data-view="grid" aria-label="Grid view"><i></i><i></i><i></i><i></i></button>
+          <button class="vt vt-l" data-view="list" aria-label="List view"><i></i><i></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="id-vw">
+      <div class="id-v id-list">
+        <div class="cols l-ch" role="row"><span>Name</span><span>Phone number</span><span>Email address</span><span>Username</span><span>Password</span><span></span></div>
+        <div class="l-ls" id="idList">
+          <div class="sel l-sel"><span class="cb"></span><span class="t-b">Select all</span></div>
+        </div>
+      </div>
+      <div class="id-v id-grid off">
+        <div class="sel g-sel"><span class="cb"></span><span class="t-b">Select all</span></div>
+        <div class="g-body" id="idGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="id-scrim" id="idScrim"></div>
+  <aside class="id-pn" id="idPanel" aria-label="Identity" aria-hidden="true">
+    <div class="pn-hd">
+      <button class="pn-ib" id="idPnClose" aria-label="Close"><img src="assets/reskin/identities/chevron-right.svg" alt=""></button>
+      <div class="pn-acts">
+        <button class="pn-chip" id="idPnInbox">Inbox</button>
+        <button class="pn-ib" aria-label="Notifications"><img src="assets/reskin/identities/bell.svg" alt=""></button>
+        <button class="pn-ib" aria-label="Edit"><img class="l7" src="assets/reskin/identities/pencil.svg" alt=""></button>
+        <button class="pn-ib" aria-label="Favorite"><img src="assets/reskin/identities/bookmark.svg" alt=""></button>
+        <button class="pn-ib" aria-label="Share"><img src="assets/reskin/identities/send.svg" alt=""></button>
+        <button class="pn-ib" aria-label="Delete"><img src="assets/reskin/identities/trash.svg" alt=""></button>
+      </div>
+    </div>
+    <div class="pn-bd" id="idPnBody">
+      <div class="pn-card">
+        <div class="pn-id"><span class="av al" id="idPnAv"></span><p class="pn-nm ph" id="idPnName">Add name or URL</p></div>
+        <div class="pn-f t-b"><span class="lb">Label</span><img class="lk" src="assets/reskin/identities/lock.svg" alt=""><span class="vl ph">Add a label</span></div>
+        <div class="pn-f t-b"><span class="lb">Website</span><img class="lk" src="assets/reskin/identities/lock.svg" alt=""><span class="vl ph">Add a website</span></div>
+      </div>
+      <div class="pn-card">
+        <div class="pn-sh t-b"><span class="tt">Section<img src="assets/reskin/identities/info.svg" alt=""></span></div>
+        <div class="pn-f t-b"><span class="lb">Phone</span><img class="lk" src="assets/reskin/identities/lock.svg" alt=""><span class="vl" data-f="phone"></span><button class="pn-more" aria-label="More"><img src="assets/reskin/identities/more.svg" alt=""></button></div>
+        <div class="pn-f t-b"><span class="lb">Email</span><img class="lk" src="assets/reskin/identities/lock.svg" alt=""><span class="vl" data-f="email"></span></div>
+        <div class="pn-f t-b"><span class="lb">Username</span><img class="lk" src="assets/reskin/identities/lock.svg" alt=""><span class="vl" data-f="user"></span><button class="pn-more" aria-label="More"><img src="assets/reskin/identities/more.svg" alt=""></button></div>
+        <div class="pn-f t-b"><span class="lb">Password</span><img class="lk" src="assets/reskin/identities/lock.svg" alt=""><span class="vl" data-f="pw"></span><button class="pn-more" aria-label="More"><img src="assets/reskin/identities/more.svg" alt=""></button></div>
+        <div class="pn-f t-b"><span class="lb">One-time passcode</span><img class="lk" src="assets/reskin/identities/lock.svg" alt=""><span class="vl ph">Add one-time passcode</span></div>
+      </div>
+      <div class="pn-card">
+        <div class="pn-sh t-b"><span class="tt">Other information<img src="assets/reskin/identities/info.svg" alt=""></span></div>
+        <div class="pn-sh t-b"><span class="tt">Contacts<img src="assets/reskin/identities/info.svg" alt=""></span><button class="pn-open">Open</button></div>
+        <div class="pn-sh t-b"><span class="tt">Communication Settings<img src="assets/reskin/identities/info.svg" alt=""></span><button class="pn-open">Open</button></div>
+        <div class="pn-f t-b"><span class="lb">Notes</span><img class="lk" src="assets/reskin/identities/lock.svg" alt=""><span class="vl ph">Add secure notes</span></div>
+        <div class="pn-sp"></div>
+      </div>
+    </div>
+  </aside>
+</section>
+<!-- part: inbox.html -->
+<section class="pg" data-pg="inbox" aria-label="Inbox">
+  <div class="in">
+    <!-- Header (1153:148320) -->
+    <header class="in-box in-hd">
+      <h1 class="in-ttl">Inbox</h1>
+      <label class="in-search"><img src="assets/reskin/inbox/search.svg" alt=""><input type="text" placeholder="Search all items" aria-label="Search all items"></label>
+    </header>
+
+    <div class="in-views">
+      <!-- ── List (926:33202) ── -->
+      <div class="in-v" data-v="list">
+        <div class="in-box in-tabbox">
+          <div class="in-tabs">
+            <div class="in-tablist" role="tablist">
+              <button class="in-tab on" role="tab" aria-selected="true">All 27</button>
+              <button class="in-tab" role="tab" aria-selected="false">Emails 0</button>
+              <button class="in-tab" role="tab" aria-selected="false">Texts 0</button>
+              <button class="in-tab" role="tab" aria-selected="false">Calls 2</button>
+              <button class="in-tab" role="tab" aria-selected="false">Requests 9</button>
+              <button class="in-tab" role="tab" aria-selected="false">Starred 0</button>
+            </div>
+            <div class="in-paging">
+              <button class="in-dd t-bsm">Show 20<img src="assets/reskin/inbox/chevron-down.svg" alt=""></button>
+              <button class="in-chev" aria-label="Previous page"><img src="assets/reskin/inbox/chevron-left.svg" alt=""></button>
+              <span class="in-count t-bsm t-2">1–20 of 26</span>
+              <button class="in-chev" aria-label="Next page"><img src="assets/reskin/inbox/chevron-right.svg" alt=""></button>
+            </div>
+          </div>
+        </div>
+        <div class="in-box in-rows">
+          <button class="in-row" data-go="inbox" data-state='{"msg":"sms-0143"}'><img class="av" src="assets/reskin/inbox/alias-email.svg" alt=""><span class="nm">Test Login</span><img class="ty" src="assets/reskin/inbox/sms.svg" alt="Text"><span class="sj">Crunch Inwood NY: Pump(kin) Spice Up Your Workout! Join …</span><span class="dt t-bsm">November 16</span></button>
+          <button class="in-row" data-go="inbox" data-state='{"msg":"google-security"}'><img class="av" src="assets/reskin/inbox/google.svg" alt=""><span class="nm">Google</span><img class="ty" src="assets/reskin/inbox/email.svg" alt="Email"><span class="sj">Security alert for bulb.bowl.lobby@gmail.com</span><span class="dt t-bsm">October 13</span></button>
+          <button class="in-row" data-go="inbox" data-state='{"msg":"google-security"}'><img class="av" src="assets/reskin/inbox/google.svg" alt=""><span class="nm">Google</span><img class="ty" src="assets/reskin/inbox/email.svg" alt="Email"><span class="sj">Someone added you as their recovery email</span><span class="dt t-bsm">October 13</span></button>
+          <button class="in-row" data-go="inbox" data-state='{"msg":"sms-0143"}'><img class="av" src="assets/reskin/inbox/cloaked.svg" alt=""><span class="nm">My Cloaked ID</span><img class="ty" src="assets/reskin/inbox/sms.svg" alt="Text"><span class="sj">G-323249 is your Google verification code.</span><span class="dt t-bsm">October 13</span></button>
+          <div class="in-row"><img class="av" src="assets/reskin/inbox/cloaked.svg" alt=""><span class="nm">My Cloaked ID</span><img class="ty" src="assets/reskin/inbox/call.svg" alt="Call"><span class="sj">Washington State</span><span class="dt t-bsm">September 25</span></div>
+          <button class="in-row" data-go="inbox" data-state='{"msg":"sms-0143"}'><img class="av" src="assets/reskin/inbox/cloaked.svg" alt=""><span class="nm">My Cloaked ID</span><img class="ty" src="assets/reskin/inbox/sms.svg" alt="Text"><span class="sj">Your Weee! order is delivered. Please click here http://syw.bz…</span><span class="dt t-bsm">September 12</span></button>
+          <button class="in-row" data-go="inbox" data-state='{"msg":"sms-0143"}'><img class="av" src="assets/reskin/inbox/cloaked.svg" alt=""><span class="nm">My Cloaked ID</span><img class="ty" src="assets/reskin/inbox/sms.svg" alt="Text"><span class="sj">Your mobile phone charger has been returned successfully! …</span><span class="dt t-bsm">September 4</span></button>
+          <button class="in-row" data-go="inbox" data-state='{"msg":"sms-0143"}'><img class="av" src="assets/reskin/inbox/cloaked.svg" alt=""><span class="nm">My Cloaked ID</span><img class="ty" src="assets/reskin/inbox/sms.svg" alt="Text"><span class="sj">Your byChronos verification code is: 003432. Don't share thi…</span><span class="dt t-bsm">August 28</span></button>
+          <div class="in-row"><img class="av" src="assets/reskin/inbox/cloaked.svg" alt=""><span class="nm">My Cloaked ID</span><img class="ty" src="assets/reskin/inbox/call.svg" alt="Call"><span class="sj">Florida</span><span class="dt t-bsm">August 11</span></div>
+          <button class="in-row" data-go="inbox" data-state='{"msg":"sms-0143"}'><img class="av" src="assets/reskin/inbox/cloaked.svg" alt=""><span class="nm">My Cloaked ID</span><img class="ty" src="assets/reskin/inbox/sms.svg" alt="Text"><span class="sj">Authorize a login. Use code: 776-330. Never share it. Revolut …</span><span class="dt t-bsm">August 3</span></button>
+          <div class="in-row"><img class="av" src="assets/reskin/inbox/alias-email.svg" alt=""><span class="nm">Aura</span><img class="ty" src="assets/reskin/inbox/call.svg" alt="Call"><span class="sj">New York, NY</span><span class="dt t-bsm">July 30</span></div>
+          <div class="in-row"><img class="av" src="assets/reskin/inbox/cloaked.svg" alt=""><span class="nm">My Cloaked ID</span><img class="ty" src="assets/reskin/inbox/call.svg" alt="Call"><span class="sj">New York, NY</span><span class="dt t-bsm">July 30</span></div>
+          <div class="in-row"><img class="av" src="assets/reskin/inbox/alias-email.svg" alt=""><span class="nm">Cloaked, inc.</span><img class="ty" src="assets/reskin/inbox/email.svg" alt="Email"><span class="sj">$9.99 payment to Cloaked, inc. was unsuccessful again</span><span class="dt t-bsm">May 15</span></div>
+          <div class="in-end"></div>
+        </div>
+      </div>
+
+      <!-- ── Message open · email (1153:143815 · content 1153:143867) ── -->
+      <div class="in-v" data-v="google-security" hidden>
+        <article class="in-box in-mv">
+          <h2 class="in-subj">Security alert for bulb.bowl.lobby@gmail.com</h2>
+          <div class="in-meta">
+            <span class="in-ava" aria-hidden="true">G</span>
+            <div class="in-from">
+              <span class="who">Google · no-reply@accounts.google.com</span>
+              <button class="in-to t-bsm t-2">To me<img src="assets/reskin/inbox/chevron-down-secondary.svg" alt=""></button>
+            </div>
+            <span class="in-when t-bsm t-2">October 13 (12hours ago)</span>
+            <div class="in-acts">
+              <button aria-label="Forward"><img src="assets/reskin/inbox/forward.svg" alt=""></button>
+              <button aria-label="More"><img src="assets/reskin/inbox/more.svg" alt=""></button>
+            </div>
+          </div>
+          <p>A new sign-in was detected on your Google Account from a Mac device.</p>
+          <p>If this was you, you don’t need to do anything. If not, we’ll help you secure your account.</p>
+          <p>You received this email to let you know about important changes to your Google Account and services.</p>
+        </article>
+        <div class="in-cmp">
+          <div class="in-box">
+            <input class="in-field" type="text" placeholder="Write a reply" aria-label="Write a reply">
+            <button class="in-send" aria-label="Send"><img src="assets/reskin/inbox/send.svg" alt=""></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Message open · text thread (1153:144173 · content 1153:144225) ── -->
+      <div class="in-v" data-v="sms-0143" hidden>
+        <article class="in-box in-mv">
+          <h2 class="in-subj">+1 (212) 555-0143</h2>
+          <div class="in-meta">
+            <span class="in-ava" aria-hidden="true">G</span>
+            <div class="in-from"><span class="who">My Cloaked ID</span></div>
+          </div>
+          <div class="in-thread">
+            <div class="in-date">Sunday, November 16 · 9:41 AM</div>
+            <div class="in-bub inc">Crunch Inwood NY: Pump(kin) Spice Up Your Workout! Join now for $0 enrollment through 11/30. Reply STOP to opt out.</div>
+            <div class="in-bub outg">STOP</div>
+            <div class="in-bub inc">You have been unsubscribed and will no longer receive messages from this number.</div>
+          </div>
+        </article>
+        <div class="in-cmp">
+          <div class="in-box">
+            <input class="in-field" type="text" placeholder="Write a reply" aria-label="Write a reply">
+            <button class="in-send" aria-label="Send"><img src="assets/reskin/inbox/send.svg" alt=""></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- part: pay.html -->
+<section class="pg ov" data-pg="pay" aria-label="Cloaked Pay">
+  <div class="pay-scroll">
+    <div class="pay-body">
+      <img class="pay-img" src="assets/reskin/pay/card-stack.jpg" alt="" width="1493" height="898">
+      <div class="pay-fade"></div>
+      <div class="pay-copy">
+        <h1 class="pay-title">A virtual card for <br>every purpose, organized your way</h1>
+        <p class="pay-sub">Stop spreading one card number across the web. Make a card for shopping, subscriptions, or travel, and give each one a name and its own limit.</p>
+      </div>
+    </div>
+  </div>
+  <div class="pay-scrim"></div>
+  <button class="pay-close" type="button" aria-label="Close"><img src="assets/reskin/pay/close.svg" alt=""></button>
+  <div class="pay-head">Cloaked Pay</div>
+  <div class="pay-cta">
+    <button class="pay-pill" type="button"><span>Scroll to explore</span><img src="assets/reskin/pay/scroll-down.svg" alt=""></button>
+    <button class="pay-btn" type="button">Create virtual card</button>
+  </div>
+</section>
+<!-- part: account.html -->
+<section class="pg" data-pg="account" aria-label="Account settings">
+  <div class="set">
+    <nav class="sn" aria-label="Settings">
+      <div class="sn-it on" aria-current="page">Account</div>
+      <button class="sn-it" type="button">Personal information</button>
+      <button class="sn-it" type="button">Forwarding</button>
+      <button class="sn-it" type="button">Data Removal &amp; Identity Monitoring</button>
+      <button class="sn-it" type="button" data-sn="subscription">Subscription</button>
+      <button class="sn-it" type="button">Recovery key</button>
+      <button class="sn-it" type="button">Email</button>
+    </nav>
+    <div class="sc-wrap">
+      <div class="sc">
+        <h1 class="sc-h1">Account</h1>
+        <p class="sc-lead">Manage your account settings.</p>
+        <div class="sc-user">
+          <img src="assets/reskin/account/cloaked-mark.svg" alt="">
+          <div class="tx"><span class="sc-label">Username</span><span class="val">+13477070288</span></div>
+        </div>
+        <button class="sc-row" type="button"><span class="tx"><span class="t">Change password</span></span><img src="assets/reskin/account/arrow-right.svg" alt=""></button>
+        <button class="sc-row" type="button"><span class="tx"><span class="t">Account recovery</span></span><img src="assets/reskin/account/arrow-right.svg" alt=""></button>
+        <button class="sc-row" type="button"><span class="tx"><span class="t">Passkeys</span><span class="s">No passkeys</span></span><img src="assets/reskin/account/arrow-right.svg" alt=""></button>
+        <button class="sc-row" type="button"><span class="tx"><span class="t">Two-factor authentication</span><span class="s">Not enabled</span></span><img src="assets/reskin/account/arrow-right.svg" alt=""></button>
+        <button class="sc-row" type="button"><span class="tx"><span class="t">Export my data</span></span><img src="assets/reskin/account/arrow-right.svg" alt=""></button>
+        <button class="sc-row" type="button"><span class="tx"><span class="t">Reset account</span></span><img src="assets/reskin/account/arrow-right.svg" alt=""></button>
+        <button class="sc-row" type="button"><span class="tx"><span class="t">Manage account</span></span><img src="assets/reskin/account/arrow-right.svg" alt=""></button>
+        <button class="sc-row" type="button"><span class="tx"><span class="t">Change avatar</span></span><img src="assets/reskin/account/arrow-right.svg" alt=""></button>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- part: subscription.html -->
+<section class="pg" data-pg="subscription" aria-label="Subscription settings">
+  <div class="set">
+    <nav class="sn" aria-label="Settings">
+      <button class="sn-it" type="button" data-sn="account">Account</button>
+      <button class="sn-it" type="button">Personal information</button>
+      <button class="sn-it" type="button">Forwarding</button>
+      <button class="sn-it" type="button">Data Removal &amp; Identity Monitoring</button>
+      <div class="sn-it on" aria-current="page">Subscription</div>
+      <button class="sn-it" type="button">Recovery key</button>
+      <button class="sn-it" type="button">Email</button>
+    </nav>
+    <div class="sc-wrap">
+      <div class="sc">
+        <h1 class="sc-h1">Subscription</h1>
+        <p class="sc-lead">You were on a Monthly subscription plan. Reactivate to restore access.</p>
+        <section class="sc-sec" aria-label="Payment method">
+          <h2 class="sc-h4">Payment method</h2>
+          <p class="sc-err">Your account is expired. Update your payment method to restore access to all Cloaked services.</p>
+          <div class="sc-act"><button class="sc-btn" type="button" data-go="paywall">Reactivate account</button></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- part: paywall.html -->
+<section class="pg ov" data-pg="paywall" aria-label="Choose your plan">
+  <div class="pw">
+    <div class="pw-tog" role="radiogroup" aria-label="Billing period">
+      <span class="pw-thumb" aria-hidden="true"></span>
+      <button class="pw-opt" type="button" role="radio" aria-checked="false" data-bill="monthly">Monthly</button>
+      <button class="pw-opt on" type="button" role="radio" aria-checked="true" data-bill="annual">Annual -15%</button>
+    </div>
+    <div class="pw-cards">
+      <article class="pw-card">
+        <div class="pw-top">
+          <div class="pw-name"><h2>Individual</h2></div>
+          <div class="pw-price"><span class="pw-amt">$96</span><span class="pw-per">$8/mo each <em>save 25%</em></span></div>
+        </div>
+        <button class="pw-sel" type="button">Select</button>
+        <div class="pw-rule"></div>
+        <div class="pw-feat">
+          <h3>Features</h3>
+          <ul>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Monthly data removal</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Unlimited phone and email aliases</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Full-featured password manager</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>$1M in dentity theft insurance (US only)</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Unlimited devices</span></li>
+          </ul>
+        </div>
+      </article>
+      <article class="pw-card">
+        <div class="pw-top">
+          <div class="pw-name"><h2>Couple</h2></div>
+          <div class="pw-price"><span class="pw-amt">$164</span><span class="pw-per">$6.83/mo each <em>save 25%</em></span></div>
+        </div>
+        <button class="pw-sel" type="button">Select</button>
+        <div class="pw-rule"></div>
+        <div class="pw-feat">
+          <h3>Features</h3>
+          <ul>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Monthly data removal</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Unlimited phone and email aliases</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Full-featured password manager</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>$1M in dentity theft insurance (US only)</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Unlimited devices</span></li>
+            <li class="soon"><img src="assets/reskin/paywall/check.svg" alt=""><span>Enroll family in data removal</span><b class="pw-tag">Coming soon</b></li>
+            <li class="soon"><img src="assets/reskin/paywall/check.svg" alt=""><span>Family dashboard with insights</span><b class="pw-tag">Coming soon</b></li>
+            <li class="soon"><img src="assets/reskin/paywall/check.svg" alt=""><span>Breach alerts for family data</span><b class="pw-tag">Coming soon</b></li>
+          </ul>
+        </div>
+      </article>
+      <article class="pw-card">
+        <div class="pw-top">
+          <div class="pw-name"><h2>Family</h2><span>3-4 members</span></div>
+          <div class="pw-price"><span class="pw-amt">$240</span><span class="pw-per">$5.00/mo each <em>save 25%</em></span></div>
+        </div>
+        <button class="pw-sel" type="button">Select</button>
+        <div class="pw-rule"></div>
+        <div class="pw-feat">
+          <h3>Features</h3>
+          <ul>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Monthly data removal</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Unlimited phone and email aliases</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Full-featured password manager</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>$1M in dentity theft insurance (US only)</span></li>
+            <li><img src="assets/reskin/paywall/check.svg" alt=""><span>Unlimited devices</span></li>
+            <li class="soon"><img src="assets/reskin/paywall/check.svg" alt=""><span>Enroll family in data removal</span><b class="pw-tag">Coming soon</b></li>
+            <li class="soon"><img src="assets/reskin/paywall/check.svg" alt=""><span>Family dashboard with insights</span><b class="pw-tag">Coming soon</b></li>
+            <li class="soon"><img src="assets/reskin/paywall/check.svg" alt=""><span>Breach alerts for family data</span><b class="pw-tag">Coming soon</b></li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+  </main>
+</div>
+
+
+<div class="dbg" id="dbg" hidden><b id="dbgCode"></b><span id="dbgName"></span></div>
+
+<script>
+/* ── Shell: pages, sidebar, browser bar ── */
+(function () {
+  var root = document.documentElement, $ = function (id) { return document.getElementById(id); };
+  var URLS = { home: 'home', 'data-removal': 'data-removal', monitoring: 'monitoring', pay: 'pay', identities: 'identities', inbox: 'inbox', account: 'settings/account', subscription: 'settings/subscription', paywall: 'plans' };
+  var NAV = { account: 'account', subscription: 'account', paywall: null };   /* which sidebar row lights up */
+  var hist = [], cur = null;
+  var RS = window.RS = {
+    page: function () { return cur; },
+    hooks: {},   /* RS.hooks[page] = { enter(state), leave() } from the parts */
+    go: function (pg, state, opts) {
+      opts = opts || {};
+      var el = document.querySelector('.pg[data-pg="' + pg + '"]');
+      if (!el) { console.warn('no page', pg); return; }
+      if (cur && cur !== pg && !opts.noHist) hist.push(cur);
+      var prev = cur && document.querySelector('.pg[data-pg="' + cur + '"]');
+      if (prev && prev !== el) { prev.classList.remove('on'); if (RS.hooks[cur] && RS.hooks[cur].leave) RS.hooks[cur].leave(); }
+      cur = pg; el.classList.add('on');
+      if (!opts.keepScroll) el.scrollTop = 0;
+      $('bbUrl').textContent = 'my.cloaked.com/' + (URLS[pg] || pg);
+      var navPg = pg in NAV ? NAV[pg] : pg;
+      document.querySelectorAll('.sb-row').forEach(function (r) { r.classList.toggle('on', r.dataset.go === navPg && navPg !== 'account'); });
+      root.dataset.pg = pg;
+      if (RS.hooks[pg] && RS.hooks[pg].enter) RS.hooks[pg].enter(state || {});
+      if (location.hash.slice(1) !== pg) history.replaceState(null, '', '#' + pg);
+      dbg();
+    },
+    back: function () { var p = hist.pop(); if (p) RS.go(p, null, { noHist: true }); },
+    collapse: function (on) { root.classList.toggle('sb-c', on == null ? !root.classList.contains('sb-c') : !!on); },
+    collapsed: function () { return root.classList.contains('sb-c'); },
+    code: {}   /* RS.code[page] = ['HM-R', 'Figma 597:12816'] for the D label */
+  };
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-go]'); if (!g) return;
+    e.preventDefault(); RS.go(g.dataset.go, g.dataset.state ? JSON.parse(g.dataset.state) : null);
+  });
+  $('sbTog').addEventListener('click', function () { RS.collapse(); });
+  $('bbBack').addEventListener('click', function () { RS.back(); });
+  function dbg() { var c = RS.code[cur] || ['—', cur || '']; $('dbgCode').textContent = c[0]; $('dbgName').textContent = c[1]; }
+  addEventListener('keydown', function (e) { if (e.key === 'd' || e.key === 'D') { if (/input|textarea/i.test(e.target.tagName)) return; $('dbg').hidden = !$('dbg').hidden; } });
+  window.addEventListener('DOMContentLoaded', function () {
+    var h = location.hash.slice(1); RS.go(document.querySelector('.pg[data-pg="' + h + '"]') ? h : 'home', null, { noHist: true });
+  });
+})();
+</script>
+<!-- part: home.html -->
+<script>
+(function () {
+  var pg = document.querySelector('.pg[data-pg="home"]');
+  var t = null;
+  RS.code['home'] = ['HM-R', 'Figma 597:12816'];
+  RS.hooks['home'] = {
+    enter: function () { clearTimeout(t); pg.classList.remove('hm-leave'); },
+    leave: function () { t = setTimeout(function () { pg.classList.remove('hm-leave'); }, 320); }
+  };
+  /* Card · Exposures removed → Data Removal (Figma: ON_CLICK NAVIGATE 884:37361, SMART_ANIMATE .3s ease-out) */
+  document.getElementById('hmExp').addEventListener('click', function (e) {
+    e.preventDefault();
+    pg.classList.add('hm-leave');
+    RS.go('data-removal');
+  });
+})();
+</script>
+<!-- part: data-removal.html -->
+<script>
+(function () {
+  var pg = document.querySelector('.pg[data-pg="data-removal"]');
+  if (!pg) return;
+  /* Scan timeline (884:37802): 48 ticks, the 2nd (today, day 220) is the tall brand tick */
+  var ticks = pg.querySelector('.ticks'), html = '';
+  for (var i = 0; i < 48; i++) html += i === 1 ? '<i class="now"></i>' : '<i></i>';
+  ticks.innerHTML = html;
+  RS.hooks['data-removal'] = { enter: function () {}, leave: function () {} };
+  RS.code['data-removal'] = ['DR-R', 'Figma 884:37361'];
+})();
+</script>
+<!-- part: identities.html -->
+<script>
+(function () {
+  var A = 'assets/reskin/identities/';
+  var pg = document.querySelector('.pg[data-pg="identities"]');
+  var PW = '••••••••', DASH = '—';
+  /* the identities as Figma lists them (926:32716); g = group index */
+  var IDS = [
+    { g: 0, name: 'My Cloaked ID', av: 'cloaked', phone: '+1 (727) 620-9927', small: true },
+    { g: 1, name: '', av: 'email', email: 'naive.tuck.share@myclkd.id' },
+    { g: 1, name: '', av: 'phone', phone: '+1 (470) 485-1053' },
+    { g: 1, name: '', av: 'email', phone: '+1 (470) 394-0863', email: 'piano.chop.camp@myclkd.id' },
+    { g: 1, name: 'me', av: 'email', phone: '+1 (615) 703-0639', email: 'bride.value.elder@myclkd.id' },
+    { g: 1, name: 'Nike', av: 'nike', pw: true },
+    { g: 1, name: '', av: 'email', email: 'big.ringo.month@myclkd.id' },
+    { g: 1, name: '', av: 'email', email: 'busy.shell.short@cloaked.id' },
+    { g: 1, name: '', av: 'email', email: 'care.pitch.out@myclkd.id' },
+    { g: 2, name: 'Google 3', av: 'google', user: 'margaret611', pw: true },
+    { g: 2, name: 'New Identity', av: 'email' }
+  ];
+  var GROUPS = ['', 'Previous 30 days', 'October 2026'];
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function avatar(d) {
+    if (d.av === 'email' || d.av === 'phone') return '<span class="av al"><img src="' + A + 'vault-' + d.av + '.svg" alt=""></span>';
+    return '<span class="av ' + d.av + '"><img src="' + A + 'logo-' + d.av + '.svg" alt=""></span>';
+  }
+  function cell(v, small) { return v ? '<span class="ell ' + (small ? 't-s' : 't-b') + ' c-v">' + esc(v) + '</span>' : '<span class="ell t-s c-e">' + DASH + '</span>'; }
+  function rowHtml(d, i) {
+    return '<div class="row cols" role="button" tabindex="0" data-i="' + i + '">' +
+      '<span class="r-nm">' + avatar(d) + '<span class="ell t-b">' + esc(d.name || '(Unnamed)') + '</span></span>' +
+      cell(d.phone, d.small) + cell(d.email, d.small) + cell(d.user, d.small) + cell(d.pw ? PW : '', d.small) +
+      '<span class="r-act"><span class="r-more"><img src="' + A + 'more.svg" alt=""></span></span></div>';
+  }
+  function tileHtml(d, i) {
+    var sub = d.email || d.phone || d.user || DASH;
+    return '<div class="tile" role="button" tabindex="0" data-i="' + i + '">' + avatar(d) +
+      '<span class="ell t-s">' + esc(d.name || '(Unnamed)') + '</span><span class="ell t-l">' + esc(sub) + '</span></div>';
+  }
+  /* render list + grid */
+  var list = '', grid = '', g = -1, tiles = '';
+  IDS.forEach(function (d, i) {
+    if (d.g !== g) {
+      if (tiles) { grid += '<div class="tiles">' + tiles + '</div>'; tiles = ''; }
+      g = d.g;
+      if (GROUPS[g]) { list += '<div class="l-grp">' + GROUPS[g] + '</div>'; grid += '<div class="g-grp">' + GROUPS[g] + '</div>'; }
+    }
+    list += rowHtml(d, i); tiles += tileHtml(d, i);
+  });
+  grid += '<div class="tiles">' + tiles + '</div>';
+  document.getElementById('idList').insertAdjacentHTML('beforeend', list);
+  document.getElementById('idGrid').innerHTML = grid;
+
+  /* list ↔ grid (SMART_ANIMATE .4s cubic-bezier(.65,0,.35,1), reset scroll) */
+  var vw = pg.querySelector('.id-vw');
+  function setView(v, animate) {
+    v = v === 'grid' ? 'grid' : 'list';
+    vw.classList.toggle('now', !animate);
+    pg.dataset.view = v;
+    pg.querySelector('.id-list').classList.toggle('off', v !== 'list');
+    pg.querySelector('.id-grid').classList.toggle('off', v !== 'grid');
+    pg.scrollTop = 0;
+    if (!animate) { void vw.offsetWidth; vw.classList.remove('now'); }
+  }
+  pg.querySelectorAll('.vt').forEach(function (b) {
+    b.addEventListener('click', function () { if (pg.dataset.view !== b.dataset.view) setView(b.dataset.view, true); });
+  });
+
+  /* identity panel (open SMART_ANIMATE .45s ease-in-out · close .4s) */
+  var pn = document.getElementById('idPanel');
+  function fill(d) {
+    var av = document.getElementById('idPnAv');
+    av.outerHTML = avatar(d).replace('<span class="av', '<span id="idPnAv" class="av');
+    var nm = document.getElementById('idPnName');
+    nm.textContent = d.name || 'Add name or URL'; nm.classList.toggle('ph', !d.name);
+    var vals = { phone: [d.phone, 'Enter a phone number'], email: [d.email, 'Enter an email address'], user: [d.user, 'Enter a username'], pw: [d.pw ? PW : '', 'Enter a password'] };
+    pn.querySelectorAll('[data-f]').forEach(function (el) { var v = vals[el.dataset.f]; el.textContent = v[0] || v[1]; el.classList.toggle('ph', !v[0]); });
+  }
+  function openPanel(i, now) {
+    fill(IDS[i] || IDS[1]);
+    document.getElementById('idPnBody').scrollTop = 0;
+    pg.classList.toggle('pn-now', !!now);
+    pg.classList.add('pn-on'); pn.setAttribute('aria-hidden', 'false');
+    if (now) { void pn.offsetWidth; pg.classList.remove('pn-now'); }
+  }
+  function closePanel(now) {
+    pg.classList.toggle('pn-now', !!now);
+    pg.classList.remove('pn-on'); pn.setAttribute('aria-hidden', 'true');
+    if (now) { void pn.offsetWidth; pg.classList.remove('pn-now'); }
+  }
+  pg.addEventListener('click', function (e) {
+    var it = e.target.closest('.row, .tile'); if (it) openPanel(+it.dataset.i);
+  });
+  pg.addEventListener('keydown', function (e) {
+    var it = e.target.closest && e.target.closest('.row, .tile');
+    if (it && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openPanel(+it.dataset.i); }
+  });
+  document.getElementById('idScrim').addEventListener('click', function () { closePanel(); });
+  document.getElementById('idPnClose').addEventListener('click', function () { closePanel(); });
+  document.getElementById('idPnInbox').addEventListener('click', function () { RS.go('inbox'); });   /* Figma: DISSOLVE to Proto · Inbox */
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && pg.classList.contains('pn-on')) closePanel(); });
+  /* while the panel is open the page behind it does not scroll (wheel over the scrim / panel chrome) */
+  [document.getElementById('idScrim'), pn].forEach(function (el) {
+    el.addEventListener('wheel', function (e) { if (!e.target.closest('.pn-bd')) e.preventDefault(); }, { passive: false });
+  });
+
+  RS.hooks['identities'] = {
+    /* state: { view: 'list' | 'grid', panel: <index into IDS> } */
+    enter: function (state) {
+      setView(state && state.view, false);
+      if (state && state.panel != null) openPanel(state.panel === true ? 1 : state.panel, true); else closePanel(true);
+    },
+    leave: function () { closePanel(true); }
+  };
+  RS.code['identities'] = ['ID-R', 'Figma 926:32662'];
+})();
+</script>
+<!-- part: inbox.html -->
+<script>
+(function () {
+  /* Inbox: list ⇄ message inside one page.
+     RS.go('inbox')                       → the list (926:33196)
+     RS.go('inbox', {msg:'google-security'}) → "Security alert…" email (1153:143815)  — Google rows
+     RS.go('inbox', {msg:'sms-0143'})        → +1 (212) 555-0143 text thread (1153:144173) — Test Login + My Cloaked ID text rows
+     Figma: row → message DISSOLVE .25s ease-out; sidebar Inbox → list DISSOLVE .2s; browser Back → back to the list. */
+  var pg = document.querySelector('.pg[data-pg="inbox"]'); if (!pg || !window.RS) return;
+  var FRAMES = { list: '926:33196', 'google-security': '1153:143815', 'sms-0143': '1153:144173' };
+  var ALIAS = { '1153:143815': 'google-security', '1153:144173': 'sms-0143', google: 'google-security', email: 'google-security', sms: 'sms-0143', text: 'sms-0143' };
+  var views = {}; pg.querySelectorAll('.in-v').forEach(function (v) { views[v.dataset.v] = v; });
+  var cur = 'list', active = false, fromList = false, backing = false;
+  RS.code['inbox'] = ['IN-R', 'Figma ' + FRAMES.list];
+
+  function resolve(id) { if (id == null || id === '') return 'list'; id = String(id); id = ALIAS[id] || id; return views[id] ? id : 'list'; }
+
+  function show(id, dur) {
+    var next = views[id], prev = views[cur];
+    cur = id;
+    Object.keys(views).forEach(function (k) {
+      var v = views[k]; if (v === next || (dur && v === prev)) return;
+      clearTimeout(v._t); v.classList.remove('out', 'fade', 'now'); v.hidden = true;
+    });
+    clearTimeout(next._t); next.classList.remove('out');
+    if (!dur || prev === next) { next.classList.add('now'); next.classList.remove('fade'); next.hidden = false; void next.offsetWidth; next.classList.remove('now'); return; }
+    next.style.transitionDuration = prev.style.transitionDuration = dur + 's';
+    next.classList.add('now', 'fade'); next.hidden = false; void next.offsetWidth;
+    next.classList.remove('now', 'fade');
+    prev.classList.add('out');
+    prev._t = setTimeout(function () { prev.hidden = true; prev.classList.remove('out'); prev.style.transitionDuration = ''; }, dur * 1000 + 30);
+    next._t = setTimeout(function () { next.style.transitionDuration = ''; }, dur * 1000 + 30);
+  }
+
+  RS.hooks['inbox'] = {
+    enter: function (st) {
+      var id = resolve(st && st.msg), inPage = active;
+      active = true;
+      if (!inPage) fromList = false;
+      else if (id !== 'list' && cur === 'list') fromList = true;
+      if (id === 'list') fromList = false;
+      show(id, inPage ? (id !== 'list' || backing ? 0.25 : 0.2) : 0);
+      backing = false;
+      RS.code['inbox'] = ['IN-R', 'Figma ' + FRAMES[id]];
+    },
+    leave: function () { active = false; }
+  };
+
+  /* Browser-bar Back (Figma BACK): a message opened from the list goes back to the list, not to the previous page. */
+  var bb = document.getElementById('bbBack');
+  document.addEventListener('click', function (e) {
+    if (!bb || !bb.contains(e.target)) return;
+    if (RS.page() === 'inbox' && cur !== 'list' && fromList) {
+      e.stopPropagation(); e.preventDefault();
+      backing = true; RS.go('inbox', {});
+    }
+  }, true);
+})();
+</script>
+<!-- part: pay.html -->
+<script>
+(function () {
+  var me = document.querySelector('.pg[data-pg="pay"]'); if (!me) return;
+  var sc = me.querySelector('.pay-scroll'), held = [], heldT = 0, cameFrom = null;
+  var DUR = 600;   /* MOVE_IN .6s */
+
+  /* the page under the overlay stays put while the panel slides (Figma overlays keep the frame below) */
+  function release() { clearTimeout(heldT); held.forEach(function (el) { el.style.transition = ''; el.style.opacity = ''; el.style.visibility = ''; }); held = []; }
+  function holdUnder() {
+    release(); cameFrom = null;
+    document.querySelectorAll('.pg:not(.on)').forEach(function (el) {
+      if (el === me || getComputedStyle(el).visibility !== 'visible') return;
+      el.style.transition = 'none'; el.style.opacity = '1'; el.style.visibility = 'visible';
+      held.push(el); cameFrom = el.dataset.pg;
+    });
+    heldT = setTimeout(release, DUR + 50);
+  }
+  /* on close, the page we return to is simply there under the sliding panel */
+  function showUnderNow() {
+    Promise.resolve().then(function () {
+      var n = document.querySelector('.pg.on');
+      if (!n || n === me) return;
+      n.style.transition = 'none';
+      setTimeout(function () { n.style.transition = ''; }, DUR + 50);
+    });
+  }
+
+  function fade() {
+    var y = sc.scrollTop;
+    me.style.setProperty('--pay-fade', Math.min(1, y / 120).toFixed(3));
+    me.style.setProperty('--pay-scrim', Math.min(1, y / 90).toFixed(3));
+  }
+  sc.addEventListener('scroll', fade, { passive: true });
+
+  /* Button-toolBar/Icon → CLOSE (reverse of MOVE_IN) */
+  me.querySelector('.pay-close').addEventListener('click', function () {
+    if (cameFrom) { RS.back(); if (RS.page() !== 'pay') return; }
+    /* opened straight from the URL: nothing under the panel to go back to */
+    var t = document.querySelector('.pg[data-pg="home"]') || document.querySelector('.pg:not([data-pg="pay"]):not(.ov)');
+    if (t) RS.go(t.dataset.pg);
+  });
+  /* Scroll to explore → scroll the panel body */
+  me.querySelector('.pay-pill').addEventListener('click', function () {
+    sc.scrollTo({ top: sc.scrollHeight - sc.clientHeight, behavior: 'smooth' });
+  });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && RS.page() === 'pay') me.querySelector('.pay-close').click(); });
+
+  RS.hooks['pay'] = {
+    enter: function () { sc.scrollTop = 0; fade(); holdUnder(); },
+    leave: function () { release(); showUnderNow(); }
+  };
+  RS.code['pay'] = ['PAY-R', 'Figma 886:38385'];
+})();
+</script>
+<!-- part: account.html -->
+<script>
+(function () {
+  /* Settings session, shared by account / subscription / paywall:
+     entering settings collapses the sidebar (Figma shows it collapsed there). Leaving by Back to the page we came
+     from restores what it was; leaving through the sidebar keeps it collapsed (Figma's targets are the "· Collapsed" frames).
+     Cloaked Pay + Paywall cover the sidebar, so they keep the session open. */
+  var S = RS.settings || (RS.settings = (function () {
+    var KEEP ={ account: 1, subscription: 1, paywall: 1, pay: 1 };
+    var st = { active: false, saved: false, back: false };
+    /* the browser bar's Back (Figma BACK) — flagged before the shell's own handler runs */
+    document.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('#bbBack')) { st.back = true; setTimeout(function () { st.back = false; }, 0); }
+    }, true);
+    return {
+      enter: function () {
+        if (!st.active) { st.active = true; st.saved = RS.collapsed(); }
+        RS.collapse(true);
+      },
+      leave: function () {
+        Promise.resolve().then(function () {
+          var to = RS.page();
+          if (!st.active || KEEP[to]) return;
+          if (st.back) RS.collapse(st.saved);
+          st.active = false;
+        });
+      },
+      /* settings nav: DISSOLVE .25s cubic-bezier(.65,0,.35,1) (Figma 926:33728) */
+      swap: function (from, to) {
+        var a = document.querySelector('.pg[data-pg="' + from + '"]'), b = document.querySelector('.pg[data-pg="' + to + '"]');
+        var tr = 'opacity .25s cubic-bezier(.65,0,.35,1), visibility 0s ';
+        if (a) a.style.transition = tr + '.25s';
+        if (b) b.style.transition = tr + '0s';
+        RS.go(to);
+        setTimeout(function () { if (a) a.style.transition = ''; if (b) b.style.transition = ''; }, 300);
+      }
+    };
+  })());
+
+  var me = document.querySelector('.pg[data-pg="account"]'); if (!me) return;
+  me.querySelectorAll('[data-sn]').forEach(function (b) {
+    b.addEventListener('click', function () { S.swap('account', b.dataset.sn); });
+  });
+  RS.hooks['account'] = { enter: function () { S.enter(); }, leave: function () { S.leave(); } };
+  RS.code['account'] = ['AC-R', 'Figma 926:33705'];
+})();
+</script>
+<!-- part: subscription.html -->
+<script>
+(function () {
+  var me = document.querySelector('.pg[data-pg="subscription"]'); if (!me) return;
+  /* the settings session lives in account.html (built first); fall back to a plain collapse if it is missing */
+  var S = RS.settings || { enter: function () { RS.collapse(true); }, leave: function () {}, swap: function (f, t) { RS.go(t); } };
+  /* Settings nav · Account → Account (mirror of Figma 926:33728: DISSOLVE .25s cubic-bezier(.65,0,.35,1)) */
+  me.querySelectorAll('[data-sn]').forEach(function (b) {
+    b.addEventListener('click', function () { S.swap('subscription', b.dataset.sn); });
+  });
+  /* "Reactivate account" (926:33869) → Paywall 1 · Choose your plan: NAVIGATE, DISSOLVE .2s ease-out = RS.go via data-go */
+  RS.hooks['subscription'] = { enter: function () { S.enter(); }, leave: function () { S.leave(); } };
+  RS.code['subscription'] = ['SU-R', 'Figma 926:33749'];
+})();
+</script>
+<!-- part: paywall.html -->
+<script>
+(function () {
+  var me = document.querySelector('.pg[data-pg="paywall"]'); if (!me) return;
+  var thumb = me.querySelector('.pw-thumb'), opts = me.querySelectorAll('.pw-opt');
+  /* Monthly / Annual: the white chip slides to the chosen option (Figma has only the Annual state and no monthly prices) */
+  function place(anim) {
+    var on = me.querySelector('.pw-opt.on'); if (!on || !on.offsetWidth) return;
+    if (!anim) thumb.style.transition = 'none';
+    thumb.style.left = on.offsetLeft + 'px'; thumb.style.width = on.offsetWidth + 'px';
+    if (!anim) { thumb.offsetWidth; thumb.style.transition = ''; }
+  }
+  opts.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.classList.contains('on')) return;
+      opts.forEach(function (o) { var y = o === b; o.classList.toggle('on', y); o.setAttribute('aria-checked', y ? 'true' : 'false'); });
+      place(true);
+    });
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(false); });
+  addEventListener('resize', function () { place(false); });
+  /* Figma wires only the browser Back here (BACK = reverse DISSOLVE → the shell's RS.back) */
+  var S = RS.settings;
+  RS.hooks['paywall'] = {
+    enter: function () { place(false); },
+    leave: function () { if (S) S.leave(); }
+  };
+  RS.code['paywall'] = ['PW-R', 'Figma 819:59373'];
+})();
+</script>
+</body>
+</html>

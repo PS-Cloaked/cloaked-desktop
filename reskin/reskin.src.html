@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloaked · Desktop Reskin</title>
+<!--
+  Christine Exploration · Cloaked desktop · Reskin as an HTML prototype (4 Dec 2026).
+  Figma "Dashboard" Sq0rZegrRxUs7cweeeukK0 · section "Cloaked desktop · Reskin" 637:19637 (17 Proto frames).
+  One file: the shell (browser bar 935:25358 · sidebar "Sidebar / Desktop" 926:32667, expanded 372 / collapsed 81) and the
+  pages, each a <section class="pg" data-pg="…">. Built from reskin/reskin.src.html + reskin/parts/*.html by reskin/build.py.
+  Motion is the Figma prototype's: page to page DISSOLVE .2s ease-out · sidebar collapse SMART_ANIMATE .35s ease-in-out ·
+  Cloaked Pay MOVE_IN from the bottom .6s cubic-bezier(.65,0,.35,1).
+-->
+<style>
+  @font-face { font-family: 'Simula'; src: url('assets/fonts/Simula-Book.otf') format('opentype'); font-weight: 400; font-display: swap; }
+  /* Cloaked Design System 4.5 tokens, by role (Figma variables as named in the file) */
+  :root {
+    --bkgd-01: #F3F1ED;            /* global/background/bkgd_01 */
+    --bkgd-02: #FFFFFF;            /* global/background/bkgd_02 */
+    --bkgd-dark: #1B1B18;          /* global/background/bkgd_02 (dark) — the active nav chip */
+    --text-1: #141410;             /* global/text/primary */
+    --text-2: #84827E;             /* global/text/secondary */
+    --text-1-dk: #F3F1ED;
+    --divider: rgba(11,11,10,.15); /* divider/divider */
+    --btn-primary: #0B0B0A;        /* button/primary/container */
+    --btn-primary-text: #FFFFFF;   /* button/primary/text */
+    --brand: #FF550C;              /* Cloaked Brand */
+    --black: #0B0B0A;
+    --identity-blue-01: #96D3E9; --identity-blue-02: #1A4459;
+    --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', 'Helvetica Neue', Arial, sans-serif;
+    --serif: 'New York', ui-serif, 'Simula', Georgia, 'Times New Roman', serif;
+    --bar-h: 84px;                 /* the browser bar */
+    --sb-w: 372px;                 /* sidebar, expanded */
+    --sb-w-c: 81px;                /* sidebar, collapsed */
+    --ease-io: cubic-bezier(.42,0,.58,1);
+    --ease-out: cubic-bezier(0,0,.58,1);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { background: var(--bkgd-01); color: var(--text-1); font: 400 16px/1.5 var(--sans); letter-spacing: -0.16px; -webkit-font-smoothing: antialiased; min-width: 1280px; overflow: hidden; }
+  button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; cursor: pointer; text-align: inherit; }
+  a { color: inherit; text-decoration: none; }
+  img, svg { display: block; }
+
+  /* ── Browser bar (935:25358): tabs 40 + toolbar 44 ── */
+  .bb { position: fixed; left: 0; top: 0; right: 0; height: var(--bar-h); z-index: 50; background: var(--bkgd-01); }
+  .bb-tabs { height: 40px; display: flex; align-items: flex-end; gap: 20px; padding-left: 16px; overflow: hidden; }
+  .bb-win { width: 52px; height: 22px; flex: none; }
+  .bb-tab { width: 240px; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 10px 10px 0 0; background: var(--bkgd-02); font-size: 14px; line-height: 1.5; letter-spacing: -0.14px; }
+  .bb-tab .fav { width: 16px; height: 16px; display: grid; place-items: center; }
+  .bb-tool { height: 44px; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: var(--bkgd-02); border-bottom: 1px solid var(--divider); }
+  .bb-nav { display: flex; align-items: center; gap: 16px; }
+  .bb-nav svg { width: 20px; height: 20px; }
+  .bb-omni { flex: 1; height: 32px; display: flex; align-items: center; padding: 0 16px; border-radius: 16px; background: var(--bkgd-01); font-size: 14px; line-height: 1.5; letter-spacing: -0.14px; white-space: nowrap; }
+
+  /* ── App: sidebar + main, under the browser bar ── */
+  .app { position: fixed; left: 0; right: 0; top: var(--bar-h); bottom: 0; display: flex; }
+  .sb { position: relative; z-index: 10; flex: none; width: var(--sb-w); height: 100%; background: var(--bkgd-02); border-right: 1px solid var(--divider);
+        display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; transition: width .35s var(--ease-io); }
+  html.sb-c .sb { width: var(--sb-w-c); }
+  .sb-top { height: 121px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid var(--divider); position: relative; }
+  .sb-brand { display: flex; align-items: center; gap: 16px; transition: opacity .25s var(--ease-io); }
+  .sb-brand .mk { width: 24px; height: 24px; display: grid; place-items: center; }
+  .sb-brand .mk svg { width: 21.6px; height: 15.6px; }
+  .sb-brand .wm { width: 71.5px; height: 16.1px; }
+  .sb-tog { position: absolute; right: 20px; top: 40px; width: 40px; height: 40px; border-radius: 50%; transition: right .35s var(--ease-io); }
+  .sb-tog svg { width: 40px; height: 40px; }
+  .sb-tog .ex { display: none; }
+  html.sb-c .sb-tog { right: 20px; }
+  html.sb-c .sb-tog .co { display: none; }
+  html.sb-c .sb-tog .ex { display: block; }
+  html.sb-c .sb-brand { opacity: 0; pointer-events: none; }
+  .sb-row { height: 80px; flex: none; display: flex; align-items: center; gap: 8px; padding: 20px; border-bottom: 1px solid var(--divider); background: var(--bkgd-02); white-space: nowrap; width: 100%; text-align: left; }
+  .sb-row:hover { background: #FAF9F7; }
+  .sb-row .chip { width: 40px; height: 40px; flex: none; border-radius: 20px; background: var(--bkgd-01); color: var(--text-1); display: grid; place-items: center; transition: background .2s var(--ease-io), color .2s var(--ease-io); }
+  .sb-row .chip svg { width: 24px; height: 24px; }
+  .sb-row .chip svg.pay { width: 16.5px; height: 16.5px; }
+  .sb-row .lb { flex: 1; min-width: 0; transition: opacity .25s var(--ease-io); }
+  .sb-row .ct { transition: opacity .25s var(--ease-io); }
+  .sb-row.nolink { cursor: default; }
+  .sb-row.nolink:hover { background: var(--bkgd-02); }
+  .sb-row .chip .cut { stroke: var(--bkgd-01); }
+  .sb-row.on .chip .cut { stroke: var(--bkgd-dark); }
+  .sb-row.on .chip { background: var(--bkgd-dark); color: var(--text-1-dk); }
+  .sb-row.on .lb { font-weight: 510; line-height: 1.4; }
+  .sb-row .av { width: 40px; height: 40px; flex: none; }
+  html.sb-c .sb-row .lb, html.sb-c .sb-row .ct { opacity: 0; }
+  html.sb-c .sb-row { border-bottom-color: transparent; }   /* collapsed: no lines between the icons (Figma 1086:29281) */
+  .sb-acts { flex: none; padding: 20px; display: flex; gap: 8px; }
+  .sb-acts .bt { flex: 1; height: 40px; display: flex; align-items: center; justify-content: center; padding: 0 16px; border-radius: 32px; font-size: 14px; line-height: 1.2; letter-spacing: -0.28px; white-space: nowrap; transition: opacity .2s var(--ease-io); }
+  .sb-acts .bt.pri { background: var(--btn-primary); color: var(--btn-primary-text); }
+  .sb-acts .bt.sec { border: 1px solid var(--divider); }
+  .sb-acts-c { display: none; flex-direction: column; align-items: center; gap: 20px; padding: 20px 0 20px; }
+  .sb-acts-c button { width: 40px; height: 40px; }
+  html.sb-c .sb-acts { display: none; }
+  html.sb-c .sb-acts-c { display: flex; }
+
+  /* ── Main: one page at a time; pages dissolve in (DISSOLVE .2s ease-out) ── */
+  .main { position: relative; flex: 1; min-width: 0; height: 100%; }
+  .pg { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; opacity: 0; visibility: hidden; transition: opacity .2s var(--ease-out), visibility 0s .2s; }
+  .pg.on { opacity: 1; visibility: visible; transition: opacity .2s var(--ease-out), visibility 0s; }
+  .pg:not(.on) { pointer-events: none; }   /* a page on its way out never takes a click */
+  /* pages that sit over everything (Cloaked Pay, Paywall) */
+  .ov { position: fixed; left: 0; right: 0; top: var(--bar-h); bottom: 0; z-index: 30; overflow-y: auto; }
+  /* settings pages (Account, Subscription) keep the sidebar collapsed */
+
+  /* debug label (D) */
+  .dbg { position: fixed; right: 12px; bottom: 12px; z-index: 99; padding: 6px 10px; border-radius: 8px; background: rgba(20,20,16,.92); color: #f3f1ed; font: 11px/1.4 ui-monospace, Menlo, monospace; }
+  .dbg b { color: #7fe3b5; font-weight: 600; margin-right: 6px; }
+</style>
+<!--PART-STYLES-->
+</head>
+<body>
+<div class="bb" id="bb">
+  <div class="bb-tabs">
+    <svg class="bb-win" viewBox="0 0 52 22" fill="none"><circle cx="6" cy="6" r="6" fill="#0B0B0A" fill-opacity=".15"/><circle cx="26" cy="6" r="6" fill="#0B0B0A" fill-opacity=".15"/><circle cx="46" cy="6" r="6" fill="#0B0B0A" fill-opacity=".15"/></svg>
+    <div class="bb-tab"><span class="fav"><svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M3.64293 10.4C3.64293 10.4 -0.845067 8.80251 0.141785 7.11644C0.770611 6.05145 2.20677 7.20502 4.45026 8.3586L3.64191 10.4H3.64293Z" fill="#130F02"/><path d="M9.1189 9.86699C12.5298 10.1327 14.041 8.63467 14.4 8.19174C14.4 8.19174 12.3634 5.67298 11.1636 3.98297C10.3461 2.83235 9.29943 1.19648 8.70002 0.246652C8.48703 -0.0909558 7.97788 -0.0771734 7.76083 0.258465C5.53357 3.69163 1.432 6.26551 0.512085 6.76159C1.23929 6.46827 2.56591 7.38267 4.36213 8.35907C4.36213 8.35907 5.69585 9.03232 6.59953 9.34434C7.75779 9.74395 9.11991 9.86797 9.11991 9.86797L9.1189 9.86699Z" fill="#FF550C"/></svg></span>Cloaked</div>
+  </div>
+  <div class="bb-tool">
+    <div class="bb-nav">
+      <button id="bbBack" aria-label="Back"><svg viewBox="0 0 20 20" fill="none"><path d="M11.5947 5.44922L12.6123 6.55078L7.52148 11.25L19.6035 11.25L19.6035 12.75L7.52148 12.75L12.6123 17.4492L11.5947 18.5508L4.49805 12L11.5947 5.44922Z" fill="#141410" transform="translate(-2 -2)"/></svg></button>
+      <svg viewBox="0 0 20 20" fill="none"><path opacity=".35" d="M20.1055 12L13.0088 18.5508L11.9912 17.4492L17.082 12.75H5V11.25H17.082L11.9912 6.55078L13.0088 5.44922L20.1055 12Z" fill="#141410" transform="translate(-2 -2)"/></svg>
+      <svg viewBox="0 0 20 20" fill="none"><path d="M15.8838 12.9166L12.9419 15.8585L12.0581 14.9748L13.4912 13.5416H5V12.2916H13.4912L12.0581 10.8585L12.9419 9.97475L15.8838 12.9166Z" fill="#141410"/><path d="M7.94189 5.02521L6.51204 6.45506H15V7.70506H6.50553L7.94189 9.14142L7.05811 10.0252L4.11621 7.08331L7.05811 4.14142L7.94189 5.02521Z" fill="#141410"/></svg>
+    </div>
+    <div class="bb-omni" id="bbUrl">my.cloaked.com/home</div>
+  </div>
+</div>
+
+<div class="app">
+  <!-- Sidebar / Desktop (926:32667 expanded · 1086:29281 collapsed) -->
+  <nav class="sb" id="sb">
+    <div>
+      <div class="sb-top">
+        <a class="sb-brand" data-go="home" href="#home" aria-label="Cloaked · Home">
+          <span class="mk"><svg viewBox="0 0 15 11" fill="none"><path d="M3.64293 10.4C3.64293 10.4 -0.845067 8.80251 0.141785 7.11644C0.770611 6.05145 2.20677 7.20502 4.45026 8.3586L3.64191 10.4H3.64293Z" fill="#130F02"/><path d="M9.1189 9.86699C12.5298 10.1327 14.041 8.63467 14.4 8.19174C14.4 8.19174 12.3634 5.67298 11.1636 3.98297C10.3461 2.83235 9.29943 1.19648 8.70002 0.246652C8.48703 -0.0909558 7.97788 -0.0771734 7.76083 0.258465C5.53357 3.69163 1.432 6.26551 0.512085 6.76159C1.23929 6.46827 2.56591 7.38267 4.36213 8.35907C4.36213 8.35907 5.69585 9.03232 6.59953 9.34434C7.75779 9.74395 9.11991 9.86797 9.11991 9.86797L9.1189 9.86699Z" fill="#FF550C"/></svg></span>
+          <img class="wm" src="assets/reskin/shell/wordmark.svg" alt="cloaked">
+        </a>
+        <button class="sb-tog" id="sbTog" aria-label="Collapse sidebar">
+          <svg class="co" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="19.7" fill="#fff" stroke="#0B0B0A" stroke-opacity=".15" stroke-width=".571"/><path d="M23 14L17 20L23 26" stroke-width="1.5" stroke-linejoin="round" stroke="#141410"/></svg>
+          <svg class="ex" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="19.7" fill="#fff" stroke="#0B0B0A" stroke-opacity=".15" stroke-width=".571"/><path d="M17 26L23 20L17 14" stroke-width="1.5" stroke-linejoin="round" stroke="#141410"/></svg>
+        </button>
+      </div>
+      <button class="sb-row" data-go="account"><img class="av" src="assets/reskin/shell/avatar.svg" alt=""><span class="lb">+1234567890</span></button>
+      <button class="sb-row" data-go="home"><span class="chip"><svg viewBox="0 0 24 24" fill="none"><path d="M21 10.0001V21H15.1768H8.82324H3V10.0001L11.9428 3L21 10.0001Z" fill="currentColor"/></svg></span><span class="lb">Home</span></button>
+      <button class="sb-row" data-go="data-removal"><span class="chip"><svg viewBox="0 0 24 24" fill="none"><path d="M6.44238 17.5791H9.53516V20.25H3.75V14.5234H6.44238V17.5791ZM20.2217 20.25H14.4365V17.5791H17.5283V14.5234H20.2217V20.25ZM20.249 13.2764H3.77637V10.7178H20.249V13.2764ZM9.53516 6.4209H6.44238V9.47656H3.75V3.75H9.53516V6.4209ZM20.2217 9.47656H17.5283V6.4209H14.4365V3.75H20.2217V9.47656Z" fill="currentColor"/></svg></span><span class="lb">Data Removal</span></button>
+      <div class="sb-row nolink"><span class="chip"><svg viewBox="0 0 24 24" fill="none"><path d="M11.9999 5.92188C10.6961 5.92189 9.42703 6.34155 8.37976 7.11816C7.33247 7.8948 6.5621 8.98771 6.18347 10.2354C5.80499 11.4829 5.83824 12.8193 6.27722 14.0469C6.71627 15.2744 7.53818 16.3282 8.62195 17.0527C9.70588 17.7774 10.9945 18.1349 12.2968 18.0713C13.5989 18.0076 14.8463 17.5269 15.8544 16.7002C16.8625 15.8734 17.578 14.744 17.8954 13.4795C18.2127 12.2149 18.1145 10.8816 17.6161 9.67676L20.3163 8.55957C21.0543 10.3436 21.1992 12.3178 20.7294 14.1904C20.2595 16.063 19.1997 17.7347 17.7069 18.959C16.2142 20.1831 14.3675 20.895 12.4393 20.9893C10.511 21.0834 8.60294 20.5554 6.99792 19.4824C5.3929 18.4094 4.17537 16.8482 3.52527 15.0303C2.87532 13.2126 2.82706 11.234 3.38757 9.38672C3.94822 7.53928 5.08876 5.9205 6.63953 4.77051C8.19019 3.62074 10.0694 3.00002 11.9999 3V5.92188ZM11.9999 9.75C13.2425 9.75 14.2499 10.7574 14.2499 12C14.2499 13.2426 13.2425 14.25 11.9999 14.25C10.7573 14.25 9.74988 13.2426 9.74988 12C9.74988 10.7574 10.7573 9.75005 11.9999 9.75Z" fill="currentColor"/></svg></span><span class="lb">Identity Monitoring</span></div>
+      <button class="sb-row" data-go="pay"><span class="chip"><svg class="pay" viewBox="0 0 17 17" fill="none"><path d="M16.5 12.417C16.5 13.4294 15.6794 14.2498 14.667 14.25H1.83301C0.82064 14.2498 8.0846e-06 13.4294 0 12.417V7.125H16.5V12.417ZM1.875 10.125V12.375H5.625V10.125H1.875ZM14.667 2.25C15.6794 2.25018 16.5 3.07157 16.5 4.08398V5.25H0V4.08398C0 3.07157 0.820635 2.25018 1.83301 2.25H14.667Z" fill="currentColor"/></svg></span><span class="lb">Cloaked Pay</span></button>
+      <button class="sb-row" data-go="identities"><span class="chip"><svg viewBox="0 0 24 24" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M19.5 6C20.3284 6 21 6.67157 21 7.5V16.5C21 17.3284 20.3284 18 19.5 18H4.5C3.67157 18 3 17.3284 3 16.5V7.5C3 6.67157 3.67157 6 4.5 6H19.5ZM11.25 12.7126V13.8376H17.25V12.7126H11.25ZM5.25 8.25V12H9V8.25H5.25ZM11.25 10.4626V11.5876H18.75V10.4626H11.25ZM11.25 8.21265V9.33765H18.75V8.21265H11.25Z" fill="currentColor"/></svg></span><span class="lb">All identities</span></button>
+      <button class="sb-row" data-go="inbox"><span class="chip"><svg viewBox="0 0 24 24" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M21 12V17.5C21 18.3284 20.3284 19 19.5 19H4.5C3.67157 19 3 18.3284 3 17.5V12L7 12L9 14.5H15L17 12L21 12Z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M21 11.9999L17.5 6.5H6.5L3 11.9999L7 11.9999L9 14.4999H15L17 11.9999L21 11.9999Z" fill="currentColor"/><path d="M2.75 11.75H6.8438L8.9063 14.25H15.0938L17.1563 11.75H21.25" stroke-width="1.125" class="cut"/></svg></span><span class="lb">Inbox</span><span class="ct">9</span></button>
+    </div>
+    <div>
+      <div class="sb-acts"><button class="bt pri">New identity</button><button class="bt sec">Compose message</button></div>
+      <div class="sb-acts-c">
+        <button aria-label="New identity"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="19.64" fill="#0B0B0A" stroke="#535353" stroke-width=".714"/><path d="M20.964 19.8926H24.714V20.964H20.964V24.714H19.8926V20.964H16.1426V19.8926H19.8926V16.1426H20.964V19.8926Z" fill="#fff"/></svg></button>
+        <button aria-label="Compose message"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="19.64" fill="#fff" stroke="#0B0B0A" stroke-opacity=".15" stroke-width=".714"/><path d="M25.668 10.21L12.9578 22.92L12.2708 27.729L17.08 27.042L29.7902 14.3322L25.668 10.21Z" stroke-width="1.5" stroke-linejoin="bevel" stroke="#141410"/></svg></button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main" id="main">
+<!--PART-PAGES-->
+  </main>
+</div>
+<!--PART-OVERLAYS-->
+
+<div class="dbg" id="dbg" hidden><b id="dbgCode"></b><span id="dbgName"></span></div>
+
+<script>
+/* ── Shell: pages, sidebar, browser bar ── */
+(function () {
+  var root = document.documentElement, $ = function (id) { return document.getElementById(id); };
+  var URLS = { home: 'home', 'data-removal': 'data-removal', monitoring: 'monitoring', pay: 'pay', identities: 'identities', inbox: 'inbox', account: 'settings/account', subscription: 'settings/subscription', paywall: 'plans' };
+  var NAV = { account: 'account', subscription: 'account', paywall: null };   /* which sidebar row lights up */
+  var hist = [], cur = null;
+  var RS = window.RS = {
+    page: function () { return cur; },
+    hooks: {},   /* RS.hooks[page] = { enter(state), leave() } from the parts */
+    go: function (pg, state, opts) {
+      opts = opts || {};
+      var el = document.querySelector('.pg[data-pg="' + pg + '"]');
+      if (!el) { console.warn('no page', pg); return; }
+      if (cur && cur !== pg && !opts.noHist) hist.push(cur);
+      var prev = cur && document.querySelector('.pg[data-pg="' + cur + '"]');
+      if (prev && prev !== el) { prev.classList.remove('on'); if (RS.hooks[cur] && RS.hooks[cur].leave) RS.hooks[cur].leave(); }
+      cur = pg; el.classList.add('on');
+      if (!opts.keepScroll) el.scrollTop = 0;
+      $('bbUrl').textContent = 'my.cloaked.com/' + (URLS[pg] || pg);
+      var navPg = pg in NAV ? NAV[pg] : pg;
+      document.querySelectorAll('.sb-row').forEach(function (r) { r.classList.toggle('on', r.dataset.go === navPg && navPg !== 'account'); });
+      root.dataset.pg = pg;
+      if (RS.hooks[pg] && RS.hooks[pg].enter) RS.hooks[pg].enter(state || {});
+      if (location.hash.slice(1) !== pg) history.replaceState(null, '', '#' + pg);
+      dbg();
+    },
+    back: function () { var p = hist.pop(); if (p) RS.go(p, null, { noHist: true }); },
+    collapse: function (on) { root.classList.toggle('sb-c', on == null ? !root.classList.contains('sb-c') : !!on); },
+    collapsed: function () { return root.classList.contains('sb-c'); },
+    code: {}   /* RS.code[page] = ['HM-R', 'Figma 597:12816'] for the D label */
+  };
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-go]'); if (!g) return;
+    e.preventDefault(); RS.go(g.dataset.go, g.dataset.state ? JSON.parse(g.dataset.state) : null);
+  });
+  $('sbTog').addEventListener('click', function () { RS.collapse(); });
+  $('bbBack').addEventListener('click', function () { RS.back(); });
+  function dbg() { var c = RS.code[cur] || ['—', cur || '']; $('dbgCode').textContent = c[0]; $('dbgName').textContent = c[1]; }
+  addEventListener('keydown', function (e) { if (e.key === 'd' || e.key === 'D') { if (/input|textarea/i.test(e.target.tagName)) return; $('dbg').hidden = !$('dbg').hidden; } });
+  window.addEventListener('DOMContentLoaded', function () {
+    var h = location.hash.slice(1); RS.go(document.querySelector('.pg[data-pg="' + h + '"]') ? h : 'home', null, { noHist: true });
+  });
+})();
+</script>
+<!--PART-SCRIPTS-->
+</body>
+</html>

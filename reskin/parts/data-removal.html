@@ -1,0 +1,221 @@
+<style>
+/* ── Data Removal (Figma 884:37361 expanded · 1086:28886 collapsed) ──
+   Content frame 926:34078: "Panel · Data brokers" (fluid, content 705 wide, centred) + right column 394 wide.
+   The whole content frame scrolls vertically (Figma overflow VERTICAL), so the page scrolls as one. */
+.pg[data-pg="data-removal"] {
+  --label-container: var(--bkgd-01);   /* label/container */
+  --label-content: var(--black);       /* label/content */
+  --graph-background: var(--bkgd-01);  /* graph/background */
+  --graph-divider: #E0DDD6;            /* graph/divider */
+  --status-success-solid: #008924;     /* status/success-solid */
+  --data-green-name: #00C876;          /* data-types/green-name */
+  --data-skyblue-address: #0067FF;     /* data-types/skyblue-address */
+  --data-rose-email: #E172EB;          /* data-types/rose-email */
+  --data-yellow-phone: #FFD447;        /* data-types/yellow-phone-number */
+  --data-darkblue-family: #003677;     /* data-types/darkblue-family */
+  --dr-hover: color-mix(in srgb, var(--bkgd-01) 55%, transparent);
+  background: var(--bkgd-02);
+  color: var(--text-1);
+}
+.pg[data-pg="data-removal"] .dr { display: flex; align-items: flex-start; min-height: 100%; }
+
+/* type (Figma text styles) */
+.pg[data-pg="data-removal"] .t-h2 { font-size: 32px; line-height: 1.15; letter-spacing: 0; font-weight: 400; }      /* Desktop/H2 */
+.pg[data-pg="data-removal"] .t-h3 { font-size: 26px; line-height: 1.2; letter-spacing: 0; font-weight: 400; }       /* Desktop/H3 */
+.pg[data-pg="data-removal"] .t-body { font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; }                 /* Desktop/Body */
+.pg[data-pg="data-removal"] .t-bsm { font-size: 14px; line-height: 1.5; letter-spacing: -0.14px; }                  /* Desktop/Body Small */
+.pg[data-pg="data-removal"] .t-btn { font-size: 14px; line-height: 1.2; letter-spacing: -0.28px; }                  /* Body Small */
+.pg[data-pg="data-removal"] .t-lbl { font-size: 12px; line-height: 1.3; letter-spacing: 0.48px; text-transform: uppercase; color: var(--text-2); } /* Desktop/Label */
+.pg[data-pg="data-removal"] .t-2 { color: var(--text-2); }
+
+/* shared bits */
+.pg[data-pg="data-removal"] .ic16 { width: 16px; height: 16px; flex: none; color: var(--text-1); }
+.pg[data-pg="data-removal"] .btn2 { height: 32px; flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; border: 1px solid var(--divider); border-radius: 100px; white-space: nowrap; transition: background .2s var(--ease-io); }
+.pg[data-pg="data-removal"] .btn2:hover { background: var(--bkgd-01); }
+
+/* ── Panel · Data brokers (884:37368): padding 40/20/48, gap 16, divider on the right, fixed 1238 tall ── */
+.pg[data-pg="data-removal"] .brk { flex: 1 1 auto; min-width: 0; height: 1238px; padding: 40px 20px 48px; border-right: 1px solid var(--divider); }
+.pg[data-pg="data-removal"] .brk-in { width: 100%; max-width: 705px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.pg[data-pg="data-removal"] .brk-hd { display: flex; align-items: center; justify-content: space-between; height: 37px; white-space: nowrap; }
+.pg[data-pg="data-removal"] .dd { height: 28px; display: inline-flex; align-items: center; gap: 4px; padding: 0 12px 0 16px; border-radius: 24px; background: var(--label-container); font-size: 12px; line-height: 1.3; letter-spacing: 0; text-transform: uppercase; white-space: nowrap; transition: background .2s var(--ease-io); }
+.pg[data-pg="data-removal"] .dd:hover { background: color-mix(in srgb, var(--label-container) 82%, var(--black)); }
+.pg[data-pg="data-removal"] .dd svg { width: 12px; height: 12px; }
+.pg[data-pg="data-removal"] .sec-hd { display: flex; align-items: center; justify-content: space-between; padding: 40px 0 32px; border-bottom: 1px solid var(--divider); white-space: nowrap; }
+.pg[data-pg="data-removal"] .row { position: relative; width: 100%; display: flex; align-items: center; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--divider); text-align: left; }
+.pg[data-pg="data-removal"] .row::before { content: ''; position: absolute; inset: 0 -12px; border-radius: 0; background: var(--dr-hover); opacity: 0; transition: opacity .2s var(--ease-io); pointer-events: none; }
+.pg[data-pg="data-removal"] .row:hover::before { opacity: 1; }
+.pg[data-pg="data-removal"] .row > * { position: relative; }
+.pg[data-pg="data-removal"] .logo { width: 40px; height: 40px; flex: none; overflow: hidden; }
+.pg[data-pg="data-removal"] .logo img { width: 40px; height: 40px; }
+.pg[data-pg="data-removal"] .row .tx { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
+.pg[data-pg="data-removal"] .prog { width: 112px; height: 4px; flex: none; border-radius: 2px; overflow: hidden; background: var(--graph-background); }
+.pg[data-pg="data-removal"] .prog i { display: block; height: 100%; background: var(--status-success-solid); }
+.pg[data-pg="data-removal"] .row .of { flex: none; white-space: nowrap; }
+
+/* ── Right column (884:37793): 394 wide, cards stacked, 80 bottom padding ── */
+.pg[data-pg="data-removal"] .side { flex: none; width: 394px; padding-bottom: 80px; }
+.pg[data-pg="data-removal"] .card { background: var(--bkgd-02); }
+.pg[data-pg="data-removal"] .card.bd { border-bottom: 1px solid var(--divider); }
+
+/* Data removal (884:37794) — 280 tall */
+.pg[data-pg="data-removal"] .c-dr { height: 280px; padding: 40px 20px 0; }
+.pg[data-pg="data-removal"] .c-hd { width: 352px; height: 31px; display: flex; align-items: center; justify-content: space-between; white-space: nowrap; }
+.pg[data-pg="data-removal"] .tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 24px; background: var(--label-container); color: var(--label-content); font-size: 14px; line-height: 1.2; letter-spacing: -0.28px; white-space: nowrap; }
+.pg[data-pg="data-removal"] .tag .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--status-success-solid); flex: none; }
+.pg[data-pg="data-removal"] .big { margin-top: 32px; height: 64px; font-size: 64px; line-height: 1; letter-spacing: -0.64px; white-space: nowrap; }  /* Desktop/Display 2 */
+.pg[data-pg="data-removal"] .big + .t-bsm { margin-top: 4px; }
+.pg[data-pg="data-removal"] .scan { width: 354px; margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+.pg[data-pg="data-removal"] .ticks { height: 16px; display: flex; align-items: center; justify-content: space-between; }
+.pg[data-pg="data-removal"] .ticks i { width: 2px; height: 10px; border-radius: 1px; background: var(--graph-divider); flex: none; }
+.pg[data-pg="data-removal"] .ticks i.now { height: 16px; background: var(--brand); }
+.pg[data-pg="data-removal"] .lbl-row { display: flex; justify-content: space-between; white-space: nowrap; }
+
+/* All-time removals (884:37854) — 482 tall */
+.pg[data-pg="data-removal"] .c-all { height: 482px; padding: 40px 20px 0; }
+.pg[data-pg="data-removal"] .c-all h3, .pg[data-pg="data-removal"] .c-faq h3 { height: 31px; white-space: nowrap; }
+.pg[data-pg="data-removal"] .legend { width: 352px; margin-top: 32px; display: flex; flex-direction: column; gap: 2px; }
+.pg[data-pg="data-removal"] .lg { display: flex; align-items: center; gap: 16px; height: 24px; }
+.pg[data-pg="data-removal"] .lg .k { width: 80px; flex: none; }
+.pg[data-pg="data-removal"] .lg .tr { flex: 1 1 0; min-width: 0; height: 4px; display: flex; }
+.pg[data-pg="data-removal"] .lg .tr i { height: 4px; flex: none; }
+.pg[data-pg="data-removal"] .lg .v { width: 32px; flex: none; text-align: right; }
+.pg[data-pg="data-removal"] .plot { display: block; width: 352px; height: 140px; margin: 55px 0 0 1px; overflow: hidden; }
+.pg[data-pg="data-removal"] .plot .gl { fill: var(--graph-divider); }
+.pg[data-pg="data-removal"] .plot path { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pg[data-pg="data-removal"] .x-axis { width: 352px; margin: 20px 0 0 1px; }
+.pg[data-pg="data-removal"] .s-name { stroke: var(--data-green-name); background: var(--data-green-name); }
+.pg[data-pg="data-removal"] .s-addr { stroke: var(--data-skyblue-address); background: var(--data-skyblue-address); }
+.pg[data-pg="data-removal"] .s-email { stroke: var(--data-rose-email); background: var(--data-rose-email); }
+.pg[data-pg="data-removal"] .s-phone { stroke: var(--data-yellow-phone); background: var(--data-yellow-phone); }
+.pg[data-pg="data-removal"] .s-fam { stroke: var(--data-darkblue-family); background: var(--data-darkblue-family); }
+
+/* FAQ (884:37895) — 476 tall */
+.pg[data-pg="data-removal"] .c-faq { height: 476px; padding-top: 40px; }
+.pg[data-pg="data-removal"] .c-faq h3 { margin-left: 20px; }
+.pg[data-pg="data-removal"] .faq { margin-top: 32px; }
+.pg[data-pg="data-removal"] .fq { position: relative; width: 100%; display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--divider); text-align: left; transition: background .2s var(--ease-io); }
+.pg[data-pg="data-removal"] .fq:hover { background: var(--dr-hover); }
+.pg[data-pg="data-removal"] .fq .q { flex: 1 1 0; min-width: 0; }
+.pg[data-pg="data-removal"] .sup { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; white-space: nowrap; }
+</style>
+
+<section class="pg" data-pg="data-removal" aria-label="Data Removal">
+  <div class="dr">
+    <!-- Panel · Data brokers (884:37368 / 1086:28892) -->
+    <div class="brk">
+      <div class="brk-in">
+        <div class="brk-hd">
+          <h1 class="t-h2">Data Brokers</h1>
+          <button class="dd" type="button" aria-haspopup="listbox">Current scan<svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 9L1 3L11 3L6 9Z" fill="currentColor"/></svg></button>
+        </div>
+
+        <!-- Removing (886:38383) -->
+        <div class="sec">
+          <div class="sec-hd"><h2 class="t-h3">Removing</h2><button class="btn2 t-btn" type="button">Show 16 more</button></div>
+          <button class="row" type="button">
+            <span class="logo"><img src="assets/reskin/data-removal/lexilexi.png" alt=""></span>
+            <span class="tx"><span class="t-body">Lexilexi.com</span><span class="t-bsm t-2">Ensuring broker compliance</span></span>
+            <svg class="ic16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.5 7.5H12V8.5H8.5V12H7.5V8.5H4V7.5H7.5V4H8.5V7.5Z" fill="currentColor"/></svg>
+          </button>
+          <button class="row" type="button">
+            <span class="logo"><img src="assets/reskin/data-removal/spokeo.png" alt=""></span>
+            <span class="tx"><span class="t-body">Spokeo.com</span><span class="t-bsm t-2">Ensuring broker compliance</span></span>
+            <svg class="ic16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.5 7.5H12V8.5H8.5V12H7.5V8.5H4V7.5H7.5V4H8.5V7.5Z" fill="currentColor"/></svg>
+          </button>
+          <button class="row" type="button">
+            <span class="logo"><img src="assets/reskin/data-removal/adecco.png" alt=""></span>
+            <span class="tx"><span class="t-body">Adecco.com</span><span class="t-bsm t-2">Ensuring broker compliance</span></span>
+            <svg class="ic16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.5 7.5H12V8.5H8.5V12H7.5V8.5H4V7.5H7.5V4H8.5V7.5Z" fill="currentColor"/></svg>
+          </button>
+        </div>
+
+        <!-- Monitoring (886:38384) -->
+        <div class="sec">
+          <div class="sec-hd"><h2 class="t-h3">Monitoring</h2><button class="btn2 t-btn" type="button">Show 166 more</button></div>
+          <button class="row" type="button">
+            <span class="logo"><img src="assets/reskin/data-removal/lexilexi.png" alt=""></span>
+            <span class="tx"><span class="t-body">Lexilexis.com</span><span class="t-bsm t-2">3 exposures removed</span></span>
+            <span class="prog" role="progressbar" aria-valuenow="3" aria-valuemax="3"><i style="width:100%"></i></span>
+            <span class="of t-bsm t-2">3 of 3</span>
+            <svg class="ic16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.5 7.5H12V8.5H8.5V12H7.5V8.5H4V7.5H7.5V4H8.5V7.5Z" fill="currentColor"/></svg>
+          </button>
+          <button class="row" type="button">
+            <span class="logo"><img src="assets/reskin/data-removal/onetrust.png" alt=""></span>
+            <span class="tx"><span class="t-body">Onetrust</span><span class="t-bsm t-2">3 exposures removed</span></span>
+            <span class="prog" role="progressbar" aria-valuenow="3" aria-valuemax="3"><i style="width:100%"></i></span>
+            <span class="of t-bsm t-2">3 of 3</span>
+            <svg class="ic16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.5 7.5H12V8.5H8.5V12H7.5V8.5H4V7.5H7.5V4H8.5V7.5Z" fill="currentColor"/></svg>
+          </button>
+          <button class="row" type="button">
+            <span class="logo"><img src="assets/reskin/data-removal/twitter.svg" alt=""></span>
+            <span class="tx"><span class="t-body">Twitter account</span><span class="t-bsm t-2">4 exposures removed</span></span>
+            <span class="prog" role="progressbar" aria-valuenow="4" aria-valuemax="4"><i style="width:100%"></i></span>
+            <span class="of t-bsm t-2">4 of 4</span>
+            <svg class="ic16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.5 7.5H12V8.5H8.5V12H7.5V8.5H4V7.5H7.5V4H8.5V7.5Z" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column (884:37793 / 1086:28949) -->
+    <aside class="side">
+      <!-- Data removal · scan status (884:37794) -->
+      <div class="card bd c-dr">
+        <div class="c-hd"><h2 class="t-h3">Data removal</h2><span class="tag"><span class="dot"></span>Removing</span></div>
+        <div class="big">68</div>
+        <div class="t-bsm t-2">Exposures removed</div>
+        <div class="scan">
+          <div class="ticks" aria-hidden="true"></div>
+          <div class="lbl-row t-lbl"><span>Day 220</span><span>Next scan</span></div>
+        </div>
+      </div>
+
+      <!-- All-time removals (884:37854) -->
+      <div class="card bd c-all">
+        <h3 class="t-h3">All-time removals</h3>
+        <div class="legend">
+          <div class="lg"><span class="k t-body">Name</span><span class="tr"><i class="s-name" style="width:170px"></i></span><span class="v t-body">32</span></div>
+          <div class="lg"><span class="k t-body">Address</span><span class="tr"><i class="s-addr" style="width:74px"></i></span><span class="v t-body">14</span></div>
+          <div class="lg"><span class="k t-body">Email</span><span class="tr"><i class="s-email" style="width:69px"></i></span><span class="v t-body">13</span></div>
+          <div class="lg"><span class="k t-body">Phone</span><span class="tr"><i class="s-phone" style="width:37px"></i></span><span class="v t-body">7</span></div>
+          <div class="lg"><span class="k t-body">Family</span><span class="tr"><i class="s-fam" style="width:11px"></i></span><span class="v t-body">2</span></div>
+        </div>
+        <svg class="plot" viewBox="0 0 352 140" role="img" aria-label="Removals over time, Feb 16 to Nov 23, 2026">
+          <rect class="gl" width="352" height="1"/><rect class="gl" y="46" width="352" height="1"/><rect class="gl" y="93" width="352" height="1"/><rect class="gl" y="139" width="352" height="1"/>
+          <path class="s-name" d="M0 138.002L14.6854 117.502L29.3707 110.802L44.0561 99.5016L58.6293 95.0016L73.3147 85.0016L88 81.3016L102.685 77.8016L117.371 68.6016L132.056 65.6016L146.629 62.7016L161.315 59.9016L176 51.3016L190.685 48.8016L205.371 46.3016L220.056 43.9016L234.629 35.6016H249.315H264H278.685H293.371H308.056H322.629H337.315H352"/>
+          <path class="s-addr" d="M0 137.999L14.6854 128.999L29.3707 126.099L44.0561 121.199L58.6293 119.199L73.3147 114.799L88 113.199L102.685 111.699L117.371 107.699L132.056 106.299L146.629 105.099L161.315 103.799L176 100.099L190.685 98.9992L205.371 97.8992L220.056 96.7992L234.629 93.1992H249.315H264H278.685H293.371H308.056H322.629H337.315H352"/>
+          <path class="s-email" d="M0 137.998L14.6854 129.698L29.3707 126.998L44.0561 122.398L58.6293 120.498L73.3147 116.498L88 114.998L102.685 113.598L117.371 109.798L132.056 108.598L146.629 107.398L161.315 106.298L176 102.798L190.685 101.698L205.371 100.698L220.056 99.7984L234.629 96.3984H249.315H264H278.685H293.371H308.056H322.629H337.315H352"/>
+          <path class="s-phone" d="M0 138.002L14.6854 133.502L29.3707 132.102L44.0561 129.602L58.6293 128.602L73.3147 126.402L88 125.602L102.685 124.802L117.371 122.802L132.056 122.202L146.629 121.502L161.315 120.902L176 119.002L190.685 118.502L205.371 117.902L220.056 117.402L234.629 115.602H249.315H264H278.685H293.371H308.056H322.629H337.315H352"/>
+          <path class="s-fam" d="M0 138.002L14.6854 136.702L29.3707 136.302L44.0561 135.602L58.6293 135.302L73.3147 134.702L88 134.502L102.685 134.202L117.371 133.702L132.056 133.502L146.629 133.302L161.315 133.102L176 132.602L190.685 132.402L205.371 132.302L220.056 132.102L234.629 131.602H249.315H264H278.685H293.371H308.056H322.629H337.315H352"/>
+        </svg>
+        <div class="x-axis lbl-row t-lbl"><span>Start · Feb 16, 2026</span><span>Today · Nov 23, 2026</span></div>
+      </div>
+
+      <!-- FAQ (884:37895) -->
+      <div class="card c-faq">
+        <h3 class="t-h3">FAQ</h3>
+        <div class="faq">
+          <button class="fq" type="button"><span class="q t-body">What is a data broker?</span><svg class="ic16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.5 7.5H12V8.5H8.5V12H7.5V8.5H4V7.5H7.5V4H8.5V7.5Z" fill="currentColor"/></svg></button>
+          <button class="fq" type="button"><span class="q t-body">What is an exposure?</span><svg class="ic16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.5 7.5H12V8.5H8.5V12H7.5V8.5H4V7.5H7.5V4H8.5V7.5Z" fill="currentColor"/></svg></button>
+          <button class="fq" type="button"><span class="q t-body">How does Cloaked remove my data?</span><svg class="ic16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.5 7.5H12V8.5H8.5V12H7.5V8.5H4V7.5H7.5V4H8.5V7.5Z" fill="currentColor"/></svg></button>
+          <button class="fq" type="button"><span class="q t-body">How long does it take to delete my data?</span><svg class="ic16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.5 7.5H12V8.5H8.5V12H7.5V8.5H4V7.5H7.5V4H8.5V7.5Z" fill="currentColor"/></svg></button>
+          <button class="fq" type="button"><span class="q t-body">How do I fix wrong information or add additional information?</span><svg class="ic16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.5 7.5H12V8.5H8.5V12H7.5V8.5H4V7.5H7.5V4H8.5V7.5Z" fill="currentColor"/></svg></button>
+          <div class="sup"><span class="t-bsm t-2">Still have questions?</span><button class="btn2 t-btn" type="button">Get support</button></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script>
+(function () {
+  var pg = document.querySelector('.pg[data-pg="data-removal"]');
+  if (!pg) return;
+  /* Scan timeline (884:37802): 48 ticks, the 2nd (today, day 220) is the tall brand tick */
+  var ticks = pg.querySelector('.ticks'), html = '';
+  for (var i = 0; i < 48; i++) html += i === 1 ? '<i class="now"></i>' : '<i></i>';
+  ticks.innerHTML = html;
+  RS.hooks['data-removal'] = { enter: function () {}, leave: function () {} };
+  RS.code['data-removal'] = ['DR-R', 'Figma 884:37361'];
+})();
+</script>

@@ -1,0 +1,127 @@
+<style>
+/* ── Cloaked Pay (Figma 886:38385 "Proto · Cloaked Pay") ──
+   An overlay over everything (Figma OVERLAY, MOVE_IN from the bottom .6s cubic-bezier(.65,0,.35,1); Close = reverse).
+   "Pay · Body" 886:38389 (1512 × 1285, #0B0B0A) scrolls inside the panel; "Pay · Close row" 926:33914 and
+   "Pay · CTA" 926:33942 stay put over it. The card-stack picture is "image 9" 926:33903 (50% black overlay baked in). */
+.pg[data-pg="pay"] {
+  --text-2-dk: rgba(255,255,255,.6);          /* global/text/secondary (dark) */
+  --btn-topnav: rgba(255,255,255,.05);         /* button/top-nav-(ios)/container */
+  --btn-primary-dk: #FFFFFF;                   /* button/primary/container (dark) */
+  --btn-primary-text-dk: var(--text-1);        /* button/primary/text (dark) */
+  --pay-pill: rgba(217,217,217,.1);            /* "Scroll to explore" pill (Rectangle 161125993) */
+  --pay-move: cubic-bezier(.65,0,.35,1);
+  overflow: hidden; background: var(--black); color: var(--text-1-dk);
+  opacity: 1; transform: translate3d(0,100%,0);
+  transition: transform .6s var(--pay-move), visibility 0s .6s;
+}
+.pg[data-pg="pay"].on { opacity: 1; transform: translate3d(0,0,0); transition: transform .6s var(--pay-move), visibility 0s; }
+
+/* body — scrolls under the close row + CTA */
+.pg[data-pg="pay"] .pay-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.pg[data-pg="pay"] .pay-scroll::-webkit-scrollbar { display: none; }
+.pg[data-pg="pay"] .pay-body { position: relative; height: 1285px; background: var(--black); overflow: hidden; }
+/* image 9: placed from the 1070-wide centred frame (left -305 → 50% - 840px; the visible crop starts 84px in) */
+.pg[data-pg="pay"] .pay-img { position: absolute; top: 0; left: calc(50% - 756px); width: 1493px; height: 898px; max-width: none; pointer-events: none; user-select: none; }
+/* Figma clips the panel at 898px, so the picture ends there: fade its foot into the body once the panel is scrolled */
+.pg[data-pg="pay"] .pay-fade { position: absolute; top: 738px; left: calc(50% - 756px); width: 1493px; height: 160px; background: linear-gradient(to bottom, rgba(11,11,10,0), var(--black)); opacity: var(--pay-fade, 0); pointer-events: none; }
+/* once scrolled, the body passes under a dark scrim so it doesn't collide with the close row (0 at rest = the Figma frame) */
+.pg[data-pg="pay"] .pay-scrim { position: absolute; left: 0; right: 0; top: 0; z-index: 1; height: 200px; background: linear-gradient(to bottom, var(--black) 55%, rgba(11,11,10,0)); opacity: var(--pay-scrim, 0); pointer-events: none; }
+.pg[data-pg="pay"] .pay-copy { position: absolute; top: 299px; left: 50%; width: 520px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
+.pg[data-pg="pay"] .pay-title { width: 432px; font: 400 48px/1.1 var(--serif); letter-spacing: -0.96px; color: var(--text-1-dk); }
+.pg[data-pg="pay"] .pay-sub { width: 100%; font-size: 14px; line-height: 1.5; letter-spacing: -0.14px; color: var(--text-2-dk); }
+
+/* Pay · Close row (1505 × 120): glass close button + title */
+.pg[data-pg="pay"] .pay-close { position: absolute; left: 20px; top: 64px; z-index: 2; width: 40px; height: 40px; border-radius: 300px; display: grid; place-items: center;
+  background: var(--btn-topnav); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 1px 1px 0 rgba(255,255,255,.22), inset -1px -1px 0 rgba(255,255,255,.12), 0 0 8px rgba(0,0,0,.08), 0 8px 16px rgba(0,0,0,.1);
+  transition: background .2s var(--ease-out); }
+.pg[data-pg="pay"] .pay-close img { width: 24px; height: 24px; }
+.pg[data-pg="pay"] .pay-close:hover { background: rgba(255,255,255,.12); }
+.pg[data-pg="pay"] .pay-close:focus-visible { outline: 2px solid var(--text-1-dk); outline-offset: 2px; }
+.pg[data-pg="pay"] .pay-head { position: absolute; top: 74px; left: calc(50% - 3.5px); transform: translateX(-50%); z-index: 2; width: 259px; text-align: center; font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; color: var(--text-1-dk); pointer-events: none; }
+
+/* Pay · CTA (483 wide, 40 from the bottom) */
+.pg[data-pg="pay"] .pay-cta { position: absolute; left: calc(50% + 2.5px); bottom: 40px; z-index: 2; width: 483px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.pg[data-pg="pay"] .pay-pill { position: relative; width: 165px; height: 40px; border-radius: 300px; background: var(--pay-pill); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: var(--text-1-dk); transition: background .2s var(--ease-out); }
+.pg[data-pg="pay"] .pay-pill span { position: absolute; left: 15px; top: 12px; width: 112px; text-align: center; font-size: 14px; line-height: 1.5; letter-spacing: -0.14px; }
+.pg[data-pg="pay"] .pay-pill img { position: absolute; left: 136px; top: 8px; width: 24px; height: 24px; transition: transform .2s var(--ease-out); }
+.pg[data-pg="pay"] .pay-pill:hover { background: rgba(217,217,217,.18); }
+.pg[data-pg="pay"] .pay-pill:hover img { transform: translateY(2px); }
+.pg[data-pg="pay"] .pay-btn { width: 100%; height: 56px; border-radius: 240px; background: var(--btn-primary-dk); color: var(--btn-primary-text-dk); text-align: center; font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; transition: background .2s var(--ease-out); }
+.pg[data-pg="pay"] .pay-btn:hover { background: color-mix(in srgb, var(--btn-primary-dk) 88%, var(--black)); }
+</style>
+
+<section class="pg ov" data-pg="pay" aria-label="Cloaked Pay">
+  <div class="pay-scroll">
+    <div class="pay-body">
+      <img class="pay-img" src="assets/reskin/pay/card-stack.jpg" alt="" width="1493" height="898">
+      <div class="pay-fade"></div>
+      <div class="pay-copy">
+        <h1 class="pay-title">A virtual card for <br>every purpose, organized your way</h1>
+        <p class="pay-sub">Stop spreading one card number across the web. Make a card for shopping, subscriptions, or travel, and give each one a name and its own limit.</p>
+      </div>
+    </div>
+  </div>
+  <div class="pay-scrim"></div>
+  <button class="pay-close" type="button" aria-label="Close"><img src="assets/reskin/pay/close.svg" alt=""></button>
+  <div class="pay-head">Cloaked Pay</div>
+  <div class="pay-cta">
+    <button class="pay-pill" type="button"><span>Scroll to explore</span><img src="assets/reskin/pay/scroll-down.svg" alt=""></button>
+    <button class="pay-btn" type="button">Create virtual card</button>
+  </div>
+</section>
+
+<script>
+(function () {
+  var me = document.querySelector('.pg[data-pg="pay"]'); if (!me) return;
+  var sc = me.querySelector('.pay-scroll'), held = [], heldT = 0, cameFrom = null;
+  var DUR = 600;   /* MOVE_IN .6s */
+
+  /* the page under the overlay stays put while the panel slides (Figma overlays keep the frame below) */
+  function release() { clearTimeout(heldT); held.forEach(function (el) { el.style.transition = ''; el.style.opacity = ''; el.style.visibility = ''; }); held = []; }
+  function holdUnder() {
+    release(); cameFrom = null;
+    document.querySelectorAll('.pg:not(.on)').forEach(function (el) {
+      if (el === me || getComputedStyle(el).visibility !== 'visible') return;
+      el.style.transition = 'none'; el.style.opacity = '1'; el.style.visibility = 'visible';
+      held.push(el); cameFrom = el.dataset.pg;
+    });
+    heldT = setTimeout(release, DUR + 50);
+  }
+  /* on close, the page we return to is simply there under the sliding panel */
+  function showUnderNow() {
+    Promise.resolve().then(function () {
+      var n = document.querySelector('.pg.on');
+      if (!n || n === me) return;
+      n.style.transition = 'none';
+      setTimeout(function () { n.style.transition = ''; }, DUR + 50);
+    });
+  }
+
+  function fade() {
+    var y = sc.scrollTop;
+    me.style.setProperty('--pay-fade', Math.min(1, y / 120).toFixed(3));
+    me.style.setProperty('--pay-scrim', Math.min(1, y / 90).toFixed(3));
+  }
+  sc.addEventListener('scroll', fade, { passive: true });
+
+  /* Button-toolBar/Icon → CLOSE (reverse of MOVE_IN) */
+  me.querySelector('.pay-close').addEventListener('click', function () {
+    if (cameFrom) { RS.back(); if (RS.page() !== 'pay') return; }
+    /* opened straight from the URL: nothing under the panel to go back to */
+    var t = document.querySelector('.pg[data-pg="home"]') || document.querySelector('.pg:not([data-pg="pay"]):not(.ov)');
+    if (t) RS.go(t.dataset.pg);
+  });
+  /* Scroll to explore → scroll the panel body */
+  me.querySelector('.pay-pill').addEventListener('click', function () {
+    sc.scrollTo({ top: sc.scrollHeight - sc.clientHeight, behavior: 'smooth' });
+  });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && RS.page() === 'pay') me.querySelector('.pay-close').click(); });
+
+  RS.hooks['pay'] = {
+    enter: function () { sc.scrollTop = 0; fade(); holdUnder(); },
+    leave: function () { release(); showUnderNow(); }
+  };
+  RS.code['pay'] = ['PAY-R', 'Figma 886:38385'];
+})();
+</script>
