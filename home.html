@@ -900,7 +900,7 @@
   html.chat-mode .pg.on[data-page="data-removal"] .side { bottom: 20px; }   /* at the end of the page Next step stops 20 above the FAQ, not on it */
 
   /* ── Christine Exploration · the onboarding's last screens on Home (Figma Future 1447:10529, Christine 4 Dec) ──
-        Welcome → Okay (the dark half slides up beside the copy, on the copy's curve) → Start here (the copy swaps and
+        Welcome (plain orange) → Okay (the dark half slides up beside the copy, on the copy's curve) → Start here (the copy swaps and
         Stop Spam Calls slides up in the same half) → Later: the whole screen lifts off Home and the AI button rises from
         below. Drawn on the onboarding's 1512 × 982 canvas, scaled to the window like index.html (--s, --W, --H, --dy).
         Replaces the old hand-off (white screen → Start here full screen → the card shrinking into the left column). */
@@ -909,19 +909,13 @@
     --ob-io: cubic-bezier(.42,0,.58,1); --ob-soft: cubic-bezier(.33,0,.2,1); --ob-land: cubic-bezier(.45,0,.15,1); --ob-lift: cubic-bezier(.65,0,.35,1);
     /* Figma colours the onboarding uses that Home has no token for (BKGD/BKGD_Top layer, Text/Text_01; the rest unbound in Figma) */
     --bkgd-top-layer: #FBFBFB; --text-01: #1A1810; --ob-step-off: #EDECE5; --ob-btn: #3B3B3B; --ob-btn-hover: #4A4A4A; --ob-spam-bg: #000;
-    transition: background-color 1.2s var(--ob-io), transform 1.1s var(--ob-lift); }
-  html.ob-v2 #ob.s2 { background-color: var(--brand); }
+    transition: background-color .6s var(--ob-io), transform 1.1s var(--ob-lift); }
+  html.ob-v2 #ob.s1 { background-color: var(--brand); }   /* Welcome is plain orange from the start (Figma 1270:3761, Christine 4 Dec): the splash's white fades straight to it */
   html.ob-v2 #ob.lift { transform: translateY(-100%); }   /* Later: the screen lifts away, Home is already under it */
   #ob.s4 { will-change: transform; }
   #ob.no-tr, #ob.no-tr * { transition: none !important; }
   #ob .ob-stage { position: absolute; left: 0; top: 0; width: var(--W, 1512px); height: var(--H, 982px); transform-origin: 0 0; transform: scale(var(--s, 1));
                   font-family: var(--sans); color: var(--text-1); }
-  /* Welcome: the dome rises over the white in one 2s move, then the page is orange under it */
-  #ob .ob-dome { position: absolute; left: 0; top: var(--dy, 0px); width: 100%; height: 982px; }
-  #ob .ob-dome i { position: absolute; display: block; left: calc(50% - 1330px); top: 0; width: 2700px; height: 1600px; border-radius: 50%; background: var(--brand); filter: blur(100px);
-                   transform: translateY(1180px); transition: transform 2s cubic-bezier(.4,0,.3,1); will-change: transform; }
-  #ob.s1 .ob-dome i { transform: translateY(-337px); }
-  #ob.s3 .ob-dome { visibility: hidden; transition: visibility 0s linear .7s; }   /* the page is orange by then: drop the big blur before anything else moves */
   /* one title motion for every swap: in = from 48 below, fade .7s at .45s, rise 1s on the landing curve at .4s;
      out = fade .18s while rising 32 over .35s */
   #ob .ih { position: absolute; left: 20px; margin: 0; font-family: var(--serif); font-weight: 400; font-size: 48px; line-height: 1.1; letter-spacing: -.96px; white-space: nowrap;
@@ -929,7 +923,7 @@
   #ob .ih-welcome { top: calc(50% - 52px); }    /* 439 at 982 */
   #ob .ih-okay { top: calc(50% - 127px); }      /* 364: Okay + Continue as one group (1447:7231) */
   #ob .ih-start { top: calc(50% - 100px); }     /* 391: Start here + Later as one group (1434:9722) */
-  #ob.s1 .ih-welcome { opacity: 1; transform: none; }
+  #ob.s1 .ih-welcome { opacity: 1; transform: none; transition: opacity .7s var(--ob-io) .2s, transform 1s var(--ob-land) .15s; }
   #ob.s3 .ih-okay, #ob.s4 .ih-start { opacity: 1; transform: none; transition: opacity .7s var(--ob-io) .45s, transform 1s var(--ob-land) .4s; }
   #ob.s3 .ih-welcome, #ob.s4 .ih-okay { opacity: 0; transform: translateY(-32px); transition: opacity .18s var(--ob-io), transform .35s var(--ob-io); }
   #ob .ibtn { position: absolute; left: 20px; width: 229px; height: 56px; border-radius: 240px; background: var(--ob-btn); color: var(--white); font: 400 16px/1.5 var(--sans); letter-spacing: -.16px;
@@ -997,7 +991,6 @@
 <!-- ═════════ Onboarding · Welcome → Okay → Start here (Figma Future 1447:10529) — over Home until Later ═════════ -->
 <div id="ob">
   <div class="ob-stage" id="obStage">
-    <div class="ob-dome"><i></i></div>
     <h1 class="ih ih-welcome">Welcome to<br>Cloaked Margaret</h1>
     <h1 class="ih ih-okay">Okay, so your data is out there.<br>But don’t worry.<br>We’re cleaning it up right now.</h1>
     <h1 class="ih ih-start">Margaret, start here.<br>Biggest difference.</h1>
@@ -3290,7 +3283,7 @@ window.flipAvatar = flipAvatar; window.flipAvatarSaved = flipAvatarSaved;
 </script>
 <script>
 /* ── Christine Exploration · the onboarding's last screens over Home (Figma Future 1447:10529, 4 Dec) ──
-     s1 Welcome (the dome rises, 2s) → s2 the page is orange → s3 Okay + the dark half slides up with What we're doing
+     s1 Welcome (plain orange, faded in from the splash's white) → s3 Okay + the dark half slides up with What we're doing
      → Continue: s4 Start here + Stop Spam Calls slides up in the half → Later / Turn it on: the screen lifts off Home
      (1.1s) and the AI button rises from below. Review jumps: home.html?from=onboarding&at=okay | at=start */
 (function () {
@@ -3324,7 +3317,7 @@ window.flipAvatar = flipAvatar; window.flipAvatarSaved = flipAvatarSaved;
 
   var at = new URLSearchParams(location.search).get('at');
   if (at === 'okay' || at === 'start') {
-    ob.classList.add('no-tr', 's1', 's2', 's3'); phase = 3;
+    ob.classList.add('no-tr', 's1', 's3'); phase = 3;
     if (at === 'start') { spamOn(); ob.classList.add('s4'); phase = 4; }
     void ob.offsetWidth; ob.classList.remove('no-tr');
     return;
@@ -3334,8 +3327,7 @@ window.flipAvatar = flipAvatar; window.flipAvatarSaved = flipAvatarSaved;
   function begin() {
     if (begun) return; begun = true;
     setTimeout(function () { ob.classList.add('s1'); }, 80);
-    setTimeout(function () { ob.classList.add('s2'); }, 80 + 1450);              /* the page turns orange under the dome as it covers it */
-    setTimeout(function () { ob.classList.add('s3'); phase = 3; }, 80 + 2000 + 250);   /* Welcome holds ~2.3s, then Okay + the dark half */
+    setTimeout(function () { ob.classList.add('s3'); phase = 3; }, 80 + 2250);   /* Welcome holds ~2.3s, then Okay + the dark half */
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(begin);
   setTimeout(begin, 400);
