@@ -7,8 +7,8 @@
 <!--
   Christine Exploration — desktop onboarding prototype
   Figma: Dashboard › R1 › "Cloaked desktop · Simplified" (node 960:29213)
-  Flow (Figma 1091:87376): Free scan → Scanning → Where you stand → Results → Paywall → Payment → Splash → Welcome
-        → What we're doing → (home.html) Start here → Welcome back → Home, the card settling into the left column
+  Flow (Figma 1091:87376 · Future 1447:10529): Free scan → Scanning → Where you stand → Results → Paywall → Payment → Splash
+        → (home.html, over Home) Welcome → Okay + What we're doing → Start here + Stop Spam Calls → Later: the screen lifts off Home
   home.html + assets/{home,data-removal,logo,vault} are a copy of the manager's Desktop prototype (../index.html, 3 Dec);
   the only change in the copy is a fade-in when it is opened from the splash.
   Scanning motion (rolling digits, spinner → check rows) is ported from
@@ -431,6 +431,11 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
 .calm .l2 .ty { animation: l2-y var(--glow-half) var(--glow-ease) calc(var(--glow-loop) * -0.35) infinite alternate both; }
 .calm .l2 .rs { transform-origin: 50% 0%; animation: l2-r var(--glow-half) var(--glow-ease) calc(var(--glow-loop) / -20) infinite alternate both, l2-s var(--glow-quarter) var(--glow-ease) calc(var(--glow-loop) / -8) infinite alternate both; }
 .fire:not(.on) + .calm .tx, .fire:not(.on) + .calm .ty, .fire:not(.on) + .calm .rs { animation-play-state: paused; }
+/* Christine, 4 Dec · Where you stand (Figma 1447:14026): the glow is now "scan-glow-blobs" — a heat field of soft shapes that drift,
+   stretch, split and merge, coloured with the glow's own ramp (warm grey / peach edges → orange core), 10s seamless loop.
+   It fills the panel; .calm still fades it in muted and takes it to full colour as the score lands. */
+.calm canvas, .calm .fallback { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.calm .fallback { object-fit: cover; }
 
 /* Christine Exploration · onboarding titles and the scan, as Figma Future (4 Dec) */
 #free .h { left: 145px; top: 260px; width: 477px; }
@@ -521,9 +526,9 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
         <div class="tint"></div>
         <div class="hole"></div>
       </div>
-      <div class="calm" aria-hidden="true">
-        <div class="layer l1"><div class="tx"><div class="ty"><div class="rs"><i class="o"></i></div></div></div></div>
-        <div class="layer l2"><div class="tx"><div class="ty"><div class="rs"><i class="m"></i></div></div></div></div>
+      <div class="calm" aria-hidden="true">   <!-- scan-glow-blobs (Figma 1447:14026): WebGL loop, still image if WebGL is off -->
+        <img class="fallback" alt="" src="data:image/webp;base64,UklGRpQEAABXRUJQVlA4IIgEAACQKgCdASq9APYAPjEYikQiKqERCVzwqAMEs5bAGJJQHclyvfC9I9WqVer/D/uKVv0AJrsj7iGYs9zpac4gRZi98knN79dT0j5jH3JPEwM8Zl45s3QOORTkpREtwn0ay7j81SvfldY+sa7ptyEmzvxTk0qo7FowP///c/9KHmx6Z0jjG6UEdInLwUsTuyBflsyrJ2PfSf//5B0yUfkiy0dpK4ji/qi5x1SEr+rHoVrlZMcWyWIXwzLxcjf5poyz+mE4/vlk4HEKinEhgFoAONSVPP/7BKA0x20a9wWgCE6Xzear4Ntk05sLnsCwD0frW2+9DrNK/sHPQ+N7q6F3ndWxdIjHRxG/uUyAXi28Dgs5Yb+qRsJjT6wvpZSV64+YeSm2ILGQi531MG53GC1BS4bfdjG9eQyw/sIrUz+kEit75fT7l5PR/JgYwMcRjkf9XIv+cyy6CREsOkOBlvSAAP7/VfJ2XJcRDGPfrhjKen6yW96sTEpzj3TzntUk+BFs0NIywMsRAe4FKphzavTLhCbd+fM3wlvraimRc5MKXUtxP+PTyhyLlo6dSZhzckGdA/cTRT8Kn1mNdsFwa77QaB7pvJ9/GIDGEyaCWrtM4SPA8A+nYorpFEHtZoNvF94Chc6q8FB474T9oGbBUUqoqY1yPpeqTgk7SPIJrokTo48k/4MURQ15PRzAgRXQwegrMgVwE7Qr1LUd3T9TZgZiSCMGS0PdqcjKQBapQ33+ikfxkLtSnu01hjWNqiLrPsnUPG3VoOSJ8YrYucnmFfRHhr20E6wG4qwXkjsuFQzuXwl0LlwC+qAN8hVCI/4zSeh/jwOI/RbRuDnv3ztUXV7CCYjfEnqnz4sQYh35r0deJLynaEbwyrFXZLKpcuwamgXw/B7jz5i4nZMPDsMUyF8/BkXQEez9iUAN22iNUIeet1DArEtPYBnypCtgdEr8HBp0d4sHxY9TERzv4HCSVPAEaqZhY5Bz4j2nREc9ePcQ4G17A+DkC3L8eyfq29Vd9oUjvlFbK35Giz1v4aYAAOjaNVmMSqj7FIvsKbQhAXOhXHpaSxTGNbYTONizDNSABwEAAw3Vs6dzXhmxz6Pm+cdSTKH4BWsreAAi/xi/PsntXLtr44L5vBh7IaVgAACrHmD5SDW27lyRH+AAIr8adNsuNPqfEExWnTBQhRAAcre6fJOlNnQOjbJ7pzljVIWAc6jqAAA9M/FBox94sFKs7ULNSFHWeokSwP5ABDSaIutISe+/gY0sXVAX1aJkrRg+mwbEvcjWrEBVJCVdIk6Wl6yQpFDHns5+qfqJqWuYbNkquv6Hqng/6oVrP6cGZJqRDzYyCD8m8HJGjx38xFAHGvs1vKXnYe5e1eXhKx9QZCCZ38hGztCNdhmyET0WoT9LUDXj6lCjlcw9cUy9iquQStbBBFx1manfngeylMIeA6Wo1i0K7IFa75pgLwmbC1xEDk3jcNv0IvQhQf9SR3cASzxqbL2nFzm8EFBbTZV92ZWG41dyLA2U2R9F0E/OsrzQPdAv+DBIDzb/pIAAAA==">
+        <canvas></canvas>
       </div>
 
       <div class="pin">
@@ -1324,7 +1329,8 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
       function home() {
         if (done) return; done = true;
         splash.classList.add('fade');
-        later(function () { go('intro'); }, 450);
+        later(toHome, 450);   /* Christine, 4 Dec (Figma Future 1447:10529): Welcome → Okay → Start here now play over Home,
+                                 so the hand-off is here, white to white, and Later lifts that screen off Home */
       }
       v.onended = home;
       later(home, 5600);
@@ -1360,12 +1366,203 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
 
   /* deep links for review: index.html#paywall etc. */
   var start = (location.hash || '').slice(1);
-  if (['scan', 'results', 'paywall', 'payment', 'splash', 'intro'].indexOf(start) > -1) {
+  if (start === 'intro') { location.replace(HOME_URL); return; }   /* Welcome → Start here live on Home now */
+  if (['scan', 'results', 'paywall', 'payment', 'splash'].indexOf(start) > -1) {
     $('#free').classList.remove('on');
     if (start === 'payment') { go('paywall', true); }
     go(start, true);
   } else XRAY.start(0.8);
   stage.scrollTop = 0;
+})();
+</script>
+<script>
+/* Where you stand glow — scan-glow-blobs.html (Christine, 4 Dec), drawn into the results panel's .calm */
+(() => {
+  // ---------- Settings ----------
+  const LOOP = 10;                 // seconds per loop
+  const FRAME = [756, 982];        // Figma frame size
+  const RENDER_SCALE = 0.6;        // the field is soft, so it is drawn smaller and scaled up
+
+  // Colour ramp sampled from the Figma glow, edge (0) → core (1).
+  // Top of the frame fades to warm grey, bottom to peach — as in Figma.
+  const RAMP_TOP = [
+    [0.00, '#D2CBC2'], [0.22, '#BD9B83'], [0.42, '#CF7C50'],
+    [0.62, '#ED682A'], [0.80, '#FB5A14'], [1.00, '#FE550C'],
+  ];
+  const RAMP_BOTTOM = [
+    [0.00, '#F1B293'], [0.30, '#F0804D'], [0.55, '#F6611F'],
+    [0.78, '#FD570F'], [1.00, '#FE550C'],
+  ];
+
+  // Shapes. Position in frame px; path = amplitude × sin(cycles·loop + phase).
+  // Integer cycles keep the loop seamless. w > 0 adds glow, w < 0 carves it away.
+  const BLOBS = [
+    {x: 300, y: 380, ax: 260, ay: 220, fx: 1, fy: 1, px: 0, py: 0.25, rx: 260, ry: 330, pa: 0.25, pf: 2, pp: 0, a: 0.3, aa: 0.6, af: 1, ap: 0, w: 0.9},
+    {x: 560, y: 520, ax: 320, ay: 120, fx: 1, fy: 2, px: 0.5, py: 0, rx: 110, ry: 420, pa: 0, pf: 1, pp: 0, a: -0.1, aa: 0.25, af: 1, ap: 0.3, w: 0.85},
+    {x: 380, y: 820, ax: 280, ay: 140, fx: 2, fy: 1, px: 0.15, py: 0.6, rx: 170, ry: 150, pa: 0.35, pf: 3, pp: 0, a: 0, aa: 0, af: 1, ap: 0, w: 0.8},
+    {x: 120, y: 600, ax: 200, ay: 300, fx: 1, fy: 1, px: 0.5, py: 0, rx: 140, ry: 260, pa: 0, pf: 1, pp: 0, a: 0.2, aa: 0.4, af: 2, ap: 0, w: 0.7},
+    {x: 600, y: 180, ax: 220, ay: 160, fx: 1, fy: 2, px: 0.3, py: 0.1, rx: 230, ry: 190, pa: 0.2, pf: 2, pp: 0.4, a: 0, aa: 0, af: 1, ap: 0, w: -0.6},
+    {x: 200, y: 760, ax: 180, ay: 200, fx: 2, fy: 1, px: 0.6, py: 0.1, rx: 190, ry: 240, pa: 0, pf: 1, pp: 0, a: 0.5, aa: 0.5, af: 1, ap: 0, w: -0.55},
+  ];
+  const BASE = {x: 378, y: 500, rx: 430, ry: 560, w: 0.75};           // the still Figma glow underneath the motion
+  const WARP = {scale: 0.0022, orbit: 0.9, amount: 40};           // organic edge distortion
+  const LEVELS = [0.0, 1.4];       // field → ramp (low, high)
+
+  const root = document.querySelector('#scan .calm');
+  const fire = document.getElementById('fire');                    // the glow is on while #fire has .on
+  const canvas = root.querySelector('canvas');
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
+  if (!gl) { canvas.remove(); return; }
+
+  const hex = h => [1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(4));
+  const f = n => Number(n).toFixed(4);
+  const rampGLSL = (name, stops) => {
+    let s = `vec3 ${name}(float v) {\n  vec3 c = vec3(${hex(stops[0][1])});\n`;
+    for (let i = 1; i < stops.length; i++) {
+      s += `  c = mix(c, vec3(${hex(stops[i][1])}), smoothstep(${f(stops[i - 1][0])}, ${f(stops[i][0])}, v));\n`;
+    }
+    return s + '  return c;\n}\n';
+  };
+  const blobGLSL = BLOBS.map(b =>
+    `  fl += ${f(b.w)} * blob(p, vec2(${f(b.x)}, ${f(b.y)}) + vec2(${f(b.ax)} * sin(TAU * (${b.fx}.0 * t + ${f(b.px)})), ` +
+    `${f(b.ay)} * sin(TAU * (${b.fy}.0 * t + ${f(b.py)}))), ` +
+    `vec2(${f(b.rx)}, ${f(b.ry)}) * (1.0 + ${f(b.pa)} * sin(TAU * (${b.pf}.0 * t + ${f(b.pp)}))), ` +
+    `${f(b.a)} + ${f(b.aa)} * sin(TAU * (${b.af}.0 * t + ${f(b.ap)})));`).join('\n');
+
+  const VS = `attribute vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;
+  const FS = `
+precision highp float;
+uniform vec2 uRes;
+uniform float uPhase;
+const float TAU = 6.2831853;
+
+// 3D simplex noise — Ashima Arts / Stefan Gustavson (MIT)
+vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+vec4 permute(vec4 x) { return mod289(((x * 34.0) + 1.0) * x); }
+vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+float snoise(vec3 v) {
+  const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);
+  const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+  vec3 i = floor(v + dot(v, C.yyy));
+  vec3 x0 = v - i + dot(i, C.xxx);
+  vec3 g = step(x0.yzx, x0.xyz);
+  vec3 l = 1.0 - g;
+  vec3 i1 = min(g.xyz, l.zxy);
+  vec3 i2 = max(g.xyz, l.zxy);
+  vec3 x1 = x0 - i1 + C.xxx;
+  vec3 x2 = x0 - i2 + C.yyy;
+  vec3 x3 = x0 - D.yyy;
+  i = mod289(i);
+  vec4 p = permute(permute(permute(i.z + vec4(0.0, i1.z, i2.z, 1.0)) + i.y + vec4(0.0, i1.y, i2.y, 1.0)) + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+  float n_ = 0.142857142857;
+  vec3 ns = n_ * D.wyz - D.xzx;
+  vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+  vec4 x_ = floor(j * ns.z);
+  vec4 y_ = floor(j - 7.0 * x_);
+  vec4 x = x_ * ns.x + ns.yyyy;
+  vec4 y = y_ * ns.x + ns.yyyy;
+  vec4 h = 1.0 - abs(x) - abs(y);
+  vec4 b0 = vec4(x.xy, y.xy);
+  vec4 b1 = vec4(x.zw, y.zw);
+  vec4 s0 = floor(b0) * 2.0 + 1.0;
+  vec4 s1 = floor(b1) * 2.0 + 1.0;
+  vec4 sh = -step(h, vec4(0.0));
+  vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;
+  vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;
+  vec3 p0 = vec3(a0.xy, h.x);
+  vec3 p1 = vec3(a0.zw, h.y);
+  vec3 p2 = vec3(a1.xy, h.z);
+  vec3 p3 = vec3(a1.zw, h.w);
+  vec4 norm = taylorInvSqrt(vec4(dot(p0, p0), dot(p1, p1), dot(p2, p2), dot(p3, p3)));
+  p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+  vec4 m = max(0.6 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.0);
+  m = m * m;
+  return 42.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
+}
+
+float blob(vec2 p, vec2 c, vec2 r, float a) {
+  vec2 d = p - c;
+  float s = sin(a), co = cos(a);
+  d = vec2(co * d.x + s * d.y, -s * d.x + co * d.y) / r;
+  return exp(-dot(d, d));
+}
+
+${rampGLSL('rampTop', RAMP_TOP)}
+${rampGLSL('rampBottom', RAMP_BOTTOM)}
+
+void main() {
+  float t = uPhase;
+  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uRes * vec2(${f(FRAME[0])}, ${f(FRAME[1])});
+
+  // organic warp: noise sampled along a circle in time, so it loops
+  float th = TAU * t;
+  vec3 q = vec3(p * ${f(WARP.scale)}, 0.0);
+  vec3 o1 = vec3(${f(WARP.orbit)} * cos(th), ${f(WARP.orbit)} * sin(th), 0.0);
+  vec3 o2 = vec3(${f(WARP.orbit)} * sin(th + 1.7), 3.1, ${f(WARP.orbit)} * cos(th + 1.7));
+  vec2 w = vec2(snoise(q + o1), snoise(q.yxz + vec3(5.2, 1.3, 7.7) + o2));
+  p += w * ${f(WARP.amount)};
+
+  // field: still glow + moving shapes
+  vec2 bd = (p - vec2(${f(BASE.x)}, ${f(BASE.y)})) / vec2(${f(BASE.rx)}, ${f(BASE.ry)});
+  float fl = ${f(BASE.w)} * exp(-dot(bd, bd));
+${blobGLSL}
+
+  float v = smoothstep(${f(LEVELS[0])}, ${f(LEVELS[1])}, fl);
+  float y = gl_FragCoord.y / uRes.y;           // 1 = top
+  vec3 col = mix(rampBottom(v), rampTop(v), smoothstep(0.35, 0.75, y));
+  // dither to keep the soft gradients free of banding
+  float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+  gl_FragColor = vec4(col + (n - 0.5) / 255.0, 1.0);
+}`;
+
+  function program(vs, fs) {
+    const p = gl.createProgram();
+    for (const [type, code] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+      const sh = gl.createShader(type); gl.shaderSource(sh, code); gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+      gl.attachShader(p, sh);
+    }
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+
+  let prog;
+  try { prog = program(VS, FS); } catch (e) { console.error(e); canvas.remove(); return; }
+  gl.useProgram(prog);
+  const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const aPos = gl.getAttribLocation(prog, 'aPos');
+  gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+  const uRes = gl.getUniformLocation(prog, 'uRes'), uPhase = gl.getUniformLocation(prog, 'uPhase');
+
+  let last = 0, raf = 0;
+  function resize() {
+    const w = Math.max(1, Math.round(root.clientWidth * RENDER_SCALE));
+    const h = Math.max(1, Math.round(root.clientHeight * RENDER_SCALE));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h); gl.uniform2f(uRes, w, h);
+  }
+  function draw(t) {                 // t in seconds; wraps every LOOP
+    last = t;
+    gl.uniform1f(uPhase, ((t % LOOP) + LOOP) % LOOP / LOOP);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  new ResizeObserver(() => { resize(); if (!raf) draw(last); }).observe(root); resize();
+
+  let t0 = performance.now();
+  const loop = now => { draw((now - t0) / 1000); raf = requestAnimationFrame(loop); };
+  // only drawn while the results show (the panel is hidden the rest of the time)
+  const sync = () => { if (fire.classList.contains('on')) window.scanBlobs.play(); else window.scanBlobs.pause(); };
+
+  // Small control hook: scanBlobs.pause(), .play(), .renderAt(seconds)
+  window.scanBlobs = {
+    pause() { cancelAnimationFrame(raf); raf = 0; },
+    play() { if (!raf) { t0 = performance.now() - last * 1000; raf = requestAnimationFrame(loop); } },
+    renderAt(t) { this.pause(); draw(t); },
+  };
+  new MutationObserver(sync).observe(fire, { attributes: true, attributeFilter: ['class'] }); sync();
 })();
 </script>
 </body>
