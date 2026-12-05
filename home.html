@@ -939,9 +939,14 @@
   #ob .wwd .rows { position: absolute; left: -1px; top: 66px; width: 393px; }
   #ob .wwd .r { position: relative; height: 72px; }
   #ob .wwd .ic { position: absolute; left: 16px; top: 16px; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-  #ob .wwd .ic.on { background: var(--brand); color: var(--white); }
+  #ob .wwd .ic.on { background: var(--brand); color: var(--text-01); }   /* dark glyphs on the orange (Figma 1447:14606 · 1459:18242, Christine 4 Dec) */
+  /* the steps joined, behind the icons: orange through to Waiting, grey on to Removals confirmed (Figma 1459:18265–18278) */
+  #ob .wwd .sl { position: absolute; left: 34px; width: 3px; display: block; background: var(--brand); }
+  #ob .wwd .sl.a { top: 116px; height: 44px; }
+  #ob .wwd .sl.b { top: 183px; height: 46px; }
+  #ob .wwd .sl.c { top: 266px; height: 36px; background: var(--ob-step-off); }
   #ob .wwd .ic.off { background: var(--ob-step-off); color: var(--text-1); }
-  #ob .wwd .ic svg.i { width: 16.5px; height: 16.5px; }
+  #ob .wwd .ic svg.i { width: 22px; height: 22px; }   /* glyphs at Figma's size: ~17px of drawing in the 40px circle (1459:18242) */
   #ob .wwd .ic svg.ring { position: absolute; inset: 0; width: 40px; height: 40px; transform: rotate(-90deg); }
   #ob .wwd .ic svg.ring circle { fill: none; stroke-width: 3; }
   #ob .wwd .ic .arc { stroke: var(--brand); stroke-dasharray: 119.38; stroke-dashoffset: 119.38; transition: stroke-dashoffset 1.6s var(--ob-io); }
@@ -991,6 +996,7 @@
       <div class="wwd">
         <div class="hd">What we’re doing</div>
         <div class="ln"></div>
+        <i class="sl a"></i><i class="sl b"></i><i class="sl c"></i>
         <div class="rows">
           <div class="r"><span class="ic on"><svg class="i" viewBox="0 0 24 24"><path d="M4.75 19.25H8.5V20.75H3.25V15.5H4.75V19.25ZM20.75 20.75H15.5V19.25H19.25V15.5H20.75V20.75ZM21 12.5H3V11H21V12.5ZM8.5 4.75H4.75V8.5H3.25V3.25H8.5V4.75ZM20.75 8.5H19.25V4.75H15.5V3.25H20.75V8.5Z" fill="currentColor"/></svg></span>
             <span class="t"><b>Scan Complete</b><small>33 Sites</small></span></div>

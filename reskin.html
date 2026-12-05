@@ -131,7 +131,7 @@
   /* ── Hero 1043:48873 ── */
   .pg[data-pg="home"] .hm-hero { position: relative; flex: none; height: 306px; margin-right: 1px; border-radius: 16px; overflow: hidden; background: var(--hm-hero-bkgd); isolation: isolate; }
   .pg[data-pg="home"] .hm-hero-light { position: absolute; left: 0; top: 0; width: 802px; height: 306px; max-width: none; }
-  .pg[data-pg="home"] .hm-hero-dots { position: absolute; left: 0; top: 0; width: 1099px; height: 306px; max-width: none; pointer-events: none; }
+  .pg[data-pg="home"] .hm-hero-globe { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }   /* the live globe (Christine, 4 Dec) */
   .pg[data-pg="home"] .hm-hero-title { position: absolute; left: 28px; top: 31px; width: 358px; font: 400 32px/1.1 var(--serif); letter-spacing: -0.64px; font-variant-numeric: lining-nums; color: var(--bkgd-02); }
   .pg[data-pg="home"] .hm-hero-btn { position: absolute; left: 32px; top: 235px; height: 42px; padding: 11px 24px 7px; border-radius: 300px; background: var(--bkgd-02); color: var(--hm-title); font-size: 16px; line-height: 1.5; letter-spacing: -0.16px; white-space: nowrap; transition: background .2s var(--ease-out); }
   .pg[data-pg="home"] .hm-hero-btn:hover { background: var(--bkgd-01); }
@@ -155,6 +155,10 @@
   .pg[data-pg="home"] .hm-tl-ic { flex: none; width: 40px; height: 40px; padding: 8px; border-radius: 24px; background: var(--brand); }
   .pg[data-pg="home"] .hm-tl-ic img, .pg[data-pg="home"] .hm-tl-ic.res img { width: 24px; height: 24px; }
   .pg[data-pg="home"] .hm-tl-ic.res { padding: 0; background: none; }
+  /* Scan complete · Removal requests sent: the glyphs as Figma now has them (1459:18178 · 1459:18172, Christine 4 Dec), centred in the orange */
+  .pg[data-pg="home"] .hm-tl-ic:not(.res) { display: grid; place-items: center; padding: 0; }
+  .pg[data-pg="home"] .hm-tl-ic img.g { width: 17px; height: 17px; }
+  .pg[data-pg="home"] .hm-tl-ic img.g.send { width: 18px; height: 18px; transform: translate(-1px, 1px); }
   .pg[data-pg="home"] .hm-tl-ic.res img { width: 40px; height: 40px; }
   .pg[data-pg="home"] .hm-tl-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
   .pg[data-pg="home"] .hm-tl-tx > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -797,10 +801,10 @@ html.sb-c .pg[data-pg="inbox"] .in-tabs { padding: 0; }
 <section class="pg" data-pg="home">
   <div class="hm-main">
 
-    <!-- Hero 1043:48873: "Orange White Light Illustration 1" (image) + "Particles" (721 vector dots) -->
+    <!-- Hero 1043:48873: "Orange White Light Illustration 1" (image) + the live globe in place of "Particles" (Christine, 4 Dec) -->
     <div class="hm-hero">
       <img class="hm-hero-light" src="assets/reskin/home/hero-light.png" alt="">
-      <img class="hm-hero-dots" src="assets/reskin/home/hero-particles.svg" alt="">
+      <canvas class="hm-hero-globe" aria-hidden="true"></canvas>
       <h1 class="hm-hero-title">Welcome back,<br>Margaret, your private score is 64/100</h1>
       <button class="hm-hero-btn" type="button">See insights</button>
     </div>
@@ -816,14 +820,14 @@ html.sb-c .pg[data-pg="inbox"] .in-tabs { padding: 0; }
             <div class="hm-tl-i">
               <span class="hm-tl-ln" style="bottom:0"></span>
               <div class="hm-tl-row">
-                <span class="hm-tl-ic"><img src="assets/reskin/home/time.svg" alt=""></span>
+                <span class="hm-tl-ic"><img class="g" src="assets/reskin/home/step-scan.svg" alt=""></span>   <!-- Figma 1459:18178 -->
                 <div class="hm-tl-tx"><span class="hm-t">Scan complete</span><span class="hm-s">Every broker site checked</span></div>
               </div>
             </div>
             <div class="hm-tl-i">
-              <span class="hm-tl-ln" style="top:0"></span><span class="hm-tl-ln" style="bottom:5px"></span>
+              <span class="hm-tl-ln" style="top:0"></span><span class="hm-tl-ln" style="bottom:0"></span>
               <div class="hm-tl-row">
-                <span class="hm-tl-ic"><img src="assets/reskin/home/time.svg" alt=""></span>
+                <span class="hm-tl-ic"><img class="g send" src="assets/reskin/home/step-send.svg" alt=""></span>   <!-- Figma 1459:18172 -->
                 <div class="hm-tl-tx"><span class="hm-t">Removal requests sent</span><span class="hm-s">Every broker has been contacted</span></div>
               </div>
             </div>
@@ -1415,7 +1419,7 @@ html.sb-c .pg[data-pg="inbox"] .in-tabs { padding: 0; }
   var t = null;
   RS.code['home'] = ['HM-R', 'Figma 597:12816'];
   RS.hooks['home'] = {
-    enter: function () { clearTimeout(t); pg.classList.remove('hm-leave'); },
+    enter: function () { clearTimeout(t); pg.classList.remove('hm-leave'); if (window.hmGlobeArrive) window.hmGlobeArrive(); },   /* the globe rises in */
     leave: function () { t = setTimeout(function () { pg.classList.remove('hm-leave'); }, 320); }
   };
   /* Card · Exposures removed → Data Removal (Figma: ON_CLICK NAVIGATE 884:37361, SMART_ANIMATE .3s ease-out) */
@@ -1424,6 +1428,142 @@ html.sb-c .pg[data-pg="inbox"] .in-tabs { padding: 0; }
     pg.classList.add('hm-leave');
     RS.go('data-removal');
   });
+})();
+
+/* ── Hero globe (Christine, 4 Dec: "the real globe we've been doing") ──
+     The Future prototype's hero globe (home.html · heroUni — the manager's port of Activity/R3 "Today's insights", drawCard seed 7):
+     the same particles turning slowly, the orange light hopping between them in arcs, its trail and the rays where it lands.
+     Placed on the banner's right, over the black; it rises in when Home opens. Colours from the tokens (--bkgd-01 dots, --brand light). */
+(function () {
+  var pg = document.querySelector('.pg[data-pg="home"]'), hero = pg && pg.querySelector('.hm-hero'), cvs = hero && hero.querySelector('.hm-hero-globe');
+  if (!cvs) return;
+  var ctx = cvs.getContext('2d');
+  var tok = function (n, d) { var v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || d; };
+  var hexRgb = function (h) { h = h.replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }); };
+  var INK = hexRgb(tok('--bkgd-01', '#F3F1ED')), ACCENT = hexRgb(tok('--brand', '#FF550C'));
+  var rgb = function (c) { return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'; };
+  var clamp = function (v, a, b) { a = a === undefined ? 0 : a; b = b === undefined ? 1 : b; return Math.max(a, Math.min(b, v)); };
+  var seed = 7;
+  var rnd = function () { return (seed = (seed * 16807) % 2147483647) / 2147483647; };
+  var gauss = function () { return Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * Math.PI * rnd()); };
+  var F = 420, D0 = 2.55, YAW0 = 0.6, PITCH0 = -0.25, UNIT = F / D0;
+  function project(X, Y, Z, yaw, pitch, dist) {
+    var c1 = Math.cos(yaw), s1 = Math.sin(yaw), c2 = Math.cos(pitch), s2 = Math.sin(pitch);
+    var x1 = X * c1 + Z * s1, z1 = -X * s1 + Z * c1;
+    var y2 = Y * c2 - z1 * s2, z2 = Y * s2 + z1 * c2;
+    var sc = F / Math.max(0.12, dist - z2);
+    return { x: x1 * sc, y: -y2 * sc, z2: z2 };
+  }
+  var CX0 = 196, CY0 = 380;
+  function onSphere(sx, sy, r) {
+    var z2 = 0.8, x1 = 0, y2 = 0;
+    for (var i = 0; i < 8; i++) { var sc = F / (D0 - z2); x1 = (sx - CX0) / sc; y2 = -(sy - CY0) / sc; z2 = Math.sqrt(Math.max(0.01, r * r - x1 * x1 - y2 * y2)); }
+    var c2 = Math.cos(PITCH0), s2 = Math.sin(PITCH0), c1 = Math.cos(YAW0), s1 = Math.sin(YAW0);
+    var Y = y2 * c2 + z2 * s2, z1 = -y2 * s2 + z2 * c2;
+    return [x1 * c1 - z1 * s1, Y, x1 * s1 + z1 * c1];
+  }
+  var TAGS = [[131, 316], [260, 316], [197, 388], [112, 414], [232, 483]].map(function (t) { return onSphere(t[0], t[1], 0.97); });
+  var P = [];
+  var unit = function (v) { var l = Math.hypot(v[0], v[1], v[2]); return v.map(function (x) { return x / l; }); };
+  var dirOf = function (lat, lon) { var a = lat * Math.PI / 180, b = lon * Math.PI / 180; return [Math.cos(a) * Math.sin(b), Math.sin(a), Math.cos(a) * Math.cos(b)]; };
+  function add(v, tag) {
+    var d = { ax: v[0], ay: v[1], az: v[2], s1: rnd(), s2: rnd(), s3: rnd(), p1: rnd() * 6.28, p2: rnd() * 6.28, p3: rnd() * 6.28, clit: -9, tag: !!tag };
+    var l = Math.hypot(v[0], v[1], v[2]) || 1; d.ux = v[0] / l; d.uy = v[1] / l; d.uz = v[2] / l;
+    P.push(d); return d;
+  }
+  var randDir = function () { return unit([gauss(), gauss(), gauss()]); };
+  var around = function (d, sg) { return unit([d[0] + gauss() * sg, d[1] + gauss() * sg, d[2] + gauss() * sg]); };
+  var shell = function () { return 0.9 + 0.1 * Math.pow(rnd(), 0.4) + gauss() * 0.025; };
+  var at3 = function (d, r) { return [d[0] * r, d[1] * r, d[2] * r]; };
+  var BDIR = unit(TAGS[2]), i, n;
+  [[BDIR, 190, 0.2], [dirOf(22, 30), 240, 0.22], [dirOf(12, 165), 160, 0.17], [dirOf(-8, -125), 230, 0.36]].forEach(function (c) { for (n = 0; n < c[1]; n++) add(at3(around(c[0], c[2]), shell())); });
+  [[48, -20, 120, 0.22], [-40, 60, 110, 0.24], [5, -140, 100, 0.22], [-62, -150, 80, 0.2], [62, 120, 80, 0.2], [-8, 95, 70, 0.18]].forEach(function (c) { var dir = dirOf(c[0], c[1]); for (n = 0; n < c[2]; n++) add(at3(around(dir, c[3]), shell())); });
+  for (i = 0; i < 820; i++) add(at3(randDir(), rnd() < 0.84 ? shell() : 0.3 + rnd() * 0.6));
+  for (i = 0; i < 70; i++) add(at3(randDir(), 1.06 + rnd() * 0.32));
+  for (i = 0; i < 280; i++) add(at3(randDir(), 0.12 + Math.pow(rnd(), 0.55) * 0.72));
+  TAGS.forEach(function (v) { add(v, true); });
+
+  var unitR = function (d) { return Math.hypot(d.ax, d.ay, d.az); };
+  var DWELL = 0.7, TRAIL = 1.4, RAY = Math.cos(0.5);
+  var angDot = function (a, b) { return a.ux * b.ux + a.uy * b.uy + a.uz * b.uz; };
+  var cs = { target: null, from: null, t0: 0, dur: 0.01, burst: false, nextAt: 0, trail: [], beams: [] };
+  var now = 0, last = 0, DPR = Math.min(window.devicePixelRatio || 1, 2), CW = 0, CH = 0;
+  function sizeCanvas(w, h) {
+    w = Math.ceil(w); h = Math.ceil(h); if (w === CW && h === CH) return;
+    CW = w; CH = h; cvs.style.width = w + 'px'; cvs.style.height = h + 'px'; cvs.width = Math.round(w * DPR); cvs.height = Math.round(h * DPR);
+  }
+  function pick() {
+    var o = cs.target, cand = P.filter(function (d) { return d.cvis && !d.tag && unitR(d) > 0.86; });
+    if (!cand.length) { cs.nextAt = now + 0.3; return; }
+    var best = null, bs = -9;
+    cand.forEach(function (d) { var c = o ? angDot(o, d) : 0; if (o && (c > 0.985 || c < 0.55)) return; var sc = c * 0.6 + Math.random() * 0.8; if (sc > bs) { bs = sc; best = d; } });
+    var nt = best || cand[Math.floor(Math.random() * cand.length)], f = o || nt;
+    cs.from = { ux: f.ux, uy: f.uy, uz: f.uz, r: unitR(f) }; cs.target = nt; cs.burst = false; cs.t0 = now;
+    cs.dur = o ? 0.45 + 1.1 * Math.acos(Math.max(-1, Math.min(1, angDot(f, nt)))) : 0.01;
+  }
+  /* the banner: the whole globe on the right, over the black, just inside the banner's height */
+  function banner(w, h) { return { cx: w - Math.max(250, w * 0.25), cy: h * 0.5, R: h * 0.43 }; }
+  var arrive = 0, ARRIVE = 1100;
+  var EASE = function (x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  function draw() {
+    var w = hero.clientWidth, h = hero.clientHeight, sp = banner(w, h), A = 1;
+    if (arrive) { var k = EASE(clamp((performance.now() - arrive) / ARRIVE)); sp.cy += (1 - k) * (0.9 * sp.R); A = clamp(k / 0.6); if (k >= 1) arrive = 0; }   /* rising and fading in */
+    var s = sp.R / UNIT, dotK = clamp(s * 1.15, 1.1, 2.4);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, CW, CH); ctx.globalAlpha = A;
+    var yaw = YAW0 + 0.16 * Math.sin(now * 0.17), br = 1 + 0.012 * Math.sin(now * 0.5), list = [], A0 = A;
+    var pj = function (x, y, z) { var q = project(x * br, y * br, z * br, yaw, PITCH0, D0); return { x: sp.cx + q.x * s, y: sp.cy + q.y * s, z2: q.z2 }; };
+    P.forEach(function (d) {
+      d.cvis = false;
+      var pr = pj(d.ax, d.ay, d.az); d.cpx = pr.x; d.cpy = pr.y; d.cpz = pr.z2;
+      if (pr.y < -8 || pr.y > h + 8 || pr.x < -8 || pr.x > w + 8) return;
+      d.cvis = pr.z2 > 0.25 && pr.y > 24 && pr.y < h - 24 && pr.x > w * 0.5 && pr.x < w - 36;   /* the light stays clear of the title */
+      var depth = clamp((pr.z2 + 1.25) / 2.5), a = 0.12 + 0.88 * depth, size = (0.7 + 1.7 * d.s3) * (0.75 + 0.5 * depth) * dotK;
+      var pop = d.clit > -9 && now >= d.clit ? Math.exp(-(now - d.clit) * 2.4) : 0, facing = pr.z2 > 0 ? 1 : 0.3;
+      size += 2.2 * dotK * pop * facing; a = Math.min(1, a + 0.5 * pop * facing);
+      list.push([pr.x, pr.y, size, a]);
+    });
+    list.sort(function (a, b) { return a[3] - b[3]; });
+    list.forEach(function (q) { ctx.fillStyle = 'rgba(' + INK[0] + ',' + INK[1] + ',' + INK[2] + ',' + Math.min(1, q[3] * A0).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(q[0], q[1], q[2] / 2, 0, 6.283); ctx.fill(); });
+    ctx.globalAlpha = A0;
+    if (!cs.target) pick();
+    if (!cs.target) { ctx.globalAlpha = 1; return; }
+    var tg = cs.target, f = cs.from, u = Math.min(1, (now - cs.t0) / cs.dur), e = u * u * (3 - 2 * u);
+    var c = Math.max(-1, Math.min(1, f.ux * tg.ux + f.uy * tg.uy + f.uz * tg.uz)), om = Math.acos(c), so = Math.sin(om);
+    var wa = so < 1e-4 ? 1 - e : Math.sin((1 - e) * om) / so, wb = so < 1e-4 ? e : Math.sin(e * om) / so;
+    var R = f.r + (unitR(tg) - f.r) * e;
+    var P3 = [f.ux * wa + tg.ux * wb, f.uy * wa + tg.uy * wb, f.uz * wa + tg.uz * wb], pl = Math.hypot(P3[0], P3[1], P3[2]) || 1, U3 = P3.map(function (v) { return v / pl; });
+    var pp = pj(U3[0] * R, U3[1] * R, U3[2] * R);
+    if (!cs.burst && u >= 1) {
+      cs.burst = true; cs.nextAt = now + DWELL;
+      var near = []; P.forEach(function (d) { var cc = angDot(tg, d); if (cc > RAY) near.push([d, Math.acos(Math.min(1, cc))]); });
+      near.sort(function (a, b) { return a[1] - b[1]; });
+      var rays = 0;
+      near.forEach(function (q) { var d = q[0], ang = q[1]; d.clit = now + ang * 0.1;
+        if (d !== tg && d.cpz > 0.15 && rays < 9 && ang > 0.05) { rays++; cs.beams.push({ d: d, t: now + 0.05 + ang * 0.5, until: now + DWELL }); } });
+    }
+    if (cs.burst && now >= cs.nextAt) pick();
+    cs.trail.push({ u: U3, r: R, t: now }); cs.trail = cs.trail.filter(function (q) { return now - q.t < TRAIL; });
+    ctx.lineWidth = 1.1; ctx.strokeStyle = rgb(INK); ctx.lineCap = 'round';
+    var prev = null;
+    cs.trail.forEach(function (q) { var tp = pj(q.u[0] * q.r, q.u[1] * q.r, q.u[2] * q.r);
+      if (prev) { ctx.globalAlpha = A0 * 0.45 * Math.pow(1 - (now - q.t) / TRAIL, 1.6) * clamp(0.5 + tp.z2, 0.25, 1); ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(tp.x, tp.y); ctx.stroke(); }
+      prev = tp; });
+    var sx = pp.x, sy = pp.y; ctx.lineWidth = 0.7;
+    cs.beams = cs.beams.filter(function (b) { return now < b.until + 0.6; });
+    cs.beams.forEach(function (b) { if (now < b.t) return;
+      var g = Math.min(1, (now - b.t) / 0.35), grow = 1 - Math.pow(1 - g, 3), fade = now < b.until ? 1 : 1 - (now - b.until) / 0.6;
+      ctx.globalAlpha = A0 * 0.32 * fade * (b.d.cpz > 0 ? 1 : 0.3); ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + (b.d.cpx - sx) * grow, sy + (b.d.cpy - sy) * grow); ctx.stroke(); });
+    ctx.fillStyle = rgb(ACCENT); ctx.globalAlpha = A0; ctx.beginPath(); ctx.arc(sx, sy, 2.4 * dotK, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  function loop(t) {
+    requestAnimationFrame(loop);
+    var dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
+    if (document.hidden || !pg.classList.contains('on')) return;   /* only while Home is on screen */
+    now += dt; sizeCanvas(hero.clientWidth, hero.clientHeight); draw();
+  }
+  requestAnimationFrame(loop);
+  window.hmGlobeArrive = function () { arrive = performance.now() + 120; };
 })();
 </script>
 <!-- part: data-removal.html -->

@@ -79,8 +79,9 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
 .topbar.ruled::after { opacity: 1; }
 .topbar.gone { opacity: 0; pointer-events: none; }
 .topbar.half { width: calc(756px + var(--hx, 0px)); }   /* Free scan: the bar covers the left half; the dark panel runs to the top (Figma 955:44512) */
-.topbar .logo { display: block; width: 77.73px; height: 16.849px; cursor: pointer; }
+.topbar .logo { display: flex; align-items: center; gap: 8px; height: 24px; cursor: pointer; }   /* mark + wordmark, as Home's bar (Christine, 4 Dec) */
 .topbar .logo img { display: block; width: 77.73px; height: 16.849px; }
+.topbar .logo img.mk { width: 31px; height: 22px; }
 
 /* ── Fill layout: the Figma frame is 1512 × 982 split 50/50. Extra width goes to both halves (--hx each),
    extra height is split above/below the content (--dy). Panels stretch; content stays centred in its half. ── */
@@ -479,7 +480,7 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
 <div id="stage">
 
   <header class="topbar half" id="topbar">
-    <a class="logo" id="logo" title="Restart onboarding"><img src="assets/onboarding/logo-wordmark.svg" alt="cloaked"></a>
+    <a class="logo" id="logo" title="Restart onboarding"><img class="mk" src="assets/logo/cloaked-mark.svg" alt=""><img src="assets/onboarding/logo-wordmark.svg" alt="cloaked"></a>
   </header>
 
   <!-- ═════════ 1 · Free scan ═════════ -->
