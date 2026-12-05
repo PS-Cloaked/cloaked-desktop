@@ -2218,8 +2218,9 @@ Is there more you want to know about data removal?</p>
       var mr = main ? main.getBoundingClientRect() : { left: CT.PW + 20 }, sr = side ? side.getBoundingClientRect() : { left: 20, width: 0, top: 0 };
       var gr = grid ? grid.getBoundingClientRect() : { top: 0 };
       var tf = getComputedStyle($('slide')).transform, tx = tf && tf !== 'none' ? new DOMMatrix(tf).m41 : 0;   /* a detail closing as the chat opens */
-      var dt = keepDt();   /* DR / Vault with a detail: the page rests slid, list 20 in, left column out (Figma 1447:16575) */
-      var r = { m: dt ? mr.left : mr.left - tx, sx: sr.left - tx, sw: sr.width, st: sr.top - gr.top };
+      /* m: the list's place in its column (where it goes back to when a detail closes); md: where it rests with a detail open —
+         slid, 20 in, the left column out (Figma 1447:16575), which is where the AI tween over a detail starts and ends */
+      var r = { m: mr.left - tx, md: mr.left, sx: sr.left - tx, sw: sr.width, st: sr.top - gr.top };
       if (had) { root.classList.add('chat-mode'); app.scrollTop = st; void document.body.offsetWidth; root.classList.remove('no-tr'); }
       return r;
     }
@@ -2229,7 +2230,7 @@ Is there more you want to know about data removal?</p>
       st.setProperty('--wr', 16 * e + 'px');
       var keep = !!document.querySelector('.pg.on.keep-side');   /* DR: chat · summary · list (Figma 1301:66629) */
       var dtk = keep && document.documentElement.classList.contains('ch-dt');   /* the AI over a detail: the list eases from its column to 20 in */
-      st.setProperty('--cm-l', (keep && !dtk ? CW0.m : lerp(CW0.m, CT.PW + 20, e) - x) + 'px');
+      st.setProperty('--cm-l', (keep && !dtk ? CW0.m : lerp(dtk ? CW0.md : CW0.m, CT.PW + 20, e) - x) + 'px');
       st.setProperty('--cs-l', (keep ? CW0.sx : CW0.sx - x) + 'px');
       if (dtk) {   /* a detail is open: the left column is away with or without the AI, so it stays hidden */
         st.setProperty('--cs-x', (-(CW0.sw + 40)) + 'px'); st.setProperty('--cs-o', '0');
