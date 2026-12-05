@@ -831,26 +831,17 @@
   html.chat-mode body.dt-open .pg[data-page="vault"] .vsec .th, html.chat-mode body.dt-open .pg[data-page="vault"] .vsec .brow { grid-template-columns: 47% minmax(0, 1fr) 0px 40px; }
   html.chat-mode body.dt-open .pg[data-page="vault"] .vsec .th > span + span, html.chat-mode body.dt-open .pg[data-page="vault"] .vsec .brow > span + span { opacity: 0;
         transform: translateX(24px); transition: opacity .22s cubic-bezier(.42,0,.58,1), transform var(--dur-s) var(--ease-s); }
-  /* Vault · a detail without the AI (Figma 1270:6099): the Vault menu stays; the list pulls in to meet the panel 20 apart and drops
-     to Item · Username (Password fades first). Same Panel curve and timing as the panel. */
-  html[data-pg="vault"]:not(.chat-mode) body.dt-open .slide { transform: none; }
-  html[data-pg="vault"]:not(.chat-mode) body.dt-open .pg.on .main { margin-right: var(--shift); }
-  html[data-pg="vault"]:not(.chat-mode) body.dt-open .pg[data-page="vault"] .vsec .th,
-  html[data-pg="vault"]:not(.chat-mode) body.dt-open .pg[data-page="vault"] .vsec .brow { grid-template-columns: 50% minmax(0, 1fr) 0px 40px; transition: grid-template-columns var(--dur-s) var(--ease-s), background .15s; }
-  html[data-pg="vault"]:not(.chat-mode) body.dt-open .pg[data-page="vault"] .vsec .th > span:nth-child(3),
-  html[data-pg="vault"]:not(.chat-mode) body.dt-open .pg[data-page="vault"] .vsec .brow > span:nth-child(3) { opacity: 0; transition: opacity .2s cubic-bezier(.42,0,.58,1); }
+  /* Vault + DR · a detail without the AI (Figma Future 1447:16575 · 1447:15262, Yuan via Christine 4 Dec): the same page move as with
+     the AI — the left column (Vault menu / DR summary) slides out with the page, the list widens to 20 from the edge and keeps all its
+     columns, the detail comes in on the right. Only with the AI are there three panels (chat · list · detail). */
   /* ═════ Christine, 4 Dec · the AI and a detail on DR + Vault ═════
      States: page · page + AI · page + detail · AI + detail. Each change moves only what changes:
      – opening / closing the AI slides the left column and the list with the window, frame for frame (no catch-up)
      – a detail beside the AI takes 1.5× the page's time (.55s → .82s)
-     – closing the AI over a detail closes only the AI: the summary / Vault menu comes back, the list and the detail stay
-     – opening the AI over a detail keeps the list and the detail; only the left column goes */
+     – closing / opening the AI over a detail moves only the window: the list and the detail stay, the left column stays away */
   html.no-tr .pg .grid, html.no-tr .pg .side, html.no-tr .pg .main, html.no-tr .slide, html.no-tr .bar .nav, html.no-tr .dp,
   html.no-tr .th, html.no-tr .brow, html.no-tr .th > span, html.no-tr .brow > span { transition: none !important; }   /* a layout switch, not a move */
   html.chat-mode { --dur-s: .82s; }
-  /* DR without the AI keeps its summary beside a detail, as Vault keeps its menu (Figma 1301:59360 · 1270:6099) */
-  html[data-pg="data-removal"]:not(.chat-mode) body.dt-open .slide { transform: none; }
-  html[data-pg="data-removal"]:not(.chat-mode) body.dt-open .pg.on .main { margin-right: var(--shift); }
   /* the AI opening / closing over a detail: one tween drives the window, the left column and the list together */
   html.chat-mode.ch-dt .pg.on.keep-side .grid { padding-left: var(--cm-l) !important; transition: none !important; }
   html.chat-mode.ch-dt .pg.on.keep-side .side { transform: translateX(var(--cs-x, 0px)) !important; opacity: var(--cs-o, 1) !important;
@@ -2227,7 +2218,8 @@ Is there more you want to know about data removal?</p>
       var mr = main ? main.getBoundingClientRect() : { left: CT.PW + 20 }, sr = side ? side.getBoundingClientRect() : { left: 20, width: 0, top: 0 };
       var gr = grid ? grid.getBoundingClientRect() : { top: 0 };
       var tf = getComputedStyle($('slide')).transform, tx = tf && tf !== 'none' ? new DOMMatrix(tf).m41 : 0;   /* a detail closing as the chat opens */
-      var r = { m: mr.left - tx, sx: sr.left - tx, sw: sr.width, st: sr.top - gr.top };
+      var dt = keepDt();   /* DR / Vault with a detail: the page rests slid, list 20 in, left column out (Figma 1447:16575) */
+      var r = { m: dt ? mr.left : mr.left - tx, sx: sr.left - tx, sw: sr.width, st: sr.top - gr.top };
       if (had) { root.classList.add('chat-mode'); app.scrollTop = st; void document.body.offsetWidth; root.classList.remove('no-tr'); }
       return r;
     }
@@ -2239,8 +2231,8 @@ Is there more you want to know about data removal?</p>
       var dtk = keep && document.documentElement.classList.contains('ch-dt');   /* the AI over a detail: the list eases from its column to 20 in */
       st.setProperty('--cm-l', (keep && !dtk ? CW0.m : lerp(CW0.m, CT.PW + 20, e) - x) + 'px');
       st.setProperty('--cs-l', (keep ? CW0.sx : CW0.sx - x) + 'px');
-      if (dtk) {   /* the left column holds its place on screen; the window's edge passes over it as it fades */
-        st.setProperty('--cs-x', (-(CW0.sw + 40) * e) + 'px'); st.setProperty('--cs-o', String(1 - clamp(e / 0.7)));
+      if (dtk) {   /* a detail is open: the left column is away with or without the AI, so it stays hidden */
+        st.setProperty('--cs-x', (-(CW0.sw + 40)) + 'px'); st.setProperty('--cs-o', '0');
       }
     }
     function useBase(b) { CW0 = b; var st = document.documentElement.style; st.setProperty('--cs-w', b.sw + 'px'); st.setProperty('--cs-t', b.st + 'px'); }
@@ -2280,7 +2272,7 @@ Is there more you want to know about data removal?</p>
       if (CT.busy || !root.classList.contains('chat-mode')) return;
       if (CT.fromCard && currentPage() === 'home' && !document.body.classList.contains('dt-open') && app.scrollTop < 40) { chatToCard(); return; }
       CT.busy = true;
-      var dtk = keepDt();   /* DR / Vault with a detail open: only the AI closes — the left column comes back, the list and the detail stay */
+      var dtk = keepDt();   /* DR / Vault with a detail open: only the AI closes — the list and the detail stay */
       if (document.body.classList.contains('dt-open') && !dtk) dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       useBase(measureBase());                                      /* the page you're on now, which may not be the one you opened on */
       if (dtk) { root.classList.add('ch-dt'); applyWin(1); }      /* the same picture, now driven by the tween */
