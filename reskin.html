@@ -1501,8 +1501,9 @@ html.sb-c .pg[data-pg="inbox"] .in-tabs { padding: 0; }
     cs.from = { ux: f.ux, uy: f.uy, uz: f.uz, r: unitR(f) }; cs.target = nt; cs.burst = false; cs.t0 = now;
     cs.dur = o ? 0.45 + 1.1 * Math.acos(Math.max(-1, Math.min(1, angDot(f, nt)))) : 0.01;
   }
-  /* the banner: the whole globe on the right, over the black, just inside the banner's height */
-  function banner(w, h) { return { cx: w - Math.max(250, w * 0.25), cy: h * 0.5, R: h * 0.43 }; }
+  /* the banner: a bigger globe on the right, cut by the banner's bottom edge so only its top half shows, rising from below
+     like the Future card's (Christine, 4 Dec) */
+  function banner(w, h) { return { cx: w - Math.max(320, w * 0.29), cy: h * 1.0, R: h * 0.86 }; }
   var arrive = 0, ARRIVE = 1100;
   var EASE = function (x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
   function draw() {
