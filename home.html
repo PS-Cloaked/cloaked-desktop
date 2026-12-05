@@ -256,10 +256,10 @@
   .ch-bars { position: relative; z-index: 1; }
   .ch-graph { position: relative; z-index: 0; height: 283px; margin-top: -34px; transition: height .5s cubic-bezier(.42,0,.58,1), margin-top .5s cubic-bezier(.42,0,.58,1); }
   .ch-graph.yr { height: 384px; margin-top: -8px; }   /* this year's stairs start just under Family (the desktop bars run the panel's width) */
-  .ch-graph img { position: absolute; top: 0; display: block; opacity: 0; transition: opacity .45s cubic-bezier(.42,0,.58,1); }
-  .ch-graph .m { left: 0; width: 353px; height: 283px; }
-  .ch-graph .y { left: 17px; width: 288px; height: 384px; }
-  .ch-graph img.on { opacity: 1; }
+  /* the live graph (Yuan's, from Activity/R3-Yuan): a canvas filling the box; point / drag on it */
+  .ch-graph canvas { position: absolute; left: 0; top: 0; display: block; cursor: grab; }
+  .ch-graph.yr canvas { cursor: crosshair; }
+  html.chat-open .ch-ctx.on .ch-graph canvas { pointer-events: auto; }
   .ch-gpill { width: 40px; height: 40px; flex: none; border-radius: 50%; overflow: hidden; }
   .ch-gpill img { width: 100%; height: 100%; display: block; }
   html:not(.ai-simple).ch-graph-on #chatUni { opacity: 0; pointer-events: none; }   /* the graph takes the globe's place */
@@ -1234,7 +1234,7 @@
    <div class="ch-flow">
     <p class="ch-lead" id="drLead">This month, I’ve removed 18 listings for you so far</p>
     <div class="ch-bars" id="chBars"></div>
-    <div class="ch-graph" id="drGraph"><img class="m on" src="assets/home/dr-graph-month.png" alt=""><img class="y" src="assets/home/dr-graph-year.png" alt=""></div>
+    <div class="ch-graph" id="drGraph"></div>   <!-- drawn live (DRGV) -->
    </div>
     <div class="ch-chips">
       <span class="ch-gpill" aria-hidden="true"><img src="assets/home/chat-globe-pill.png" alt=""></span>
@@ -2119,8 +2119,8 @@ Is there more you want to know about data removal?</p>
     var drC = {}; DR.forEach(function (c) { drC[c.k] = c; });
     /* removed listings by type, this month / this year (Figma 1417:53345 · 1417:53900), in the page's colours */
     var DRS = {
-      m: { lead: 'This month, I’ve removed 18 listings for you so far', btn: 'This year', rows: [['name', 4], ['email', 4], ['phone', 3], ['address', 2], ['family', 1]] },
-      y: { lead: 'I’ve removed 76 listings for you this year.', btn: 'This month', rows: [['name', 14], ['email', 24], ['phone', 13], ['address', 22], ['family', 21]] }
+      m: { lead: 'This month, I’ve removed 18 listings for you so far', btn: 'This year', rows: [['name', 5], ['email', 5], ['phone', 4], ['address', 3], ['family', 1]] },   /* sums to 18 */
+      y: { lead: 'I’ve removed 76 listings for you this year.', btn: 'This month', rows: [['name', 28], ['email', 24], ['phone', 8], ['address', 12], ['family', 4]] }   /* = the Data removal card (76) */
     };
     var DRQ = DRS.m.rows, drSpan = 'm';
     function drBarsHtml(rows) {
@@ -2129,6 +2129,266 @@ Is there more you want to know about data removal?</p>
         return '<div style="--i:' + i + '"><span>' + c.l + '</span><i style="--c:' + c.c + ';--w:' + (r[1] / mx * 100) + '%"></i><b>' + r[1] + '</b></div>'; }).join('');
     }
     $('chBars').innerHTML = drBarsHtml(DRQ);
+    /* ── The Data removal graph, live (Christine, 4 Dec) — Yuan's particle graph from Activity/R3-Yuan (art-direction AD-25,
+          AD-37–39, AD-43, AD-56, AD-61, AD-77–80; drawing copied from data-removal.html DRG-01–16), in place of the two stills.
+          This year = the Staircase: 12 months, each bar as tall as everything removed so far, the step above the month before is
+          that month's removals, as floating particles; point or drag across it to pick a month (the line and the list follow),
+          leave it for the year again. This month = the Bar: the month's five types along one long bar; drag to turn it any way, it
+          drifts on and springs back. Each view gathers out of the stars as it opens (1.7s). The page's five type colours; the
+          numbers are the page's: the year 28 / 24 / 8 / 12 / 4 = 76 (as the Data removal card), December 18. ── */
+    var DRGV = (function () {
+      const box = $('drGraph'); if (!box) return null;
+      box.innerHTML = ''; const cv = document.createElement('canvas'); box.appendChild(cv); const ctx = cv.getContext('2d');
+      const DRG = {
+        months: ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'],
+        types: DR.map(c => ({ id: c.k, label: c.l, color: c.c })),
+        removed: {   // removed in each month (not every month removes every type); the year = the card, December = 18
+          name:    [5, 3, 0, 2, 0, 3, 2, 0, 3, 2, 3, 5],
+          email:   [4, 3, 0, 2, 0, 2, 0, 3, 0, 3, 2, 5],
+          phone:   [1, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 4],
+          address: [2, 0, 1, 0, 2, 0, 1, 0, 1, 0, 2, 3],
+          family:  [1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1],
+        },
+      };
+      DRG.monthly = DRG.months.map((_, i) => DRG.types.reduce((a, t) => a + DRG.removed[t.id][i], 0));
+      DRG.cumulative = DRG.monthly.reduce((a, v) => (a.push((a.length ? a[a.length - 1] : 0) + v), a), []);
+      DRG.total = DRG.cumulative[DRG.cumulative.length - 1];
+      DRG.byType = DRG.types.map(t => ({ ...t, n: DRG.removed[t.id].reduce((a, v) => a + v, 0) }));
+      const W = 393, MONTH = 11, MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const MONO = 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace';
+      const GROUND = getComputedStyle(document.documentElement).getPropertyValue('--grey-07').trim() || '#141410';
+      let GRAPH = 'bar', SEL = null, ON = false, onPick = null;
+      const C = Math.cos(Math.PI / 6), SN = Math.sin(Math.PI / 6);
+      const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+      const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+      // AD-56: the graph assembles out of the stars: its particles fly in white and take their colours as they settle; outlines and labels last
+      let ASM = 1, ASMT = -1, OA = 1;
+      const sm01 = u => u * u * (3 - 2 * u), c01 = u => Math.max(0, Math.min(1, u));
+      function asmOff(p1, p2) { if (ASM >= 1) return null; const e = sm01(c01(ASM * 1.5 - (p1 / 6.283) * 0.5)), R = 170 * (1 - e) * (1 - e); return [Math.cos(p1 * 3.7 + p2) * R, Math.sin(p2 * 2.3 + p1) * R, e]; }
+      function poly(pts, fill, stroke, lw = 0.75) {
+        const ga = ctx.globalAlpha; ctx.globalAlpha = ga * OA;
+        ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.stroke(); }
+        ctx.globalAlpha = ga;
+      }
+      function line(a, b) { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * OA; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.globalAlpha = ga; }
+      // ── A · Staircase: months along u (up and right on screen), depth along v, height straight up; seen from the front left
+      const ST = (() => {
+        const BW = 26, D = 60, N = DRG.months.length, K = 1.6 * 152 / DRG.total, FRONT = D + D / 3;   // K: Yuan's stair height for her 152, so ours (76) reads as tall
+        const spanX = (N * BW + FRONT + BW) * C, spanBot = FRONT * SN;
+        const OX = (W - spanX) / 2 + BW * C, OY = 676 - spanBot;
+        return { BW, D, N, K, FRONT, P: (u, v, h) => [OX + (u + v) * C, OY + (v - u) * SN - h] };
+      })();
+      function rnd(seed) { let x = seed >>> 0 || 1; return () => (x = (1664525 * x + 1013904223) >>> 0) / 4294967296; }
+      const TYPE_RGB = DRG.types.map(t => hex(t.color));
+      const PAL = []; TYPE_RGB.forEach(c => { PAL.push(rgba(c, 1), rgba(c.map(v => Math.min(255, v + 70)), 0.9), rgba(c.map(v => v * 0.7), 0.9)); });   // per type: full, paler, deeper
+      // each month's step as particles: bands of the month's types, the seams trading dot by dot, every dot on its own slow drift
+      const STEPS = DRG.months.map((_, i) => {
+        const { K } = ST, r = rnd(97 + i * 31), D = ST.D;
+        let h0 = i ? DRG.cumulative[i - 1] * K : 0;
+        const bands = DRG.types.map((t, ti) => ({ ti, n: DRG.removed[t.id][i] })).filter(x => x.n > 0)
+          .map(({ ti, n }) => { const b = { ti, h0, h1: h0 + n * K }; h0 = b.h1; return b; });
+        const groups = PAL.map(() => []);
+        const dot = (x, y, p) => groups[p].push([x, y, 0.6 + 0.9 * r(), 0.8 + 0.8 * r(), r() * 6.283, r() * 6.283]);
+        for (let k = 1; k < bands.length; k++) {
+          const lo = bands[k - 1], hi = bands[k], hs = hi.h0, m = Math.min(7, (lo.h1 - lo.h0) * 0.45, (hi.h1 - hi.h0) * 0.45);
+          if (m < 0.6) continue;
+          const n = Math.round(D * 2 * m * 1.3);
+          for (let q = 0; q < n; q++) { const y = hs - m + 2 * m * r(), t = (y - (hs - m)) / (2 * m), up = r() < t * t * (3 - 2 * t); dot(r() * D, y, (up ? hi : lo).ti * 3); }
+        }
+        bands.forEach(b => { const n = Math.round(D * (b.h1 - b.h0) * 0.34);
+          for (let q = 0; q < n; q++) { const v = r(); dot(r() * D, b.h0 + r() * (b.h1 - b.h0), b.ti * 3 + (v < 0.5 ? 0 : v < 0.8 ? 1 : 2)); } });
+        return { bands, groups, top: h0 };
+      });
+      function stepFace(i, t, a, fw) {
+        const S1 = STEPS[i], D = fw || ST.D; if (!S1.bands.length) return;
+        const y0 = S1.bands[0].h0, y1 = S1.top;
+        ctx.save(); if (ASM >= 1) { ctx.beginPath(); ctx.rect(0, y0, D, y1 - y0); ctx.clip(); }
+        ctx.globalAlpha = 0.62 * a * OA; S1.bands.forEach(b => { ctx.fillStyle = rgba(TYPE_RGB[b.ti], 1); ctx.fillRect(0, b.h0, D, b.h1 - b.h0); });
+        ctx.globalAlpha = a;
+        S1.groups.forEach((g, p) => { if (!g.length) return; ctx.fillStyle = PAL[p];
+          for (const [x, y, am, sp, p1, p2] of g) { const A = 2 + 1.5 * am, sv = sp * 1.4, fx = (((x + t * (3.5 + 2.5 * Math.sin(p1 * 3))) % ST.D) + ST.D) % ST.D; if (fx > D) continue;
+            const as = asmOff(p1, p2); if (as) ctx.fillStyle = as[2] < 0.55 ? '#fff' : PAL[p];
+            ctx.globalAlpha = a * (0.5 + 0.5 * Math.sin(t * 1.9 * sp + p2 * 3) ** 2) * (as ? 0.35 + 0.65 * as[2] : 1); ctx.fillRect(fx + A * Math.sin(t * sv + p1) + (as ? as[0] : 0), y + A * 0.8 * Math.cos(t * sv * 0.83 + p2) + (as ? as[1] : 0), 1, 1); } });
+        ctx.restore();
+      }
+      function monthAt(x, y) {
+        const { BW, D, N, K, P } = ST;
+        const xs = DRG.months.map((_, i) => P(i * BW + BW / 2, D / 2, 0)[0]);
+        const left = P(0, 0, 0)[0] - 14, right = P(N * BW, D, 0)[0] + 14, top = P(N * BW, 0, DRG.total * K)[1] - 40, bottom = P(0, ST.FRONT, 0)[1] + 30;
+        if (x < left || x > right || y < top || y > bottom) return -1;
+        let best = 0; xs.forEach((v, i) => { if (Math.abs(v - x) < Math.abs(xs[best] - x)) best = i; }); return best;
+      }
+      function drawStaircase(t) {
+        const { BW, D, N, K, FRONT, P } = ST;
+        const EDGE = 'rgba(132,160,255,0.85)', EDGE_DIM = 'rgba(132,160,255,0.35)', GRID = 'rgba(84,112,255,0.42)', TOP = '#1c1c19';
+        ctx.strokeStyle = GRID; ctx.lineWidth = 0.6;
+        const u0 = -BW, u1 = N * BW;
+        for (let u = u0; u <= u1 + 0.1; u += BW) line(P(u, 0, 0), P(u, FRONT, 0));
+        for (let v = 0; v <= FRONT + 0.1; v += D / 2) line(P(u0, v, 0), P(u1, v, 0));
+        for (let i = N - 1; i >= 0; i--) {
+          const a = i * BW, b = a + BW, h = DRG.cumulative[i] * K, on = SEL == null || SEL === i, E = on ? EDGE : EDGE_DIM;
+          poly([P(a, 0, 0), P(a, D, 0), P(a, D, h), P(a, 0, h)], GROUND, E);
+          const o = P(a, 0, 0);
+          ctx.save(); ctx.transform(C, SN, 0, -1, o[0], o[1]); stepFace(i, t, on ? 1 : 0.3); ctx.restore();
+          poly([P(a, 0, 0), P(a, D, 0), P(a, D, h), P(a, 0, h)], null, E);
+          if (i) { const hp = DRG.cumulative[i - 1] * K; ctx.strokeStyle = E; ctx.lineWidth = 0.6; line(P(a, 0, hp), P(a, D, hp)); }
+          poly([P(a, D, 0), P(b, D, 0), P(b, D, h), P(a, D, h)], GROUND, E);
+          { const o2 = P(a, D, 0); ctx.save(); ctx.transform(C, -SN, 0, -1, o2[0], o2[1]); stepFace(i, t + 7, on ? 0.8 : 0.25, BW); ctx.restore(); poly([P(a, D, 0), P(b, D, 0), P(b, D, h), P(a, D, h)], null, E); }
+          poly([P(a, 0, h), P(b, 0, h), P(b, D, h), P(a, D, h)], TOP, E);
+        }
+        ctx.save(); ctx.globalAlpha = OA; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+        for (let i = 0; i < N; i++) {
+          const a = i * BW, on = SEL == null || SEL === i, pick = SEL === i, m = P(a + BW / 2, D, 0);
+          ctx.font = `${pick ? 600 : 500} 12px ${MONO}`; ctx.fillStyle = `rgba(243,241,237,${pick ? 1 : on ? 0.6 : 0.3})`; ctx.fillText(DRG.months[i][0], m[0], m[1] + 14);
+          const h = DRG.cumulative[i] * K, q = P(a, 0, h);
+          ctx.font = `${pick ? 600 : 500} ${pick ? 14 : 12}px ${MONO}`; ctx.fillStyle = `rgba(243,241,237,${pick ? 1 : on ? 0.85 : 0.3})`;
+          ctx.textAlign = 'right'; ctx.fillText('+' + DRG.monthly[i], q[0] - 7, q[1] - 6); ctx.textAlign = 'center';
+        }
+        ctx.restore();
+      }
+      // ── B · Bar: this month's types one after another along one long bar, each as long as its count
+      const BR = (() => {
+        const MT = DRG.types.map(t => ({ ...t, n: DRG.removed[t.id][MONTH] })).filter(t => t.n > 0), MTOT = MT.reduce((a, t) => a + t.n, 0);
+        const LEN = 220, D = 54, HT = 54, K = LEN / MTOT;
+        const spanX = (LEN + D) * C, OX = (W - spanX) / 2, OY = 560;
+        const P = (u, v, h) => [OX + (u + v) * C, OY + (v - u) * SN - h];
+        let u0 = 0; const bands = MT.map(t => { const ti = DRG.types.findIndex(x => x.id === t.id), b = { ti, n: t.n, h0: u0, h1: u0 + t.n * K }; u0 = b.h1; return b; });
+        function faceDots(seed, H) {
+          const r = rnd(seed), groups = PAL.map(() => []), dot = (x, y, p) => groups[p].push([x, y, 0.6 + 0.9 * r(), 0.8 + 0.8 * r(), r() * 6.283, r() * 6.283]);
+          for (let k = 1; k < bands.length; k++) {
+            const lo = bands[k - 1], hi = bands[k], s0 = hi.h0, m = Math.min(9, (lo.h1 - lo.h0) * 0.45, (hi.h1 - hi.h0) * 0.45), n = Math.round(H * 2 * m * 1.3);
+            for (let q = 0; q < n; q++) { const x = s0 - m + 2 * m * r(), t = (x - (s0 - m)) / (2 * m), up = r() < t * t * (3 - 2 * t); dot(x, r() * H, (up ? hi : lo).ti * 3); }
+          }
+          bands.forEach(b => { const n = Math.round(H * (b.h1 - b.h0) * 0.34); for (let q = 0; q < n; q++) { const v = r(); dot(b.h0 + r() * (b.h1 - b.h0), r() * H, b.ti * 3 + (v < 0.5 ? 0 : v < 0.8 ? 1 : 2)); } });
+          return groups;
+        }
+        const endDots = (seed, ti) => { const r = rnd(seed), g = PAL.map(() => []), n = Math.round(D * HT * 0.34);
+          for (let q = 0; q < n; q++) { const v = r(); g[ti * 3 + (v < 0.5 ? 0 : v < 0.8 ? 1 : 2)].push([r() * D, r() * HT, 0.6 + 0.9 * r(), 0.8 + 0.8 * r(), r() * 6.283, r() * 6.283]); } return g; };
+        return { LEN, D, HT, P, bands, groups: faceDots(4242, HT), topGroups: faceDots(5353, D), endGroups: endDots(6464, bands[0].ti), endGroups2: endDots(7575, bands[bands.length - 1].ti) };
+      })();
+      function barFace(H, groups, t, base) {
+        const { LEN, bands } = BR;
+        if (ASM >= 1) { ctx.beginPath(); ctx.rect(0, 0, LEN, H); ctx.clip(); }
+        ctx.globalAlpha = base * OA; bands.forEach(b => { ctx.fillStyle = rgba(TYPE_RGB[b.ti], 1); ctx.fillRect(b.h0, 0, b.h1 - b.h0, H); });
+        ctx.globalAlpha = 1;
+        groups.forEach((g, p) => { if (!g.length) return; ctx.fillStyle = PAL[p];
+          for (const [x, y, am, sp, p1, p2] of g) { const A = 2 + 1.5 * am, sv = sp * 1.4, fy = (((y + t * (3.5 + 2.5 * Math.sin(p1 * 3))) % H) + H) % H;
+            const as = asmOff(p1, p2); if (as) ctx.fillStyle = as[2] < 0.55 ? '#fff' : PAL[p];
+            ctx.globalAlpha = (0.5 + 0.5 * Math.sin(t * 1.9 * sp + p2 * 3) ** 2) * (as ? 0.35 + 0.65 * as[2] : 1); ctx.fillRect(x + A * Math.sin(t * sv + p1) + (as ? as[0] : 0), fy + A * 0.8 * Math.cos(t * sv * 0.83 + p2) + (as ? as[1] : 0), 1, 1); } });
+        ctx.globalAlpha = 1;
+      }
+      // AD-78: the Bar turns any way under the pointer (a trackball), drifts on when let go, then springs back
+      let QR = [1, 0, 0, 0], QW = [0, 0, 0], ROTD = null;
+      const qmul = (a, b) => [a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3], a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2], a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1], a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0]];
+      const qexp = w => { const th = Math.hypot(w[0], w[1], w[2]); if (th < 1e-9) return [1, 0, 0, 0]; const s = Math.sin(th / 2) / th; return [Math.cos(th / 2), w[0] * s, w[1] * s, w[2] * s]; };
+      const qlog = q => { if (q[0] < 0) q = q.map(v => -v); const s = Math.hypot(q[1], q[2], q[3]); if (s < 1e-9) return [0, 0, 0]; const th = 2 * Math.atan2(s, q[0]); return [q[1] / s * th, q[2] / s * th, q[3] / s * th]; };
+      const qnorm = q => { const l = Math.hypot(...q) || 1; return q.map(v => v / l); };
+      const SUP = [1 / Math.sqrt(6), -1 / Math.sqrt(6), 2 / Math.sqrt(6)], SRT = [Math.SQRT1_2, Math.SQRT1_2, 0];
+      function qturn(dx, dy) { const w = [0, 1, 2].map(k => SUP[k] * dx * 0.012 + SRT[k] * dy * 0.012); QR = qnorm(qmul(qexp(w), QR)); return w; }
+      function qrot(q, p) { const [w, x, y, z] = q, [a, b, c] = p, tx = 2 * (y * c - z * b), ty = 2 * (z * a - x * c), tz = 2 * (x * b - y * a); return [a + w * tx + (y * tz - z * ty), b + w * ty + (z * tx - x * tz), c + w * tz + (x * ty - y * tx)]; }
+      function drawBar(t) {
+        const { LEN, D, HT, P, bands, groups, topGroups, endGroups, endGroups2 } = BR, EDGE = 'rgba(132,160,255,0.85)';
+        const cu = LEN / 2, cv0 = D / 2, ch0 = HT / 2, q = QR;
+        const PR = (u, v, h) => { const r = qrot(q, [u - cu, v - cv0, h - ch0]); return P(r[0] + cu, r[1] + cv0, r[2] + ch0); };
+        const L = d => { const r = qrot(q, d); return [(r[0] + r[1]) * C, (r[1] - r[0]) * SN - r[2]]; };
+        const seen = n => { const r = qrot(q, n); return -r[0] + r[1] + r[2] > 1e-6; };
+        const shade = n => { const r = qrot(q, n); return 0.5 + 0.22 * Math.max(-1, Math.min(1, (-r[0] + r[1] + r[2]) / Math.sqrt(3) * 1.3 - 0.3)); };
+        const faces = [
+          { o: [0, D, 0], x: [1, 0, 0], y: [0, 0, 1], W: LEN, H: HT, g: groups, n: [0, 1, 0], tt: 1, long: 1 },
+          { o: [0, 0, HT], x: [1, 0, 0], y: [0, 1, 0], W: LEN, H: D, g: topGroups, n: [0, 0, 1], tt: 0.9, long: 1 },
+          { o: [0, 0, 0], x: [1, 0, 0], y: [0, 0, 1], W: LEN, H: HT, g: groups, n: [0, -1, 0], tt: 1.1, long: 1 },
+          { o: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], W: LEN, H: D, g: topGroups, n: [0, 0, -1], tt: 0.8, long: 1 },
+          { o: [0, 0, 0], x: [0, 1, 0], y: [0, 0, 1], W: D, H: HT, g: endGroups, n: [-1, 0, 0], ti: bands[0].ti },
+          { o: [LEN, 0, 0], x: [0, 1, 0], y: [0, 0, 1], W: D, H: HT, g: endGroups2, n: [1, 0, 0], ti: bands[bands.length - 1].ti },
+        ].filter(f => seen(f.n));
+        for (const f of faces) {
+          const o = PR(...f.o), a = L(f.x), b = L(f.y), base = shade(f.n), A3 = (k, s) => f.o.map((v, j) => v + f.x[j] * k + f.y[j] * s);
+          ctx.save(); ctx.transform(a[0], a[1], b[0], b[1], o[0], o[1]);
+          if (f.long) barFace(f.H, f.g, t * f.tt + (f.tt !== 1 ? 3 : 0), base);
+          else {
+            if (ASM >= 1) { ctx.beginPath(); ctx.rect(0, 0, D, HT); ctx.clip(); }
+            ctx.globalAlpha = 0.5 * OA; ctx.fillStyle = rgba(TYPE_RGB[f.ti], 1); ctx.fillRect(0, 0, D, HT); ctx.globalAlpha = 1;
+            f.g.forEach((g, p) => { if (!g.length) return; ctx.fillStyle = PAL[p];
+              for (const [x, y, am, sp, p1, p2] of g) { const A = 2 + 1.5 * am, sv = sp * 1.4, fx = (((x + t * (3 + 2 * Math.sin(p1 * 3))) % D) + D) % D;
+                const as = asmOff(p1, p2); if (as) ctx.fillStyle = as[2] < 0.55 ? '#fff' : PAL[p];
+                ctx.globalAlpha = (0.5 + 0.5 * Math.sin(t * 1.9 * sp + p2 * 3) ** 2) * (as ? 0.35 + 0.65 * as[2] : 1); ctx.fillRect(fx + A * Math.sin(t * 1.1 * sv + p1) + (as ? as[0] : 0), y + A * 0.8 * Math.cos(t * sv * 0.9 + p2) + (as ? as[1] : 0), 1, 1); } });
+            ctx.globalAlpha = OA; ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.fillRect(0, 0, D, HT); ctx.globalAlpha = 1;
+          }
+          ctx.restore();
+          poly([PR(...A3(0, 0)), PR(...A3(f.W, 0)), PR(...A3(f.W, f.H)), PR(...A3(0, f.H))], null, EDGE);
+        }
+      }
+      // fit: the view's bounds (with the Staircase's labels), scaled into the box and centred; eased when the view changes
+      function bbox(g) {
+        const pts = [];
+        if (g === 'bar') { const { LEN, D, HT, P } = BR, R = Math.hypot(LEN, D, HT) / 2, c = P(LEN / 2, D / 2, HT / 2); pts.push([c[0] - R * 0.92, c[1] - R * 0.62], [c[0] + R * 0.92, c[1] + R * 0.62]); }   // room for it to turn
+        else { const { BW, N, K, FRONT, P } = ST; for (const u of [-BW, N * BW]) for (const v of [0, FRONT]) for (const h of [0, DRG.total * K]) pts.push(P(u, v, h));
+          pts.push([P(0, 0, 0)[0] - 30, P(0, 0, DRG.cumulative[0] * K)[1] - 16], [P(N * BW, 0, 0)[0], P(N * BW, 0, DRG.total * K)[1] - 16], [P(0, ST.D, 0)[0], P(0, ST.D, 0)[1] + 22]); }
+        const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+        return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+      }
+      let CW = 0, CH = 0, DPR = Math.min(devicePixelRatio || 1, 2), FIT = null, FIT_T = null;
+      function fitFor(g) { const [x0, y0, x1, y1] = bbox(g), bw = x1 - x0, bh = y1 - y0, k = Math.min(CW / bw, CH / bh, 1.1); return { k, x: (CW - bw * k) / 2 - x0 * k, y: (CH - bh * k) / 2 - y0 * k }; }
+      function size() {
+        const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
+        if (w !== CW || h !== CH) { CW = w; CH = h; cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); }
+        FIT_T = fitFor(GRAPH); if (!FIT) FIT = { ...FIT_T };
+      }
+      const toG = e => { const r = cv.getBoundingClientRect(); return [((e.clientX - r.left) - FIT.x) / FIT.k, ((e.clientY - r.top) - FIT.y) / FIT.k]; };
+      function setSel(i) { if (i === SEL) return; SEL = i; if (onPick) onPick(SEL, SEL == null ? null : { n: DRG.monthly[SEL], month: MONTHS[SEL], rows: DRG.types.map(t => [t.id, DRG.removed[t.id][SEL]]) }); }
+      let scrubbing = false;
+      cv.addEventListener('pointerdown', e => {
+        if (!ON || !FIT) return;
+        if (GRAPH === 'bar') { const [gx, gy] = toG(e), [x0, y0, x1, y1] = bbox('bar'); if (gx < x0 - 30 || gx > x1 + 30 || gy < y0 - 40 || gy > y1 + 40) return;
+          e.preventDefault(); ROTD = { x: e.clientX, y: e.clientY, t: performance.now() }; QW = [0, 0, 0]; cv.setPointerCapture(e.pointerId); return; }
+        const m = monthAt(...toG(e)); if (m < 0) { setSel(null); return; } scrubbing = true; cv.setPointerCapture(e.pointerId); setSel(m);
+      });
+      cv.addEventListener('pointermove', e => {
+        if (!ON || !FIT) return;
+        if (GRAPH === 'bar') { if (!ROTD) return; const n = performance.now(), dt = Math.max(8, n - ROTD.t) / 1000, k = FIT.k;
+          const w = qturn((e.clientX - ROTD.x) / k, (e.clientY - ROTD.y) / k); QW = QW.map((v, j) => v * 0.4 + 0.6 * w[j] / dt); ROTD.x = e.clientX; ROTD.y = e.clientY; ROTD.t = n; return; }
+        if (!scrubbing && e.pointerType !== 'mouse') return; const m = monthAt(...toG(e)); if (m >= 0) setSel(m); else if (e.pointerType === 'mouse' && !scrubbing) setSel(null);
+      });
+      const up = () => { scrubbing = false; if (ROTD && performance.now() - ROTD.t > 80) QW = [0, 0, 0]; ROTD = null; };
+      cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+      cv.addEventListener('pointerleave', e => { if (GRAPH === 'staircase' && e.pointerType === 'mouse' && !scrubbing) setSel(null); });   // off the stairs: the year again
+      cv.style.touchAction = 'none';
+      function frame(now) {
+        requestAnimationFrame(frame);
+        if (!ON || document.hidden || !document.documentElement.classList.contains('chat-mode')) return;
+        size(); if (!FIT) return;
+        for (const k of ['k', 'x', 'y']) FIT[k] += (FIT_T[k] - FIT[k]) * 0.14;   // eases to the new view's place
+        ctx.setTransform(DPR * FIT.k, 0, 0, DPR * FIT.k, DPR * FIT.x, DPR * FIT.y);
+        ctx.clearRect(-FIT.x / FIT.k, -FIT.y / FIT.k, CW / FIT.k, CH / FIT.k); ctx.globalAlpha = 1;
+        const t = now / 1000;
+        ASM = ASMT < 0 ? 1 : c01((now - ASMT) / 1700); OA = sm01(c01((ASM - 0.8) / 0.2));   // AD-77: 1.7s, outlines and labels in the last ~0.3s
+        if (!ROTD && (QR[0] < 0.999999 || Math.hypot(...QW) > 0.001)) { const dt0 = 1 / 60, g = qlog(QR); QW = QW.map((v, k) => v + (-g[k] * 14 - v * 3.2) * dt0); QR = qnorm(qmul(qexp(QW.map(v => v * dt0)), QR)); if (Math.hypot(...g) < 0.001 && Math.hypot(...QW) < 0.01) { QR = [1, 0, 0, 0]; QW = [0, 0, 0]; } }   // AD-61: springs back
+        if (GRAPH === 'bar') drawBar(t); else drawStaircase(t);
+      }
+      requestAnimationFrame(frame);
+      return {
+        show(v) { ON = v; if (v) { FIT = null; ASMT = performance.now() + 250; ASM = 0; } },   // it gathers as the chat's copy comes in (each time the chat opens on it)
+        setGraph(g, quiet) { if (g === GRAPH && !quiet) return; GRAPH = g; SEL = null; QR = [1, 0, 0, 0]; QW = [0, 0, 0]; if (quiet) { FIT = null; return; } ASMT = performance.now(); ASM = 0; },
+        set onPick(f) { onPick = f; },
+        get graph() { return GRAPH; }, get sel() { return SEL; }, data: DRG,
+      };
+    })();
+    /* a month picked on the Staircase: the line and the list are that month's; off it, the year's again (no animation: it follows the pointer) */
+    function drRows(rows) {
+      var mx = Math.max(1, Math.max.apply(null, rows.map(function (r) { return r[1]; })));
+      $('chBars').classList.add('sw');
+      [].slice.call($('chBars').children).forEach(function (row, i) {
+        row.querySelector('i').style.setProperty('--w', (rows[i][1] / mx * 100) + '%'); row.querySelector('b').textContent = String(rows[i][1]);
+        row.style.opacity = rows[i][1] ? '' : '.4';
+      });
+    }
+    if (DRGV) DRGV.onPick = function (i, m) {
+      var lead = $('drLead');
+      if (m) { lead.textContent = 'I removed ' + m.n + (m.n === 1 ? ' listing' : ' listings') + ' in ' + m.month + '.'; drRows(m.rows); }
+      else { lead.textContent = DRS.y.lead; drRows(DRS.y.rows); }
+    };
     function drShow(k) {   /* This year ↔ This month: the lead re-words, the bars ease to their new lengths, the graph crossfades */
       drSpan = k; var d = DRS[k];
       swapLead($('drLead'), d.lead);
@@ -2136,9 +2396,10 @@ Is there more you want to know about data removal?</p>
       [].slice.call($('chBars').children).forEach(function (row, i) {
         row.querySelector('i').style.setProperty('--w', (d.rows[i][1] / mx * 100) + '%'); fadeText(row.querySelector('b'), String(d.rows[i][1]), i * 60);
       });
+      [].slice.call($('chBars').children).forEach(function (row) { row.style.opacity = ''; });
       $('chBars').classList.add('sw');
       var g = $('drGraph'); g.classList.toggle('yr', k === 'y');
-      g.querySelector('.m').classList.toggle('on', k === 'm'); g.querySelector('.y').classList.toggle('on', k === 'y');
+      if (DRGV) DRGV.setGraph(k === 'y' ? 'staircase' : 'bar');   /* the new view gathers out of the stars */
       fadeText($('drSpan'), d.btn);
     }
     chatEl.querySelectorAll('.ch-lead').forEach(function (el) { el.dataset.orig = el.textContent; });
@@ -2180,7 +2441,8 @@ Is there more you want to know about data removal?</p>
     function resetCtx() {
       chatEl.querySelectorAll('.ch-lead').forEach(function (el) { el.textContent = el.dataset.orig; el.classList.remove('out'); el.style.height = ''; });
       if (drSpan !== 'm') { drSpan = 'm'; $('drLead').textContent = DRS.m.lead; $('chBars').innerHTML = drBarsHtml(DRS.m.rows); $('drSpan').textContent = DRS.m.btn;
-        var g = $('drGraph'); g.classList.remove('yr'); g.querySelector('.m').classList.add('on'); g.querySelector('.y').classList.remove('on'); }
+        $('drGraph').classList.remove('yr'); }
+      if (DRGV) DRGV.setGraph('bar', true);
       if (CARD0) { chTag.textContent = CARD0.tag; chTag.classList.remove('ok'); chCardBody.textContent = CARD0.body; }
       chatEl.querySelectorAll('.ch-chip').forEach(function (b) { b.classList.remove('gone'); });
     }
@@ -2191,6 +2453,7 @@ Is there more you want to know about data removal?</p>
       chatEl.querySelectorAll('.ch-ctx').forEach(function (el) { el.classList.toggle('on', el.dataset.ctx === name); });
       document.documentElement.classList.toggle('ch-has-simple', !!chatEl.querySelector('.ch-ctx.simple[data-ctx="' + name + '"]'));
       document.documentElement.classList.toggle('ch-graph-on', name === 'data-removal');
+      if (DRGV) DRGV.show(name === 'data-removal');
       CT.base = CT.focus < 0 ? YAW0 : CTAGS[CT.focus].yaw;
       CT.lastT = -9;
       CTAGS.forEach(function (t, i) {
